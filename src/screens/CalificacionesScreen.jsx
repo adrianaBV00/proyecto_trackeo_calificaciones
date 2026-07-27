@@ -8,6 +8,7 @@ import {
 } from '@phosphor-icons/react';
 import { useCalificacionesSpreadsheet } from '../hooks/useCalificacionesSpreadsheet.js';
 import { useKeyboardNavigation } from '../hooks/useKeyboardNavigation.js';
+import { useCreateEvaluation } from '../hooks/useCreateEvaluation.js';
 import { useGroupContext } from '../context/GroupContext.jsx';
 import { useAppContext } from '../context/AppContext.jsx';
 import CalificacionesFilters from '../components/grades/CalificacionesFilters';
@@ -15,8 +16,8 @@ import CalificacionesSortControls from '../components/grades/CalificacionesSortC
 import CalificacionesTable from '../components/grades/CalificacionesTable';
 import ExportPDFButton from '../components/grades/ExportPDFButton';
 import { GradeVoiceRecorder, GradeImageProcessor, BulkGradeInput } from '../components/grades';
+import { EvaluationForm } from '../components/topics';
 import { LoadingSpinner, EmptyState, Modal, Toast } from '../components/common';
-import { createEvaluation } from '../services/evaluationService.js';
 import {
   getEvaluationsByTopic,
   getBatchGrades,
@@ -24,13 +25,14 @@ import {
   updateGrade,
   checkDuplicateGrade,
 } from '../services';
-import { db } from '../data/db.js';
 import styles from './CalificacionesScreen.module.css';
 
 /**
  * Pantalla unificada de calificaciones.
  * Vista principal: spreadsheet con filtros, semáforo y exportación PDF.
  * Métodos de captura alternativos: voz, OCR e ingreso masivo (accesibles desde toolbar).
+ * La creación de actividades usa el mismo EvaluationForm que "Mis Actividades",
+ * garantizando consistencia de datos (auto-tema, asignatura, evento de calendario).
  */
 export default function CalificacionesScreen() {
   const { students, topics } = useGroupContext();
@@ -93,17 +95,61 @@ export default function CalificacionesScreen() {
     };
   }, [filters.grupoId, filters.periodoId, filters.asignaturaId, gruposOptions, periodosOptions, asignaturasOptions]);
 
-  // ─── Estado para modales de captura alternativa ─────────────────────────────
-  const [captureModal, setCaptureModal] = useState(null); // 'voz' | 'imagen' | 'masivo' | null
+  // ─── Toast global ────────────────────────────────────────────────────────────
   const [toast, setToast] = useState(null);
 
-  // ─── Estado para quick-add de actividades ───────────────────────────────────
-  const [showAddActivity, setShowAddActivity] = useState(false);
-  const [addActNombre, setAddActNombre] = useState('');
-  const [addActFecha, setAddActFecha] = useState(() => new Date().toISOString().split('T')[0]);
-  const [addActTemaId, setAddActTemaId] = useState('');
-  const [addActError, setAddActError] = useState('');
-  const [addActSaving, setAddActSaving] = useState(false);
+  // ─── Modal: Nueva actividad (EvaluationForm) ─────────────────────────────────
+  const [showEvalModal, setShowEvalModal] = useState(false);
+
+  // Pre-llenado desde los filtros activos del spreadsheet:
+  // asignaturaId → asignatura ya seleccionada por el maestro
+  // periodoId    → evita que la evaluación quede fuera del periodo visible
+  // areaId       → área de evaluación ya seleccionada (Examen, Tarea, etc.)
+  const evalInitialData = useMemo(() => {
+    const data = {};
+    if (filters.asignaturaId) data.asignaturaId    = String(filters.asignaturaId);
+    if (filters.periodoId)    data.periodoId        = String(filters.periodoId);
+    if (filters.areaId)       data.areaEvaluacionId = String(filters.areaId);
+    return Object.keys(data).length > 0 ? data : null;
+  }, [filters.asignaturaId, filters.periodoId, filters.areaId]);
+
+  // Hook de creación unificado — misma lógica que "Mis Actividades"
+  const { loading: evalLoading, submitEvaluation } = useCreateEvaluation();
+
+  const handleEvalSubmit = useCallback(async (data) => {
+    try {
+      const result = await submitEvaluation(data, null);
+      if (!result.ok) {
+        setToast({ message: 'Selecciona un grupo primero', variant: 'error' });
+        return;
+      }
+
+      setShowEvalModal(false);
+
+      // Aplicar filtros para que la nueva evaluación aparezca de inmediato en la tabla.
+      // 1. Sincronizar asignatura si el formulario eligió una distinta al filtro activo.
+      if (result.asignaturaId && result.asignaturaId !== filters.asignaturaId) {
+        setFilter('asignaturaId', String(result.asignaturaId));
+      }
+      // 2. Sincronizar área de evaluación si se seleccionó una en el formulario.
+      if (data.areaEvaluacionId && data.areaEvaluacionId !== filters.areaId) {
+        setFilter('areaId', String(data.areaEvaluacionId));
+      }
+      // 3. Hacer zoom al tema donde quedó guardada la evaluación.
+      if (result.temaId) {
+        setFilter('temaId', result.temaId);
+      }
+
+      setToast({ message: `"${data.nombre}" creada. Ya aparece en la tabla.`, variant: 'success' });
+    } catch (err) {
+      setToast({ message: err.message || 'Error al crear la actividad', variant: 'error' });
+    }
+  }, [submitEvaluation, filters.asignaturaId, filters.areaId, setFilter]);
+
+  const handleCloseEvalModal = useCallback(() => setShowEvalModal(false), []);
+
+  // ─── Estado para modales de captura alternativa ──────────────────────────────
+  const [captureModal, setCaptureModal] = useState(null); // 'voz' | 'imagen' | 'masivo' | null
 
   // Estado para selección de tema/evaluación en modales de captura
   const [captureTopicId, setCaptureTopicId] = useState('');
@@ -112,33 +158,26 @@ export default function CalificacionesScreen() {
   const [captureExistingGrades, setCaptureExistingGrades] = useState([]);
   const [loadingCaptureEvals, setLoadingCaptureEvals] = useState(false);
 
-  // Abrir modal pre-llenando con el filtro de tema actual
+  // Abrir modal de captura pre-llenando con el filtro de tema actual
   const openCaptureModal = useCallback((type) => {
     setCaptureModal(type);
-    // Pre-llenar con el tema seleccionado en el spreadsheet si existe
     if (filters.temaId) {
       setCaptureTopicId(filters.temaId);
     }
   }, [filters.temaId]);
 
-  // Cargar evaluaciones cuando se selecciona tema en modal
+  // Cargar evaluaciones cuando se selecciona tema en modal de captura
   useEffect(() => {
     let cancelled = false;
     async function load() {
       if (!captureTopicId) {
-        if (!cancelled) {
-          setCaptureEvaluations([]);
-          setCaptureEvalId('');
-        }
+        if (!cancelled) { setCaptureEvaluations([]); setCaptureEvalId(''); }
         return;
       }
       setLoadingCaptureEvals(true);
       try {
         const data = await getEvaluationsByTopic(captureTopicId);
-        if (!cancelled) {
-          setCaptureEvaluations(data);
-          setCaptureEvalId('');
-        }
+        if (!cancelled) { setCaptureEvaluations(data); setCaptureEvalId(''); }
       } catch {
         if (!cancelled) setCaptureEvaluations([]);
       } finally {
@@ -149,7 +188,7 @@ export default function CalificacionesScreen() {
     return () => { cancelled = true; };
   }, [captureTopicId]);
 
-  // Cargar calificaciones existentes cuando se selecciona evaluación en modal
+  // Cargar calificaciones existentes cuando se selecciona evaluación en modal de captura
   useEffect(() => {
     let cancelled = false;
     async function load() {
@@ -170,7 +209,7 @@ export default function CalificacionesScreen() {
 
   const isCaptureReady = activeGroupId && captureTopicId && captureEvalId;
 
-  // ─── Handlers de captura por voz ────────────────────────────────────────────
+  // ─── Handlers de captura por voz ─────────────────────────────────────────────
   const handleVoiceGradeConfirmed = useCallback(async ({ student, grade }) => {
     if (!captureEvalId || !captureTopicId) {
       setToast({ message: 'Selecciona un tema y evaluación primero', variant: 'error' });
@@ -194,7 +233,7 @@ export default function CalificacionesScreen() {
     }
   }, [captureEvalId, captureTopicId]);
 
-  // ─── Handlers de captura por OCR ────────────────────────────────────────────
+  // ─── Handlers de captura por OCR ─────────────────────────────────────────────
   const handleOCRConfirm = useCallback(async (editedResults) => {
     if (!captureEvalId || !captureTopicId) {
       setToast({ message: 'Selecciona un tema y evaluación primero', variant: 'error' });
@@ -229,7 +268,7 @@ export default function CalificacionesScreen() {
   }, [captureEvalId, captureTopicId]);
 
   // Reset selección de captura al cerrar modal
-  const handleCloseModal = useCallback(() => {
+  const handleCloseCaptureModal = useCallback(() => {
     setCaptureModal(null);
     setCaptureTopicId('');
     setCaptureEvalId('');
@@ -237,49 +276,7 @@ export default function CalificacionesScreen() {
     setCaptureExistingGrades([]);
   }, []);
 
-  // ─── Handler para crear actividad rápida ────────────────────────────────────
-  const handleAddActivitySubmit = useCallback(async (e) => {
-    e.preventDefault();
-    setAddActError('');
-
-    const nombre = addActNombre.trim();
-    if (!nombre) {
-      setAddActError('Escribe un nombre para la actividad');
-      return;
-    }
-    if (!addActFecha) {
-      setAddActError('Selecciona una fecha');
-      return;
-    }
-
-    // Determinar temaId: usar el seleccionado en el mini-form, o el del filtro activo
-    const temaId = addActTemaId || filters.temaId;
-    if (!temaId) {
-      setAddActError('Selecciona un tema/concepto');
-      return;
-    }
-
-    setAddActSaving(true);
-    try {
-      await createEvaluation({
-        temaId,
-        nombre,
-        fecha: addActFecha,
-      });
-
-      setAddActNombre('');
-      setAddActFecha(new Date().toISOString().split('T')[0]);
-      setAddActTemaId('');
-      setShowAddActivity(false);
-      setToast({ message: `"${nombre}" creada. Aparecerá en la tabla.`, variant: 'success' });
-    } catch (err) {
-      setAddActError(err.message || 'Error al crear la actividad');
-    } finally {
-      setAddActSaving(false);
-    }
-  }, [addActNombre, addActFecha, addActTemaId, filters.temaId]);
-
-  // ─── Selector de tema/evaluación dentro del modal ───────────────────────────
+  // ─── Selector de tema/evaluación dentro de los modales de captura ─────────────
   const renderCaptureSelectors = () => (
     <div className={styles.captureSelectors}>
       <div className={styles.captureField}>
@@ -328,7 +325,6 @@ export default function CalificacionesScreen() {
         periodosOptions={periodosOptions}
         asignaturasOptions={asignaturasOptions}
         areasOptions={areasOptions}
-        temasOptions={temasOptions}
       />
 
       <div className={styles.controlsBar}>
@@ -379,72 +375,17 @@ export default function CalificacionesScreen() {
           </button>
         </div>
 
-        {/* Botón agregar actividad */}
+        {/* Botón agregar actividad — abre el mismo EvaluationForm que "Mis Actividades" */}
         <button
           type="button"
           className={styles.addActivityBtn}
-          onClick={() => setShowAddActivity(true)}
+          onClick={() => setShowEvalModal(true)}
           aria-label="Agregar nueva actividad para calificar"
         >
           <Plus size={18} weight="bold" />
           <span className={styles.captureBtnLabel}>Actividad</span>
         </button>
       </div>
-
-      {/* Formulario inline para agregar actividad */}
-      {showAddActivity && (
-        <div className={styles.addActivityPanel}>
-          <form className={styles.addActivityForm} onSubmit={handleAddActivitySubmit}>
-            <span className={styles.addActivityTitle}>Nueva actividad para calificar</span>
-            <div className={styles.addActivityRow}>
-              <input
-                type="text"
-                className={styles.addActivityInput}
-                value={addActNombre}
-                onChange={(e) => setAddActNombre(e.target.value)}
-                placeholder="Nombre (ej: Examen U3, Tarea semana 5)"
-                maxLength={100}
-                required
-                autoFocus
-              />
-              <input
-                type="date"
-                className={styles.addActivityDate}
-                value={addActFecha}
-                onChange={(e) => setAddActFecha(e.target.value)}
-                required
-              />
-              {/* Selector de tema si no hay uno en los filtros */}
-              {!filters.temaId && (
-                <select
-                  className={styles.addActivitySelect}
-                  value={addActTemaId}
-                  onChange={(e) => setAddActTemaId(e.target.value)}
-                  required
-                >
-                  <option value="">Tema/Concepto...</option>
-                  {topics.map(t => (
-                    <option key={t.id} value={t.id}>{t.nombre}</option>
-                  ))}
-                </select>
-              )}
-            </div>
-            {addActError && <p className={styles.addActivityError}>{addActError}</p>}
-            <div className={styles.addActivityActions}>
-              <button type="submit" className={styles.addActivitySubmit} disabled={addActSaving}>
-                {addActSaving ? 'Creando...' : 'Crear actividad'}
-              </button>
-              <button
-                type="button"
-                className={styles.addActivityCancel}
-                onClick={() => { setShowAddActivity(false); setAddActError(''); }}
-              >
-                Cancelar
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
 
       <p className={styles.helpHint}>
         Toca cualquier celda para capturar. Usa Enter o Tab para avanzar al siguiente alumno.
@@ -480,7 +421,7 @@ export default function CalificacionesScreen() {
         />
       )}
 
-      {/* ─── CTAs post-captura ─────────────────────────────────────────── */}
+      {/* ─── CTAs post-captura ──────────────────────────────────────────────── */}
       {!loading && filters.grupoId && spreadsheetStudents.length > 0 && evaluations.length > 0 && (
         <div className={styles.postCaptureLinks}>
           <a href="/analisis" className={styles.postCaptureLink}>
@@ -495,11 +436,25 @@ export default function CalificacionesScreen() {
         </div>
       )}
 
-      {/* ─── Modal: Captura Masiva ─────────────────────────────────────────── */}
+      {/* ─── Modal: Nueva actividad ─────────────────────────────────────────── */}
+      <Modal
+        isOpen={showEvalModal}
+        onClose={handleCloseEvalModal}
+        title="Nueva actividad"
+      >
+        <EvaluationForm
+          initialData={evalInitialData}
+          onSubmit={handleEvalSubmit}
+          onCancel={handleCloseEvalModal}
+          loading={evalLoading}
+        />
+      </Modal>
+
+      {/* ─── Modal: Captura Masiva ──────────────────────────────────────────── */}
       {captureModal === 'masivo' && (
         <Modal
           title="Captura masiva de calificaciones"
-          onClose={handleCloseModal}
+          onClose={handleCloseCaptureModal}
           size="large"
         >
           {renderCaptureSelectors()}
@@ -511,7 +466,7 @@ export default function CalificacionesScreen() {
               existingGrades={captureExistingGrades}
               onSaveComplete={() => {
                 setToast({ message: 'Calificaciones guardadas exitosamente', variant: 'success' });
-                handleCloseModal();
+                handleCloseCaptureModal();
               }}
             />
           ) : (
@@ -522,11 +477,11 @@ export default function CalificacionesScreen() {
         </Modal>
       )}
 
-      {/* ─── Modal: Captura por Voz ────────────────────────────────────────── */}
+      {/* ─── Modal: Captura por Voz ─────────────────────────────────────────── */}
       {captureModal === 'voz' && (
         <Modal
           title="Registro por voz"
-          onClose={handleCloseModal}
+          onClose={handleCloseCaptureModal}
           size="large"
         >
           {renderCaptureSelectors()}
@@ -547,7 +502,7 @@ export default function CalificacionesScreen() {
       {captureModal === 'imagen' && (
         <Modal
           title="Captura por imagen (OCR)"
-          onClose={handleCloseModal}
+          onClose={handleCloseCaptureModal}
           size="large"
         >
           {renderCaptureSelectors()}

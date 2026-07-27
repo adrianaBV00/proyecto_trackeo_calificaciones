@@ -15,6 +15,7 @@ import { useGroupContext } from '../context/GroupContext.jsx';
 import { useAppContext } from '../context';
 import { Modal, ConfirmDialog, Toast } from '../components/common';
 import { PlaneacionEventForm } from '../components/planeacion';
+import { useCreateEvaluation } from '../hooks/useCreateEvaluation.js';
 import { deleteEvent } from '../services';
 import { db } from '../data/db.js';
 import { DIAS_SEMANA } from '../data/constants.js';
@@ -84,6 +85,9 @@ export default function PlaneacionSemanalScreen() {
   const { group } = useGroupContext();
   const { activeGroupId } = useAppContext();
 
+  // Hook de creación de evaluación — usado por el bridge del formulario
+  const { submitEvaluation } = useCreateEvaluation();
+
   const [fechaSemana, setFechaSemana] = useState(() => obtenerLunesDeSemana(new Date()));
   const [toast, setToast] = useState(null);
   const [formLoading, setFormLoading] = useState(false);
@@ -108,6 +112,13 @@ export default function PlaneacionSemanalScreen() {
     return [];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [group, asignaturasConfig?.length]);
+
+  // Mapa nombre → id de asignatura para pasar prefilledAsignaturaId al formulario
+  const asignaturaIdMap = useMemo(() => {
+    const map = {};
+    (asignaturasConfig || []).forEach(a => { map[a.nombre] = a.id; });
+    return map;
+  }, [asignaturasConfig]);
 
   const fechasSemana = useMemo(() => obtenerFechasSemana(fechaSemana), [fechaSemana]);
   const viernesISO = useMemo(() => obtenerViernes(fechaSemana), [fechaSemana]);
@@ -224,7 +235,32 @@ export default function PlaneacionSemanalScreen() {
           updatedAt: new Date().toISOString(),
           syncStatus: 'pending',
         });
-        setToast({ message: 'Evento creado', variant: 'success' });
+
+        // ── Bridge: crear también como evaluación en Mis Actividades ──────────
+        if (data.crearActividad) {
+          try {
+            await submitEvaluation({
+              nombre: data.nombre.trim(),
+              fecha: data.fecha,
+              asignaturaId: data.asignaturaId || null,
+              concepto: data.concepto || null,
+              areaEvaluacionId: data.areaEvaluacionId || null,
+              ponderacion: null,
+              periodoId: null,
+              tipoEvaluacion: 'numerica',
+              rubricaId: null,
+            }, null);
+            setToast({ message: 'Evento y actividad creados', variant: 'success' });
+          } catch {
+            // La actividad falló pero el evento se guardó — informar sin bloquear
+            setToast({
+              message: 'Evento creado. No se pudo crear la actividad.',
+              variant: 'warning',
+            });
+          }
+        } else {
+          setToast({ message: 'Evento creado', variant: 'success' });
+        }
       }
       setShowEventModal(false);
       setEditingEvent(null);
@@ -442,6 +478,13 @@ export default function PlaneacionSemanalScreen() {
           initialData={editingEvent}
           prefilledAsignatura={prefilledData?.asignatura || editingEvent?.asignatura || ''}
           prefilledFecha={prefilledData?.fecha || editingEvent?.fecha || ''}
+          prefilledAsignaturaId={
+            prefilledData?.asignatura
+              ? asignaturaIdMap[prefilledData.asignatura]
+              : editingEvent?.asignatura
+                ? asignaturaIdMap[editingEvent.asignatura]
+                : null
+          }
           onSubmit={handleEventSubmit}
           onCancel={() => { setShowEventModal(false); setEditingEvent(null); setPrefilledData(null); }}
           loading={formLoading}

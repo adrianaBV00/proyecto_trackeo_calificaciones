@@ -1,96 +1,38 @@
-/* EvaluationForm - CSS Module (Redesigned) */
+/* EvaluationForm.module.css */
 
+/* ─── Form shell ────────────────────────────────────────────────────────────── */
 .form {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-md, 16px);
 }
 
-/* Row de campos lado a lado */
-.rowFields {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--spacing-md, 16px);
-}
-
+/* ─── Generic field group ───────────────────────────────────────────────────── */
 .fieldGroup {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
 .label {
   font-family: var(--font-family, 'Poppins', sans-serif);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--color-texto, #1A2332);
+  line-height: 1.4;
 }
 
 .optional {
   font-weight: 400;
-  color: var(--color-texto-secundario, #5A6A7E);
   font-size: 13px;
-}
-
-.dateInput,
-.numberInput {
-  font-family: var(--font-family, 'Poppins', sans-serif);
-  font-size: 15px;
-  padding: 10px 14px;
-  border: 1.5px solid var(--color-borde, #E2E8F0);
-  border-radius: 12px;
-  color: var(--color-texto, #1A2332);
-  background: #fff;
-  min-height: 44px;
-  transition: border-color 0.15s ease;
-}
-
-.dateInput:focus,
-.numberInput:focus {
-  outline: none;
-  border-color: var(--color-primario, #1B3A5C);
-  box-shadow: 0 0 0 3px rgba(27, 58, 92, 0.1);
-}
-
-.inputError {
-  border-color: var(--color-peligro, #DC2626);
+  color: var(--color-texto-secundario, #5A6A7E);
 }
 
 .helperText {
   font-family: var(--font-family, 'Poppins', sans-serif);
   font-size: 12px;
   color: var(--color-texto-secundario, #5A6A7E);
-}
-
-.optional {
-  font-weight: 400;
-  color: var(--color-texto-secundario, #5A6A7E);
-  font-size: 13px;
-}
-
-/* Concepto input — styled like a tag */
-.conceptoInput {
-  font-family: var(--font-family, 'Poppins', sans-serif);
-  font-size: 15px;
-  padding: 10px 14px;
-  border: 1.5px dashed var(--color-acento, #F5A623);
-  border-radius: 12px;
-  color: var(--color-texto, #1A2332);
-  background: rgba(245, 166, 35, 0.04);
-  min-height: 44px;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.conceptoInput:focus {
-  outline: none;
-  border-color: var(--color-acento, #F5A623);
-  background: rgba(245, 166, 35, 0.08);
-  box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.1);
-}
-
-.conceptoInput::placeholder {
-  color: var(--color-texto-secundario, #5A6A7E);
-  opacity: 0.7;
+  line-height: 1.4;
 }
 
 .errorMessage {
@@ -100,52 +42,270 @@
   font-weight: 500;
 }
 
-/* ─── Toggle de opciones avanzadas ─────────────────────────────────────── */
-.advancedToggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 0;
+/* ─── Two-column row (Asignatura + Fecha) ───────────────────────────────────── */
+.rowTwo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-md, 16px);
+}
+
+/* ─── Select input ──────────────────────────────────────────────────────────── */
+.selectInput {
   font-family: var(--font-family, 'Poppins', sans-serif);
-  font-size: 14px;
+  font-size: 15px;
+  padding: 10px 36px 10px 14px;
+  border: 1.5px solid var(--color-borde, #E2E8F0);
+  border-radius: 12px;
+  color: var(--color-texto, #1A2332);
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 256 256'%3E%3Cpath fill='%235A6A7E' d='m213.66 101.66-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32Z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 44px;
+  cursor: pointer;
+  transition: border-color var(--transition-fast, 150ms ease),
+              box-shadow var(--transition-fast, 150ms ease);
+}
+
+.selectInput:focus {
+  outline: none;
+  border-color: var(--color-primario, #1B3A5C);
+  box-shadow: 0 0 0 3px rgba(27, 58, 92, 0.1);
+}
+
+.selectPlaceholder {
+  color: var(--color-texto-secundario, #5A6A7E);
+}
+
+/* ─── Date input ────────────────────────────────────────────────────────────── */
+.dateWrapper {
+  position: relative;
+}
+
+.dateInput {
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 15px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--color-borde, #E2E8F0);
+  border-radius: 12px;
+  color: var(--color-texto, #1A2332);
+  background: #fff;
+  min-height: 44px;
+  width: 100%;
+  cursor: pointer;
+  transition: border-color var(--transition-fast, 150ms ease),
+              box-shadow var(--transition-fast, 150ms ease);
+}
+
+.dateInput:focus {
+  outline: none;
+  border-color: var(--color-primario, #1B3A5C);
+  box-shadow: 0 0 0 3px rgba(27, 58, 92, 0.1);
+}
+
+.inputError {
+  border-color: var(--color-peligro, #DC2626) !important;
+}
+
+/* Overlay display text — hidden on most browsers since date shows natively */
+.dateDisplay {
+  display: none;
+}
+
+/* ─── Tipo de actividad — icon chips ────────────────────────────────────────── */
+.tipoChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tipoChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  min-height: 40px;
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-texto-secundario, #5A6A7E);
+  background: var(--color-fondo, #F8F9FC);
+  border: 1.5px solid var(--color-borde, #E2E8F0);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: color var(--transition-fast, 150ms ease),
+              background var(--transition-fast, 150ms ease),
+              border-color var(--transition-fast, 150ms ease),
+              transform var(--transition-fast, 150ms ease);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tipoChip:hover {
+  border-color: var(--color-primario, #1B3A5C);
+  color: var(--color-primario, #1B3A5C);
+  background: rgba(27, 58, 92, 0.04);
+}
+
+.tipoChip:active {
+  transform: scale(0.97);
+}
+
+.tipoChipActive {
+  background: var(--color-primario, #1B3A5C);
+  border-color: var(--color-primario, #1B3A5C);
+  color: #fff;
+  font-weight: 600;
+}
+
+.tipoChipActive:hover {
+  background: var(--color-primario-hover, #143049);
+  border-color: var(--color-primario-hover, #143049);
+  color: #fff;
+}
+
+/* ─── Concepto input ────────────────────────────────────────────────────────── */
+.conceptoInput {
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 15px;
+  padding: 10px 14px;
+  border: 1.5px dashed var(--color-acento, #F5A623);
+  border-radius: 12px;
+  color: var(--color-texto, #1A2332);
+  background: rgba(245, 166, 35, 0.03);
+  min-height: 44px;
+  transition: border-color var(--transition-fast, 150ms ease),
+              background var(--transition-fast, 150ms ease),
+              box-shadow var(--transition-fast, 150ms ease);
+}
+
+.conceptoInput:focus {
+  outline: none;
+  border-color: var(--color-acento, #F5A623);
+  background: rgba(245, 166, 35, 0.07);
+  box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.12);
+}
+
+.conceptoInput::placeholder {
+  color: var(--color-texto-secundario, #5A6A7E);
+  opacity: 0.7;
+}
+
+/* Previous-concept chips */
+.conceptoChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.conceptoChip {
+  padding: 4px 12px;
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-acento-interactivo, #B45309);
+  background: rgba(245, 166, 35, 0.10);
+  border: 1px solid rgba(245, 166, 35, 0.30);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: background var(--transition-fast, 150ms ease),
+              border-color var(--transition-fast, 150ms ease),
+              color var(--transition-fast, 150ms ease);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.conceptoChip:hover {
+  background: rgba(245, 166, 35, 0.20);
+  border-color: var(--color-acento, #F5A623);
+}
+
+.conceptoChipActive {
+  background: var(--color-acento, #F5A623);
+  border-color: var(--color-acento, #F5A623);
+  color: var(--color-primario, #1B3A5C);
+  font-weight: 600;
+}
+
+/* ─── Areas empty hint ──────────────────────────────────────────────────────── */
+.areasEmptyHint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--color-fondo, #F8F9FC);
+  border: 1.5px dashed var(--color-borde, #E2E8F0);
+  border-radius: 12px;
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 13px;
+  color: var(--color-texto-secundario, #5A6A7E);
+  line-height: 1.5;
+}
+
+.areasEmptyLink {
+  color: var(--color-primario, #1B3A5C);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.areasEmptyLink:hover {
+  color: var(--color-primario-hover, #143049);
+}
+
+/* ─── Advanced toggle ───────────────────────────────────────────────────────── */
+.advancedWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.advancedToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 4px;
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 13px;
   font-weight: 500;
   color: var(--color-texto-secundario, #5A6A7E);
   background: none;
   border: none;
   cursor: pointer;
-  transition: color 0.15s ease;
+  align-self: flex-start;
+  border-radius: 8px;
+  transition: color var(--transition-fast, 150ms ease);
 }
 
 .advancedToggle:hover {
   color: var(--color-primario, #1B3A5C);
 }
 
-.advancedBadge {
-  color: var(--color-acento, #F5A623);
-  font-size: 18px;
-  line-height: 1;
+.advancedToggle:focus-visible {
+  outline: 2px solid var(--color-primario, #1B3A5C);
+  outline-offset: 2px;
 }
 
-/* ─── Sección avanzada ─────────────────────────────────────────────────── */
+.advancedBadge {
+  color: var(--color-acento, #F5A623);
+  font-size: 10px;
+  line-height: 1;
+  margin-left: 2px;
+}
+
+/* ─── Advanced section ──────────────────────────────────────────────────────── */
 .advancedSection {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-md, 16px);
   padding: 16px;
-  background: rgba(27, 58, 92, 0.02);
+  margin-top: 4px;
+  background: rgba(27, 58, 92, 0.025);
   border-radius: 12px;
   border: 1px solid var(--color-borde, #E2E8F0);
 }
 
-/* ─── Acciones ─────────────────────────────────────────────────────────── */
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--spacing-sm, 8px);
-  margin-top: var(--spacing-sm, 8px);
-}
-
-/* ─── Tipo de evaluación selector ──────────────────────────────────────── */
+/* ─── Tipo evaluación (rúbrica vs numérica) ─────────────────────────────────── */
 .tipoEvaluacionGroup {
   display: flex;
   gap: 8px;
@@ -156,14 +316,14 @@
   font-family: var(--font-family, 'Poppins', sans-serif);
   font-size: 14px;
   font-weight: 500;
-  padding: 10px 16px;
+  padding: 10px 18px;
   min-height: 44px;
   border: 1.5px solid var(--color-borde, #E2E8F0);
   border-radius: 12px;
   background: #fff;
   color: var(--color-texto, #1A2332);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast, 150ms ease);
 }
 
 .tipoEvaluacionBtn:hover {
@@ -173,14 +333,43 @@
 
 .tipoEvaluacionBtnActive {
   border-color: var(--color-acento, #F5A623);
-  background: rgba(245, 166, 35, 0.1);
+  background: rgba(245, 166, 35, 0.10);
   color: var(--color-primario, #1B3A5C);
   font-weight: 600;
 }
 
-/* ─── Responsive ───────────────────────────────────────────────────────── */
-@media (min-width: 768px) {
-  .rowFields {
-    grid-template-columns: 1fr 1fr 1fr;
+/* ─── Actions ───────────────────────────────────────────────────────────────── */
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-sm, 8px);
+  padding-top: var(--spacing-sm, 8px);
+  border-top: 1px solid var(--color-borde, #E2E8F0);
+  margin-top: 4px;
+}
+
+/* ─── Responsive ────────────────────────────────────────────────────────────── */
+
+/* Small mobile: stack the two-column row */
+@media (max-width: 380px) {
+  .rowTwo {
+    grid-template-columns: 1fr;
+  }
+
+  .tipoChip {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+}
+
+/* Tablet+ */
+@media (min-width: 600px) {
+  .tipoChips {
+    gap: 10px;
+  }
+
+  .tipoChip {
+    font-size: 14px;
+    padding: 9px 16px;
   }
 }

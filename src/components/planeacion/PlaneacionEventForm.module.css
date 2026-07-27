@@ -1,19 +1,19 @@
-/* PlaneacionEventForm - CSS Module */
+/* PlaneacionEventForm.module.css */
 
 .form {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-md);
+  gap: var(--spacing-md, 16px);
 }
 
-/* Info auto-rellenada */
+/* ─── Banner informativo ────────────────────────────────────────────────────── */
 .prefilledInfo {
   display: flex;
-  gap: var(--spacing-md);
-  padding: var(--spacing-md);
+  gap: var(--spacing-md, 16px);
+  padding: var(--spacing-md, 16px);
   background: rgba(27, 58, 92, 0.05);
-  border-radius: var(--border-radius);
-  border: 1px solid var(--color-borde);
+  border-radius: var(--border-radius, 12px);
+  border: 1px solid var(--color-borde, #E2E8F0);
 }
 
 .prefilledItem {
@@ -24,134 +24,269 @@
 }
 
 .prefilledLabel {
-  font-family: var(--font-family);
-  font-size: 12px;
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 11px;
   font-weight: 600;
-  color: var(--color-texto-secundario);
+  color: var(--color-texto-secundario, #5A6A7E);
   text-transform: uppercase;
-  letter-spacing: 0.3px;
+  letter-spacing: 0.5px;
 }
 
 .prefilledValue {
-  font-family: var(--font-family);
-  font-size: var(--font-size-cuerpo);
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 15px;
   font-weight: 600;
-  color: var(--color-primario);
+  color: var(--color-primario, #1B3A5C);
   text-transform: capitalize;
 }
 
-/* Field group */
+/* ─── Generic field group ───────────────────────────────────────────────────── */
 .fieldGroup {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
+  gap: 6px;
 }
 
 .fieldLabel {
-  font-family: var(--font-family);
-  font-size: var(--font-size-cuerpo);
-  font-weight: 500;
-  color: var(--color-texto);
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-texto, #1A2332);
 }
 
-.select {
-  font-family: var(--font-family);
-  font-size: var(--font-size-cuerpo);
-  padding: 10px var(--spacing-md);
-  border: 1px solid #d1d5db;
-  border-radius: var(--border-radius);
-  background: #fff;
-  color: var(--color-texto);
-  min-height: var(--min-touch-target);
-  cursor: pointer;
-  transition: border-color var(--transition-fast);
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%231F2937' viewBox='0 0 256 256'%3E%3Cpath d='M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 12px center;
-  padding-right: 36px;
+.optional {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--color-texto-secundario, #5A6A7E);
 }
 
-.select:focus {
-  outline: none;
-  border-color: var(--color-primario);
-  box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.15);
-}
-
-.selectError {
-  border-color: var(--color-peligro);
-}
-
-.customInput {
-  font-family: var(--font-family);
-  font-size: var(--font-size-cuerpo);
-  padding: 10px var(--spacing-md);
-  border: 1px solid #d1d5db;
-  border-radius: var(--border-radius);
-  background: #fff;
-  color: var(--color-texto);
-  min-height: var(--min-touch-target);
-  transition: border-color var(--transition-fast);
-  margin-top: var(--spacing-xs);
-}
-
-.customInput:focus {
-  outline: none;
-  border-color: var(--color-primario);
-  box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.15);
-}
-
-.errorText {
-  font-family: var(--font-family);
+.helperText {
+  font-family: var(--font-family, 'Poppins', sans-serif);
   font-size: 12px;
-  color: var(--color-peligro);
-  font-weight: 500;
+  color: var(--color-texto-secundario, #5A6A7E);
+  line-height: 1.4;
 }
 
-/* Textarea */
-.textareaWrapper {
+.configLink {
+  color: var(--color-primario, #1B3A5C);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ─── Área chips ────────────────────────────────────────────────────────────── */
+.areaChips {
   display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xs);
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-.textareaLabel {
-  font-family: var(--font-family);
-  font-size: var(--font-size-cuerpo);
+.areaChip {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 16px;
+  min-height: 36px;
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 13px;
   font-weight: 500;
-  color: var(--color-texto);
+  color: var(--color-texto-secundario, #5A6A7E);
+  background: var(--color-fondo, #F8F9FC);
+  border: 1.5px solid var(--color-borde, #E2E8F0);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: color 150ms ease, background 150ms ease, border-color 150ms ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
+.areaChip:hover {
+  border-color: var(--color-primario, #1B3A5C);
+  color: var(--color-primario, #1B3A5C);
+  background: rgba(27, 58, 92, 0.04);
+}
+
+.areaChipActive {
+  background: var(--color-primario, #1B3A5C);
+  border-color: var(--color-primario, #1B3A5C);
+  color: #fff;
+  font-weight: 600;
+}
+
+.areaChipActive:hover {
+  background: var(--color-primario-hover, #143049);
+  border-color: var(--color-primario-hover, #143049);
+  color: #fff;
+}
+
+/* ─── Concepto input ────────────────────────────────────────────────────────── */
+.conceptoInput {
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 15px;
+  padding: 10px 14px;
+  border: 1.5px dashed var(--color-acento, #F5A623);
+  border-radius: 12px;
+  color: var(--color-texto, #1A2332);
+  background: rgba(245, 166, 35, 0.03);
+  min-height: 44px;
+  transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+}
+
+.conceptoInput:focus {
+  outline: none;
+  border-color: var(--color-acento, #F5A623);
+  background: rgba(245, 166, 35, 0.07);
+  box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.12);
+}
+
+.conceptoInput::placeholder {
+  color: var(--color-texto-secundario, #5A6A7E);
+  opacity: 0.7;
+}
+
+/* Chips de sugerencias de concepto */
+.conceptoChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.conceptoChip {
+  padding: 4px 12px;
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-acento-interactivo, #B45309);
+  background: rgba(245, 166, 35, 0.10);
+  border: 1px solid rgba(245, 166, 35, 0.30);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.conceptoChip:hover {
+  background: rgba(245, 166, 35, 0.20);
+  border-color: var(--color-acento, #F5A623);
+}
+
+.conceptoChipActive {
+  background: var(--color-acento, #F5A623);
+  border-color: var(--color-acento, #F5A623);
+  color: var(--color-primario, #1B3A5C);
+  font-weight: 600;
+}
+
+/* ─── Textarea ──────────────────────────────────────────────────────────────── */
 .textarea {
-  font-family: var(--font-family);
-  font-size: var(--font-size-cuerpo);
-  padding: 10px var(--spacing-md);
-  border: 1px solid #d1d5db;
-  border-radius: var(--border-radius);
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 15px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--color-borde, #E2E8F0);
+  border-radius: 12px;
   background: #fff;
-  color: var(--color-texto);
+  color: var(--color-texto, #1A2332);
   resize: vertical;
-  min-height: 80px;
-  transition: border-color var(--transition-fast);
+  min-height: 72px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .textarea:focus {
   outline: none;
-  border-color: var(--color-primario);
-  box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.15);
+  border-color: var(--color-primario, #1B3A5C);
+  box-shadow: 0 0 0 3px rgba(27, 58, 92, 0.1);
 }
 
-/* Actions */
+/* ─── Bridge banner ─────────────────────────────────────────────────────────── */
+.bridgeBanner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  background: rgba(245, 166, 35, 0.07);
+  border: 1.5px solid rgba(245, 166, 35, 0.35);
+  border-radius: 12px;
+}
+
+.bridgeBannerIcon {
+  color: var(--color-acento-interactivo, #B45309);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.bridgeBannerText {
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 13px;
+  color: var(--color-texto, #1A2332);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* ─── Bridge checkbox ───────────────────────────────────────────────────────── */
+.checkboxRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  background: rgba(27, 58, 92, 0.03);
+  border: 1.5px solid var(--color-borde, #E2E8F0);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.checkboxRow:hover {
+  background: rgba(27, 58, 92, 0.06);
+  border-color: var(--color-primario, #1B3A5C);
+}
+
+.checkboxRowActive {
+  background: rgba(27, 58, 92, 0.06);
+  border-color: var(--color-primario, #1B3A5C);
+}
+
+.checkbox {
+  margin-top: 2px;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  accent-color: var(--color-primario, #1B3A5C);
+  cursor: pointer;
+}
+
+.checkboxLabel {
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 14px;
+  color: var(--color-texto, #1A2332);
+  line-height: 1.4;
+}
+
+.checkboxLabelBold {
+  font-weight: 600;
+  color: var(--color-primario, #1B3A5C);
+}
+
+.bridgeHint {
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 12px;
+  color: var(--color-texto-secundario, #5A6A7E);
+  line-height: 1.5;
+  padding: 0 4px;
+  margin-top: -8px;
+}
+
+/* ─── Actions ───────────────────────────────────────────────────────────────── */
 .actions {
   display: flex;
   justify-content: flex-end;
-  gap: var(--spacing-md);
-  padding-top: var(--spacing-sm);
+  gap: var(--spacing-sm, 8px);
+  padding-top: var(--spacing-sm, 8px);
+  border-top: 1px solid var(--color-borde, #E2E8F0);
+  margin-top: 4px;
 }
 
-@media (max-width: 768px) {
+/* ─── Responsive ────────────────────────────────────────────────────────────── */
+@media (max-width: 480px) {
   .prefilledInfo {
     flex-direction: column;
-    gap: var(--spacing-sm);
+    gap: var(--spacing-sm, 8px);
   }
 }

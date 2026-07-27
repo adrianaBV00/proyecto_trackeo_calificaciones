@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useAppContext } from '../context/AppContext.jsx';
 import { db } from '../data/db.js';
 import { useHeatmap } from '../hooks/useHeatmap.js';
@@ -10,18 +10,18 @@ import {
 import styles from './HeatmapScreen.module.css';
 
 /**
- * Pantalla de Mapa de Calor.
- * Permite al maestro visualizar el dominio de conceptos por alumno
- * en una combinación de bimestre + materia del grupo activo.
- *
- * Requisitos: 3.1, 3.2, 3.3, 3.4, 3.5
+ * Pantalla de Mapa de Calor — Dominio por Concepto.
+ * Permite visualizar el dominio de conceptos por alumno en un periodo + asignatura.
+ * Incluye filtro de concepto para hacer zoom a una columna específica.
  */
 export default function HeatmapScreen() {
   const { activeGroupId } = useAppContext();
 
-  // Lista de asignaturas (materias reales, no conceptos/temas)
   const [materias, setMaterias] = useState([]);
   const [loadingMaterias, setLoadingMaterias] = useState(false);
+
+  // Filtro de concepto seleccionado (string vacío = todos)
+  const [conceptoFiltro, setConceptoFiltro] = useState('');
 
   const {
     data,
@@ -38,47 +38,74 @@ export default function HeatmapScreen() {
     periodosOptions,
   } = useHeatmap();
 
-  // Cargar asignaturas configuradas (materias reales)
+  // Cargar asignaturas configuradas
   useEffect(() => {
     let cancelled = false;
-
     async function loadMaterias() {
       setLoadingMaterias(true);
       try {
         const asignaturas = await db.asignaturas.toArray();
-        if (!cancelled) {
-          setMaterias(asignaturas);
-        }
+        if (!cancelled) setMaterias(asignaturas);
       } catch {
-        if (!cancelled) {
-          setMaterias([]);
-        }
+        if (!cancelled) setMaterias([]);
       } finally {
-        if (!cancelled) {
-          setLoadingMaterias(false);
-        }
+        if (!cancelled) setLoadingMaterias(false);
       }
     }
-
     loadMaterias();
-
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, []);
 
-  // Resetear materia cuando cambia el grupo
+  // Resetear filtros cuando cambia el grupo o la asignatura
   useEffect(() => {
     setMateria('');
+    setConceptoFiltro('');
   }, [activeGroupId, setMateria]);
 
-  // Objeto alumno seleccionado (para el panel lateral)
+  useEffect(() => {
+    setConceptoFiltro('');
+  }, [materia, bimestre]);
+
+  // ─── Conceptos únicos disponibles en los datos cargados ─────────────────────
+  // Los conceptos vienen de evaluacion.concepto || evaluacion.nombre
+  const conceptosUnicos = useMemo(() => {
+    if (!data?.conceptos) return [];
+    const nombres = data.conceptos.map(c => c.nombre).filter(Boolean);
+    return [...new Set(nombres)].sort((a, b) =>
+      a.localeCompare(b, 'es', { sensitivity: 'base' })
+    );
+  }, [data?.conceptos]);
+
+  // ─── Filtrado client-side de columnas ───────────────────────────────────────
+  const { filteredConceptos, filteredMatriz } = useMemo(() => {
+    if (!data || !conceptoFiltro) {
+      return { filteredConceptos: data?.conceptos ?? [], filteredMatriz: data?.matriz ?? [] };
+    }
+
+    // Índices de las columnas que coinciden con el filtro
+    const indices = data.conceptos.reduce((acc, c, i) => {
+      if (c.nombre === conceptoFiltro) acc.push(i);
+      return acc;
+    }, []);
+
+    const filteredConceptos = indices.map(i => data.conceptos[i]);
+    const filteredMatriz = data.matriz.map(fila => indices.map(i => fila[i]));
+
+    return { filteredConceptos, filteredMatriz };
+  }, [data, conceptoFiltro]);
+
+  // Alumno seleccionado (para panel lateral)
   const alumnoSeleccionado =
     selectedAlumno && data?.alumnos
-      ? data.alumnos.find((a) => a.id === selectedAlumno) ?? null
+      ? data.alumnos.find(a => a.id === selectedAlumno) ?? null
       : null;
 
-  // ─── Sin grupo activo ───────────────────────────────────────────────────────
+  // Hay datos reales para mostrar la tabla
+  const hayDatos =
+    !loading && !error && materia && data &&
+    data.alumnos.length > 0 && data.conceptos.length > 0;
+
+  // ─── Sin grupo activo ────────────────────────────────────────────────────────
   if (!activeGroupId) {
     return (
       <div className={styles.screen}>
@@ -96,9 +123,7 @@ export default function HeatmapScreen() {
     );
   }
 
-  // ─── Estado de error (req 3.5) ──────────────────────────────────────────────
   const handleRetry = () => {
-    // Forzar recarga reseteando y restableciendo la materia
     const currentMateria = materia;
     setMateria('');
     setTimeout(() => setMateria(currentMateria), 50);
@@ -114,7 +139,7 @@ export default function HeatmapScreen() {
         </p>
       </header>
 
-      {/* Selectores: bimestre + materia (req 3.1) */}
+      {/* Selectores: periodo + asignatura */}
       <section className={styles.selectors} aria-label="Filtros del mapa de calor">
         <div className={styles.selectorRow}>
           <div className={styles.selectorGroup}>
@@ -143,7 +168,7 @@ export default function HeatmapScreen() {
               aria-label="Seleccionar asignatura"
             >
               <option value="">— Selecciona una asignatura —</option>
-              {materias.map((asig) => (
+              {materias.map(asig => (
                 <option key={asig.id} value={String(asig.id)}>
                   {asig.nombre}
                 </option>
@@ -151,24 +176,50 @@ export default function HeatmapScreen() {
             </select>
           </div>
         </div>
+
+        {/* ─── Filtro de concepto — chips ──────────────────────────────────── */}
+        {hayDatos && conceptosUnicos.length > 1 && (
+          <div className={styles.conceptoFilterRow} role="group" aria-label="Filtrar por concepto">
+            <span className={styles.conceptoFilterLabel}>Concepto:</span>
+            <div className={styles.conceptoChips}>
+              <button
+                type="button"
+                className={`${styles.conceptoChip} ${!conceptoFiltro ? styles.conceptoChipActive : ''}`}
+                onClick={() => setConceptoFiltro('')}
+                aria-pressed={!conceptoFiltro}
+              >
+                Todos
+              </button>
+              {conceptosUnicos.map(nombre => (
+                <button
+                  key={nombre}
+                  type="button"
+                  className={`${styles.conceptoChip} ${conceptoFiltro === nombre ? styles.conceptoChipActive : ''}`}
+                  onClick={() =>
+                    setConceptoFiltro(prev => prev === nombre ? '' : nombre)
+                  }
+                  aria-pressed={conceptoFiltro === nombre}
+                  title={nombre}
+                >
+                  {nombre}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </section>
 
-      {/* Cuerpo principal */}
+      {/* Cuerpo: tabla + panel lateral */}
       <div className={styles.body}>
-        {/* Área de contenido principal (tabla) */}
         <div className={`${styles.content} ${alumnoSeleccionado ? styles.contentWithPanel : ''}`}>
 
-          {/* Error (req 3.5) */}
+          {/* Error */}
           {error && !loading && (
             <div className={styles.errorState} role="alert">
               <span className={styles.errorIcon} aria-hidden="true">⚠️</span>
               <p className={styles.errorTitle}>No se pudieron obtener los datos</p>
               <p className={styles.errorText}>{error}</p>
-              <button
-                type="button"
-                className={styles.retryButton}
-                onClick={handleRetry}
-              >
+              <button type="button" className={styles.retryButton} onClick={handleRetry}>
                 Reintentar
               </button>
             </div>
@@ -182,7 +233,7 @@ export default function HeatmapScreen() {
             </div>
           )}
 
-          {/* Sin materia seleccionada (req 3.4) */}
+          {/* Sin asignatura seleccionada */}
           {!loading && !error && !materia && (
             <div className={styles.emptyState} role="status">
               <span className={styles.emptyIcon} aria-hidden="true">📊</span>
@@ -193,28 +244,38 @@ export default function HeatmapScreen() {
             </div>
           )}
 
-          {/* Sin datos para la combinación (req 3.3) */}
+          {/* Sin datos para la combinación */}
           {!loading && !error && materia && data &&
             (data.alumnos.length === 0 || data.conceptos.length === 0) && (
             <div className={styles.emptyState} role="status">
               <span className={styles.emptyIcon} aria-hidden="true">📋</span>
               <p className={styles.emptyTitle}>Sin datos disponibles</p>
               <p className={styles.emptyText}>
-                No hay datos registrados para la combinación del periodo seleccionado y la
-                materia seleccionada. Registra evaluaciones para ver el mapa de calor.
+                No hay datos registrados para esta combinación. Registra evaluaciones con
+                un concepto asignado para verlos aquí.
               </p>
             </div>
           )}
 
-          {/* Tabla (req 3.2) */}
-          {!loading && !error && materia && data &&
-            data.alumnos.length > 0 && data.conceptos.length > 0 && (
+          {/* Sin resultados tras filtrar */}
+          {hayDatos && filteredConceptos.length === 0 && (
+            <div className={styles.emptyState} role="status">
+              <span className={styles.emptyIcon} aria-hidden="true">🔍</span>
+              <p className={styles.emptyTitle}>Sin resultados</p>
+              <p className={styles.emptyText}>
+                No hay evaluaciones con el concepto "{conceptoFiltro}". Prueba con otro.
+              </p>
+            </div>
+          )}
+
+          {/* Tabla */}
+          {hayDatos && filteredConceptos.length > 0 && (
             <HeatmapTable
               alumnos={data.alumnos}
-              conceptos={data.conceptos}
-              matriz={data.matriz}
+              conceptos={filteredConceptos}
+              matriz={filteredMatriz}
               selectedAlumnoId={selectedAlumno}
-              onSelectAlumno={(id) =>
+              onSelectAlumno={id =>
                 setSelectedAlumno(id === selectedAlumno ? null : id)
               }
             />

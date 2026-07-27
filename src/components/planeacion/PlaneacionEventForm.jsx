@@ -1,113 +1,92 @@
 import { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { ArrowSquareOut, Info } from '@phosphor-icons/react';
 import { Input, Button } from '../common';
 import { db } from '../../data/db.js';
 import styles from './PlaneacionEventForm.module.css';
 
 /**
  * Formulario para crear/editar un evento de planeación semanal.
- * Campos: Título, Concepto/Tema (selector de temas por asignatura), Área de evaluación (selector), Descripción (opcional).
- * Asignatura y Fecha se rellenan automáticamente desde la celda seleccionada.
+ *
+ * Pre-fill en edición:
+ *   - nombre, concepto, descripción → se cargan en el useEffect de initialData
+ *   - areaEvaluacionId → se resuelve en un useEffect separado que espera a que
+ *     areasEvaluacion cargue desde useLiveQuery (evita la race condition)
+ *
+ * Bridge a Calificaciones:
+ *   - Checkbox "Crear también como actividad" — solo visible en creación.
+ *   - Banner informativo explica que sin el checkbox el evento NO aparece
+ *     en la tabla de Calificaciones.
  */
 export default function PlaneacionEventForm({
   initialData,
   prefilledAsignatura,
   prefilledFecha,
+  prefilledAsignaturaId,
   onSubmit,
   onCancel,
   loading = false,
 }) {
-  const [nombre, setNombre] = useState('');
-  const [concepto, setConcepto] = useState('');
-  const [conceptoCustom, setConceptoCustom] = useState('');
-  const [areaEvaluacion, setAreaEvaluacion] = useState('');
-  const [customArea, setCustomArea] = useState('');
-  const [descripcion, setDescripcion] = useState('');
-  const [errors, setErrors] = useState({});
+  const [nombre, setNombre]                     = useState('');
+  const [areaEvaluacionId, setAreaEvaluacionId] = useState('');
+  const [concepto, setConcepto]                 = useState('');
+  const [descripcion, setDescripcion]           = useState('');
+  const [crearActividad, setCrearActividad]     = useState(false);
+  const [errors, setErrors]                     = useState({});
 
-  // Cargar áreas de evaluación configuradas
-  const areasConfig = useLiveQuery(() => db.areasEvaluacion?.toArray() ?? [], []) ?? [];
+  // ─── Datos desde BD ─────────────────────────────────────────────────────────
+  const areasEvaluacion = useLiveQuery(
+    () => db.areasEvaluacion?.toArray().catch(() => []) ?? Promise.resolve([]),
+    [],
+    []
+  );
 
-  // Cargar temas de la asignatura correspondiente
-  const temasAsignatura = useLiveQuery(async () => {
-    if (!prefilledAsignatura) return [];
+  const conceptosSugeridos = useLiveQuery(async () => {
     try {
-      // Buscar la asignatura por nombre
-      const asignaturas = await db.asignaturas?.toArray() ?? [];
-      const asig = asignaturas.find(a => a.nombre === prefilledAsignatura);
-      if (!asig) return [];
-      // Buscar temas vinculados a esa asignatura
-      const allTemas = await db.temas.toArray();
-      return allTemas.filter(t => t.asignaturaId === asig.id || String(t.asignaturaId) === String(asig.id));
+      const evals = await db.evaluaciones.toArray();
+      return [...new Set(
+        evals.map(e => e.concepto).filter(c => c && c.trim())
+      )].sort();
     } catch { return []; }
-  }, [prefilledAsignatura]) ?? [];
+  }, [], []);
 
+  // ─── Pre-fill al abrir en modo edición ──────────────────────────────────────
+  // Campos de texto: se sincronizan siempre que initialData cambia.
   useEffect(() => {
     if (initialData) {
       setNombre(initialData.nombre || '');
+      setConcepto(initialData.concepto || '');
       setDescripcion(initialData.descripcion || '');
-      // Concepto: check if it matches a configured tema
-      const conceptoValue = initialData.concepto || '';
-      const matchesTema = temasAsignatura.some(t => t.nombre === conceptoValue);
-      if (matchesTema) {
-        setConcepto(conceptoValue);
-        setConceptoCustom('');
-      } else if (conceptoValue) {
-        setConcepto('__custom__');
-        setConceptoCustom(conceptoValue);
-      } else {
-        setConcepto('');
-        setConceptoCustom('');
-      }
-      // Área
-      const areaValue = initialData.areaEvaluacion || '';
-      const existsInConfig = areasConfig.some(a => a.nombre === areaValue);
-      if (existsInConfig) {
-        setAreaEvaluacion(areaValue);
-        setCustomArea('');
-      } else if (areaValue) {
-        setAreaEvaluacion('__custom__');
-        setCustomArea(areaValue);
-      } else {
-        setAreaEvaluacion('');
-        setCustomArea('');
-      }
     } else {
       setNombre('');
       setConcepto('');
-      setConceptoCustom('');
-      setAreaEvaluacion('');
-      setCustomArea('');
       setDescripcion('');
+      setAreaEvaluacionId('');
     }
+    setCrearActividad(false);
     setErrors({});
-  }, [initialData, areasConfig.length, temasAsignatura.length]);
+  }, [initialData]);
 
-  function getSelectedArea() {
-    if (areaEvaluacion === '__custom__') return customArea.trim();
-    return areaEvaluacion;
-  }
+  // areaEvaluacionId: se resuelve en un efecto separado que depende TANTO de
+  // initialData COMO de areasEvaluacion, ya que las áreas cargan de forma asíncrona
+  // y pueden llegar después de que initialData ya fue establecido.
+  useEffect(() => {
+    if (!initialData?.areaEvaluacion || !areasEvaluacion?.length) return;
+    const match = areasEvaluacion.find(
+      a => a.nombre === initialData.areaEvaluacion
+    );
+    setAreaEvaluacionId(match ? String(match.id) : '');
+  }, [initialData, areasEvaluacion]);
 
-  function getSelectedConcepto() {
-    if (concepto === '__custom__') return conceptoCustom.trim();
-    return concepto || null;
-  }
-
+  // ─── Validación ─────────────────────────────────────────────────────────────
   function validate() {
     const newErrors = {};
-
     if (!nombre.trim()) {
       newErrors.nombre = 'El título es requerido';
     } else if (nombre.trim().length > 100) {
       newErrors.nombre = 'El título no puede exceder 100 caracteres';
     }
-
-    const area = getSelectedArea();
-    if (!area) {
-      newErrors.areaEvaluacion = 'Selecciona o escribe un área de evaluación';
-    }
-
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   }
@@ -116,29 +95,36 @@ export default function PlaneacionEventForm({
     e.preventDefault();
     if (!validate()) return;
 
+    const areaSeleccionada = areasEvaluacion?.find(
+      a => String(a.id) === areaEvaluacionId
+    );
+
     onSubmit({
       nombre: nombre.trim(),
-      concepto: getSelectedConcepto(),
-      areaEvaluacion: getSelectedArea(),
+      concepto: concepto.trim() || null,
+      areaEvaluacion: areaSeleccionada?.nombre || null,
+      areaEvaluacionId: areaEvaluacionId || null,
       descripcion: descripcion.trim() || null,
       asignatura: prefilledAsignatura,
+      asignaturaId: prefilledAsignaturaId || null,
       fecha: prefilledFecha,
       tipo: 'evaluacion',
+      crearActividad: crearActividad && !initialData,
     });
   }
 
-  // Formatear fecha para mostrar
   const fechaDisplay = prefilledFecha
     ? new Date(prefilledFecha + 'T12:00:00').toLocaleDateString('es-MX', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
+        weekday: 'long', day: 'numeric', month: 'long',
       })
     : '';
 
+  const isEditing = !!initialData;
+
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      {/* Info auto-rellenada */}
+
+      {/* ─── Banner: asignatura + fecha ───────────────────────────────────── */}
       <div className={styles.prefilledInfo}>
         <div className={styles.prefilledItem}>
           <span className={styles.prefilledLabel}>Asignatura</span>
@@ -150,135 +136,159 @@ export default function PlaneacionEventForm({
         </div>
       </div>
 
-      {/* Título */}
+      {/* ─── Título ──────────────────────────────────────────────────────── */}
       <Input
-        label="Título *"
+        label="Título"
         value={nombre}
         onChange={(e) => setNombre(e.target.value)}
-        placeholder="Ej: Examen de fracciones"
+        placeholder="Ej: Examen de fracciones, Dictado semana 3"
         error={errors.nombre}
         required
         maxLength={100}
+        autoFocus={!isEditing}
       />
 
-      {/* Concepto / Tema — selector de temas de la asignatura o texto libre */}
+      {/* ─── Área de evaluación — chips opcionales ───────────────────────── */}
       <div className={styles.fieldGroup}>
-        <label className={styles.fieldLabel} htmlFor="concepto-tema">
-          Concepto / Tema (opcional)
-        </label>
-        {temasAsignatura.length > 0 ? (
-          <>
-            <select
-              id="concepto-tema"
-              className={styles.select}
-              value={concepto}
-              onChange={(e) => {
-                setConcepto(e.target.value);
-                if (e.target.value !== '__custom__') setConceptoCustom('');
-              }}
-            >
-              <option value="">— Sin tema —</option>
-              {temasAsignatura.map((tema) => (
-                <option key={tema.id} value={tema.nombre}>
-                  {tema.nombre}
-                </option>
-              ))}
-              <option value="__custom__">Otro (escribir)</option>
-            </select>
-            {concepto === '__custom__' && (
-              <input
-                type="text"
-                className={styles.customInput}
-                value={conceptoCustom}
-                onChange={(e) => setConceptoCustom(e.target.value)}
-                placeholder="Escribe el concepto/tema"
-                maxLength={100}
-              />
-            )}
-          </>
-        ) : (
-          <Input
-            value={concepto === '__custom__' ? conceptoCustom : concepto}
-            onChange={(e) => setConcepto(e.target.value)}
-            placeholder="Ej: Fracciones equivalentes"
-          />
-        )}
-      </div>
+        <span className={styles.fieldLabel}>
+          Área de evaluación{' '}
+          <span className={styles.optional}>(opcional)</span>
+        </span>
 
-      {/* Área de evaluación — selector o texto libre */}
-      <div className={styles.fieldGroup}>
-        <label className={styles.fieldLabel} htmlFor="area-evaluacion">
-          Área de evaluación *
-        </label>
-        {areasConfig.length > 0 ? (
-          <>
-            <select
-              id="area-evaluacion"
-              className={`${styles.select} ${errors.areaEvaluacion ? styles.selectError : ''}`}
-              value={areaEvaluacion}
-              onChange={(e) => {
-                setAreaEvaluacion(e.target.value);
-                if (e.target.value !== '__custom__') setCustomArea('');
-                if (errors.areaEvaluacion) setErrors(prev => ({ ...prev, areaEvaluacion: '' }));
-              }}
-            >
-              <option value="">— Seleccionar área —</option>
-              {areasConfig.map((area) => (
-                <option key={area.id} value={area.nombre}>
+        {areasEvaluacion && areasEvaluacion.length > 0 ? (
+          <div className={styles.areaChips} role="group" aria-label="Área de evaluación">
+            {areasEvaluacion.map(area => {
+              const isActive = areaEvaluacionId === String(area.id);
+              return (
+                <button
+                  key={area.id}
+                  type="button"
+                  className={`${styles.areaChip} ${isActive ? styles.areaChipActive : ''}`}
+                  onClick={() =>
+                    setAreaEvaluacionId(prev =>
+                      prev === String(area.id) ? '' : String(area.id)
+                    )
+                  }
+                  aria-pressed={isActive}
+                >
                   {area.nombre}
-                </option>
-              ))}
-              <option value="__custom__">Otra (escribir)</option>
-            </select>
-            {areaEvaluacion === '__custom__' && (
-              <input
-                type="text"
-                className={styles.customInput}
-                value={customArea}
-                onChange={(e) => {
-                  setCustomArea(e.target.value);
-                  if (errors.areaEvaluacion) setErrors(prev => ({ ...prev, areaEvaluacion: '' }));
-                }}
-                placeholder="Escribe el área de evaluación"
-                maxLength={50}
-              />
-            )}
-          </>
+                </button>
+              );
+            })}
+          </div>
         ) : (
-          <Input
-            value={areaEvaluacion === '__custom__' ? customArea : areaEvaluacion}
-            onChange={(e) => setAreaEvaluacion(e.target.value)}
-            placeholder="Ej: Examen, Tarea, Participación"
-            error={errors.areaEvaluacion}
-          />
-        )}
-        {errors.areaEvaluacion && areasConfig.length > 0 && (
-          <span className={styles.errorText}>{errors.areaEvaluacion}</span>
+          <p className={styles.helperText}>
+            No hay áreas configuradas.{' '}
+            <a href="/configuracion" className={styles.configLink}>
+              Agrégalas en Configuración
+            </a>{' '}
+            (Ej: Examen, Tarea, Proyecto…)
+          </p>
         )}
       </div>
 
-      {/* Descripción (opcional) */}
-      <div className={styles.textareaWrapper}>
-        <label className={styles.textareaLabel} htmlFor="planeacion-description">
-          Descripción (opcional)
+      {/* ─── Concepto ────────────────────────────────────────────────────── */}
+      <div className={styles.fieldGroup}>
+        <label className={styles.fieldLabel} htmlFor="plan-concepto">
+          Concepto{' '}
+          <span className={styles.optional}>(opcional)</span>
+        </label>
+        <input
+          id="plan-concepto"
+          type="text"
+          className={styles.conceptoInput}
+          value={concepto}
+          onChange={(e) => setConcepto(e.target.value)}
+          placeholder="Ej: Fracciones equivalentes, Verbos irregulares…"
+          maxLength={60}
+          list="plan-conceptos-sugeridos"
+        />
+        <datalist id="plan-conceptos-sugeridos">
+          {(conceptosSugeridos || []).map(c => (
+            <option key={c} value={c} />
+          ))}
+        </datalist>
+        {conceptosSugeridos && conceptosSugeridos.length > 0 && (
+          <div className={styles.conceptoChips} aria-label="Conceptos usados anteriormente">
+            {conceptosSugeridos.slice(0, 8).map(c => (
+              <button
+                key={c}
+                type="button"
+                className={`${styles.conceptoChip} ${concepto === c ? styles.conceptoChipActive : ''}`}
+                onClick={() => setConcepto(prev => (prev === c ? '' : c))}
+                title={`Seleccionar "${c}"`}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+        )}
+        <span className={styles.helperText}>
+          El concepto aparece en el mapa de dominio por alumno
+        </span>
+      </div>
+
+      {/* ─── Descripción ─────────────────────────────────────────────────── */}
+      <div className={styles.fieldGroup}>
+        <label className={styles.fieldLabel} htmlFor="plan-descripcion">
+          Descripción{' '}
+          <span className={styles.optional}>(opcional)</span>
         </label>
         <textarea
-          id="planeacion-description"
+          id="plan-descripcion"
           className={styles.textarea}
           value={descripcion}
           onChange={(e) => setDescripcion(e.target.value)}
-          placeholder="Notas o detalles adicionales..."
-          rows={3}
+          placeholder="Notas o detalles adicionales…"
+          rows={2}
+          maxLength={300}
         />
       </div>
 
-      {/* Acciones */}
+      {/* ─── Bridge: calificaciones ──────────────────────────────────────── */}
+      {!isEditing && (
+        <>
+          {/* Banner informativo siempre visible */}
+          <div className={styles.bridgeBanner}>
+            <Info size={16} weight="regular" className={styles.bridgeBannerIcon} aria-hidden="true" />
+            <p className={styles.bridgeBannerText}>
+              Los eventos de planeación <strong>no aparecen</strong> en la tabla de
+              Calificaciones. Activa la opción de abajo para crearlos en ambos lugares.
+            </p>
+          </div>
+
+          {/* Checkbox bridge */}
+          <label className={`${styles.checkboxRow} ${crearActividad ? styles.checkboxRowActive : ''}`}>
+            <input
+              type="checkbox"
+              className={styles.checkbox}
+              checked={crearActividad}
+              onChange={(e) => setCrearActividad(e.target.checked)}
+            />
+            <span className={styles.checkboxLabel}>
+              Crear también como actividad en{' '}
+              <span className={styles.checkboxLabelBold}>Mis Actividades</span>
+              {' '}
+              <ArrowSquareOut size={13} weight="regular" aria-hidden="true" />
+            </span>
+          </label>
+
+          {crearActividad && (
+            <p className={styles.bridgeHint}>
+              Se creará la actividad con el mismo título, asignatura y fecha.
+              Aparecerá en <strong>Calificaciones</strong> para que puedas registrar notas.
+            </p>
+          )}
+        </>
+      )}
+
+      {/* ─── Acciones ────────────────────────────────────────────────────── */}
       <div className={styles.actions}>
         <Button variant="secondary" onClick={onCancel} type="button" disabled={loading}>
           Cancelar
         </Button>
         <Button variant="primary" type="submit" loading={loading}>
-          {initialData ? 'Guardar cambios' : 'Crear evento'}
+          {isEditing ? 'Guardar cambios' : 'Crear evento'}
         </Button>
       </div>
     </form>
@@ -289,6 +299,7 @@ PlaneacionEventForm.propTypes = {
   initialData: PropTypes.object,
   prefilledAsignatura: PropTypes.string.isRequired,
   prefilledFecha: PropTypes.string.isRequired,
+  prefilledAsignaturaId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   onSubmit: PropTypes.func.isRequired,
   onCancel: PropTypes.func.isRequired,
   loading: PropTypes.bool,

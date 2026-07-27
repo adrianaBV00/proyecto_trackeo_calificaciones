@@ -3,18 +3,18 @@ import styles from './CalificacionesFilters.module.css';
 
 /**
  * Barra de filtros para el spreadsheet de calificaciones.
- * Renderiza 5 selectores: Grupo, Periodo, Asignatura, Área de evaluación, Tema.
- * El filtro Periodo muestra periodos del ciclo escolar activo.
- * El filtro Tema se deshabilita cuando no hay asignatura seleccionada.
+ * Renderiza 4 selectores: Grupo, Periodo, Asignatura, Área de evaluación.
+ * El filtro "Tema" fue eliminado — los temas son un detalle de implementación
+ * interno (se crean automáticamente al agregar actividades) y no deben
+ * exponerse como filtro al maestro.
  *
  * @param {object} props
- * @param {object} props.filters - Estado actual de los filtros { grupoId, periodoId, asignaturaId, areaId, temaId }
+ * @param {object} props.filters - Estado actual { grupoId, periodoId, asignaturaId, areaId }
  * @param {function} props.onFilterChange - Callback (filterName, value) => void
- * @param {Array} props.gruposOptions - Opciones de grupo [{ id, nombre }]
- * @param {Array} props.periodosOptions - Opciones de periodo [{ id, nombre }]
- * @param {Array} props.asignaturasOptions - Opciones de asignatura [{ id, nombre }]
- * @param {Array} props.areasOptions - Opciones de área [{ id, nombre }]
- * @param {Array} props.temasOptions - Opciones de tema [{ id, nombre }]
+ * @param {Array} props.gruposOptions - [{ id, nombre }]
+ * @param {Array} props.periodosOptions - [{ id, nombre }]
+ * @param {Array} props.asignaturasOptions - [{ id, nombre }]
+ * @param {Array} props.areasOptions - [{ id, nombre }]
  */
 function CalificacionesFilters({
   filters,
@@ -23,13 +23,10 @@ function CalificacionesFilters({
   periodosOptions,
   asignaturasOptions,
   areasOptions,
-  temasOptions
 }) {
   const handleChange = (filterName) => (e) => {
     onFilterChange(filterName, e.target.value);
   };
-
-  const isTemaDisabled = !filters.asignaturaId;
 
   return (
     <div className={styles.filtersContainer}>
@@ -93,46 +90,27 @@ function CalificacionesFilters({
         </select>
       </div>
 
-      {/* Filtro Área de evaluación */}
-      <div className={styles.filterItem}>
-        <label className={styles.filterLabel} htmlFor="filter-area">
-          Área de evaluación
-        </label>
-        <select
-          id="filter-area"
-          className={styles.select}
-          value={filters.areaId || ''}
-          onChange={handleChange('areaId')}
-        >
-          <option value="">Todos/as</option>
-          {areasOptions.map((area) => (
-            <option key={area.id} value={area.id}>
-              {area.nombre}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {/* Filtro Tema */}
-      <div className={styles.filterItem}>
-        <label className={styles.filterLabel} htmlFor="filter-tema">
-          Tema
-        </label>
-        <select
-          id="filter-tema"
-          className={styles.select}
-          value={filters.temaId || ''}
-          onChange={handleChange('temaId')}
-          disabled={isTemaDisabled}
-        >
-          <option value="">Todos/as</option>
-          {temasOptions.map((tema) => (
-            <option key={tema.id} value={tema.id}>
-              {tema.nombre}
-            </option>
-          ))}
-        </select>
-      </div>
+      {/* Filtro Área de evaluación — coincide con el campo del formulario "Nueva actividad" */}
+      {areasOptions.length > 0 && (
+        <div className={styles.filterItem}>
+          <label className={styles.filterLabel} htmlFor="filter-area">
+            Área de evaluación
+          </label>
+          <select
+            id="filter-area"
+            className={styles.select}
+            value={filters.areaId || ''}
+            onChange={handleChange('areaId')}
+          >
+            <option value="">Todos/as</option>
+            {areasOptions.map((area) => (
+              <option key={area.id} value={area.id}>
+                {area.nombre}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
     </div>
   );
 }
@@ -143,14 +121,12 @@ CalificacionesFilters.propTypes = {
     periodoId: PropTypes.string,
     asignaturaId: PropTypes.string,
     areaId: PropTypes.string,
-    temaId: PropTypes.string
   }).isRequired,
   onFilterChange: PropTypes.func.isRequired,
   gruposOptions: PropTypes.array.isRequired,
   periodosOptions: PropTypes.array.isRequired,
   asignaturasOptions: PropTypes.array.isRequired,
   areasOptions: PropTypes.array.isRequired,
-  temasOptions: PropTypes.array.isRequired
 };
 
 export default CalificacionesFilters;

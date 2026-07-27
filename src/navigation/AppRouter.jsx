@@ -6,17 +6,18 @@ import Navigation from './Navigation';
 
 // Lazy loading de pantallas para optimizar carga inicial
 const HomeScreen = lazy(() => import('../screens/HomeScreen'));
+const GradeRegistrationScreen = lazy(() => import('../screens/GradeRegistrationScreen'));
 const AnalisisScreen = lazy(() => import('../screens/AnalisisScreen'));
+const FeedbackScreen = lazy(() => import('../screens/FeedbackScreen'));
 const GroupManagementScreen = lazy(() => import('../screens/GroupManagementScreen'));
 const TopicManagementScreen = lazy(() => import('../screens/TopicManagementScreen'));
 const AttendanceScreen = lazy(() => import('../screens/AttendanceScreen'));
 const CalendarScreen = lazy(() => import('../screens/CalendarScreen'));
 const PlaneacionSemanalScreen = lazy(() => import('../screens/PlaneacionSemanalScreen'));
 const ReportePadreScreen = lazy(() => import('../screens/ReportePadreScreen'));
-
-
 const HeatmapScreen = lazy(() => import('../screens/HeatmapScreen'));
 const ReportesScreen = lazy(() => import('../screens/ReportesScreen'));
+const ImportacionScreen = lazy(() => import('../screens/ImportacionScreen'));
 const WizardCicloScreen = lazy(() => import('../screens/WizardCicloScreen'));
 const CentroConfiguracionScreen = lazy(() => import('../screens/CentroConfiguracionScreen'));
 const CalificacionesScreen = lazy(() => import('../screens/CalificacionesScreen'));
@@ -52,13 +53,13 @@ export default function AppRouter() {
                   <Suspense fallback={<LoadingSpinner size="large" label="Cargando pantalla..." />}>
                     <Routes>
                       <Route path="/" element={<HomeScreen />} />
-                      <Route path="/calificaciones" element={<CalificacionesScreen />} />
-                      <Route path="/calificaciones-spreadsheet" element={<Navigate to="/calificaciones" replace />} />
+                      <Route path="/calificaciones" element={<GradeRegistrationScreen />} />
+                      <Route path="/calificaciones-spreadsheet" element={<CalificacionesScreen />} />
                       <Route path="/analisis" element={<AnalisisScreen />} />
+                      <Route path="/retroalimentacion" element={<FeedbackScreen />} />
                       <Route path="/grupos/:groupId/alumnos" element={<GroupManagementScreen />} />
                       <Route path="/grupos" element={<Navigate to="/configuracion" replace />} />
-                      <Route path="/mis-actividades" element={<TopicManagementScreen />} />
-                      <Route path="/temas" element={<Navigate to="/mis-actividades" replace />} />
+                      <Route path="/temas" element={<TopicManagementScreen />} />
                       <Route path="/asistencia" element={<AttendanceScreen />} />
                       <Route path="/calendario" element={<CalendarScreen />} />
                       <Route path="/configuracion/periodos" element={<Navigate to="/configuracion" replace />} />
@@ -66,15 +67,14 @@ export default function AppRouter() {
                       <Route path="/configuracion" element={<CentroConfiguracionScreen />} />
                       <Route path="/planeacion" element={<PlaneacionSemanalScreen />} />
                       <Route path="/reportes-padres" element={<ReportePadreScreen />} />
+                      <Route path="/importacion" element={<ImportacionScreen />} />
                       <Route path="/nuevo-ciclo" element={<WizardCicloScreen />} />
                       <Route path="/mapa-calor" element={<HeatmapScreen />} />
                       <Route path="/reportes" element={<ReportesScreen />} />
-                      {/* Redirecciones de rutas antiguas */}
+                      {/* Redirecciones de rutas antiguas hacia Centro de Configuración */}
                       <Route path="/config-ponderaciones" element={<Navigate to="/configuracion" replace />} />
                       <Route path="/periodo-config" element={<Navigate to="/configuracion" replace />} />
                       <Route path="/wizard-ciclo" element={<Navigate to="/configuracion" replace />} />
-                      <Route path="/importacion" element={<Navigate to="/configuracion" replace />} />
-                      <Route path="/retroalimentacion" element={<Navigate to="/analisis" replace />} />
                     </Routes>
                   </Suspense>
                 </main>
