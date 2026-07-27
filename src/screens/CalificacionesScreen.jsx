@@ -54,7 +54,6 @@ export default function CalificacionesScreen() {
     periodosOptions,
     asignaturasOptions,
     areasOptions,
-    temasOptions,
   } = useCalificacionesSpreadsheet();
 
   // Captura rápida siempre activa (celdas responden a single-click)
@@ -126,19 +125,17 @@ export default function CalificacionesScreen() {
 
       setShowEvalModal(false);
 
-      // Aplicar filtros para que la nueva evaluación aparezca de inmediato en la tabla.
-      // 1. Sincronizar asignatura si el formulario eligió una distinta al filtro activo.
+      // Sincronizar asignatura si el formulario eligió una distinta al filtro activo.
       if (result.asignaturaId && result.asignaturaId !== filters.asignaturaId) {
         setFilter('asignaturaId', String(result.asignaturaId));
       }
-      // 2. Sincronizar área de evaluación si se seleccionó una en el formulario.
+      // Sincronizar área si se seleccionó una en el formulario.
       if (data.areaEvaluacionId && data.areaEvaluacionId !== filters.areaId) {
         setFilter('areaId', String(data.areaEvaluacionId));
       }
-      // 3. Hacer zoom al tema donde quedó guardada la evaluación.
-      if (result.temaId) {
-        setFilter('temaId', result.temaId);
-      }
+      // NO hacemos setFilter('temaId') — temaId fue eliminado de los filtros
+      // porque no hay UI para mostrarlo ni limpiarlo, y causaba que el maestro
+      // viera sólo una evaluación sin poder salir del zoom.
 
       setToast({ message: `"${data.nombre}" creada. Ya aparece en la tabla.`, variant: 'success' });
     } catch (err) {
@@ -158,13 +155,10 @@ export default function CalificacionesScreen() {
   const [captureExistingGrades, setCaptureExistingGrades] = useState([]);
   const [loadingCaptureEvals, setLoadingCaptureEvals] = useState(false);
 
-  // Abrir modal de captura pre-llenando con el filtro de tema actual
+  // Abrir modal de captura
   const openCaptureModal = useCallback((type) => {
     setCaptureModal(type);
-    if (filters.temaId) {
-      setCaptureTopicId(filters.temaId);
-    }
-  }, [filters.temaId]);
+  }, []);
 
   // Cargar evaluaciones cuando se selecciona tema en modal de captura
   useEffect(() => {

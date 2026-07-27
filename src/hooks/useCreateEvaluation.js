@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useAppContext } from '../context/AppContext.jsx';
 import {
@@ -45,10 +45,21 @@ export function useCreateEvaluation() {
     []
   );
 
-  const asignaturaMap = {};
-  (asignaturas || []).forEach(a => {
-    asignaturaMap[String(a.id)] = a.nombre;
-  });
+  // useMemo para que la referencia sea estable y el useCallback pueda depender de ella
+  const asignaturaMap = useMemo(() => {
+    const map = {};
+    (asignaturas || []).forEach(a => {
+      map[String(a.id)] = a.nombre;
+    });
+    return map;
+  }, [asignaturas]);
+
+  // Periodos globales — para auto-detectar periodoId cuando el caller no lo provee
+  const periodosGlobales = useLiveQuery(
+    () => db.periodosGlobales?.toArray().catch(() => []) ?? Promise.resolve([]),
+    [],
+    []
+  );
 
   /**
    * Crea o edita una evaluación aplicando la lógica de auto-tema.
@@ -103,7 +114,18 @@ export function useCreateEvaluation() {
           }
         }
 
-        const evalId = await createEvaluation({ ...data, temaId });
+        // Auto-detectar periodoId por fecha cuando el caller no lo provee.
+        // Esto garantiza que evaluaciones creadas desde Planeación aparezcan
+        // en el Mapa de Dominio por Concepto, que filtra estrictamente por periodoId.
+        let finalPeriodoId = data.periodoId || null;
+        if (!finalPeriodoId && data.fecha && (periodosGlobales || []).length > 0) {
+          const match = periodosGlobales.find(
+            p => data.fecha >= p.fechaInicio && data.fecha <= p.fechaFin
+          );
+          if (match) finalPeriodoId = String(match.id);
+        }
+
+        const evalId = await createEvaluation({ ...data, temaId, periodoId: finalPeriodoId });
 
         // Crear evento en calendario — no bloqueante
         if (data.fecha) {
@@ -123,7 +145,7 @@ export function useCreateEvaluation() {
         setLoading(false);
       }
     },
-    [activeGroupId, topics, asignaturaMap]
+    [activeGroupId, topics, asignaturaMap, periodosGlobales]
   );
 
   return { loading, submitEvaluation, asignaturaMap, topics: topics || [] };

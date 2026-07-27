@@ -206,11 +206,13 @@ export async function getFilteredSpreadsheetData(filters) {
       .toArray();
   }
 
-  // 4. Filtro por área (join en memoria)
-  if (areaId && !temaId) {
-    const temasConArea = temas.filter(t => t.areaEvaluacionId === areaId);
-    const temaIdsConArea = temasConArea.map(t => t.id);
-    evaluations = evaluations.filter(e => temaIdsConArea.includes(e.temaId));
+  // 4. Filtro por área — areaEvaluacionId vive en evaluaciones (db v10), no en temas
+  if (areaId) {
+    evaluations = evaluations.filter(
+      e => e.areaEvaluacionId !== null &&
+           e.areaEvaluacionId !== undefined &&
+           String(e.areaEvaluacionId) === String(areaId)
+    );
   }
 
   // 5. Obtener calificaciones para los estudiantes y evaluaciones

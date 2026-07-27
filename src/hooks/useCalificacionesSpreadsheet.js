@@ -24,7 +24,7 @@ import { parseSpreadsheetParams } from '../services/deepLinkService.js';
  *   evaluations: Array,
  *   gradesMap: Object,
  *   loading: boolean,
- *   filters: { grupoId: string, asignaturaId: string, areaId: string, temaId: string },
+ *   filters: { grupoId: string, periodoId: string, asignaturaId: string, areaId: string },
  *   setFilter: (filterName: string, value: string) => void,
  *   clearFilter: (filterName: string) => void,
  *   sortConfig: { field: 'numLista'|'fecha'|'nombre'|'tareaFinalizada', direction: 'asc'|'desc' },
@@ -33,9 +33,9 @@ import { parseSpreadsheetParams } from '../services/deepLinkService.js';
  *   saveGrade: (studentId: string, evaluationId: string, temaId: string, valor: number) => Promise<void>,
  *   savingCellKey: string|null,
  *   gruposOptions: Array<{ id: string, nombre: string }>,
+ *   periodosOptions: Array<{ id: string, nombre: string }>,
  *   asignaturasOptions: Array<{ id: string, nombre: string }>,
  *   areasOptions: Array<{ id: string, nombre: string }>,
- *   temasOptions: Array<{ id: string, nombre: string }>
  * }}
  */
 export function useCalificacionesSpreadsheet() {
@@ -50,7 +50,8 @@ export function useCalificacionesSpreadsheet() {
       periodoId: deepLinkFilters.periodoId || '',
       asignaturaId: deepLinkFilters.asignaturaId || '',
       areaId: '',
-      temaId: ''
+      // temaId eliminado: no hay UI para seleccionarlo y causa que el maestro
+      // no vea otras evaluaciones sin saber por qué
     };
   });
 
@@ -73,7 +74,6 @@ export function useCalificacionesSpreadsheet() {
   const [periodosOptions, setPeriodosOptions] = useState([]);
   const [asignaturasOptions, setAsignaturasOptions] = useState([]);
   const [areasOptions, setAreasOptions] = useState([]);
-  const [temasOptions, setTemasOptions] = useState([]);
 
   // ─── Sincronizar activeGroupId de AppContext ────────────────────────────────
   // Usar el patrón "sync external store" con setState en render (React 19 pattern)
@@ -143,46 +143,6 @@ export function useCalificacionesSpreadsheet() {
     loadPeriodos();
   }, []);
 
-  // ─── Cargar temas (filtrados por grupoId y asignaturaId) ────────────────────
-  useEffect(() => {
-    async function loadTemas() {
-      if (!filters.grupoId || !filters.asignaturaId) {
-        setTemasOptions([]);
-        return;
-      }
-
-      try {
-        const temas = await db.temas
-          .where('grupoId')
-          .equals(filters.grupoId)
-          .and(t => String(t.asignaturaId) === filters.asignaturaId)
-          .toArray();
-
-        setTemasOptions(temas.map(t => ({ id: t.id, nombre: t.nombre })));
-      } catch (error) {
-        console.error('Error al cargar temas:', error);
-        setTemasOptions([]);
-      }
-    }
-
-    loadTemas();
-  }, [filters.grupoId, filters.asignaturaId]);
-
-  // ─── Cargar umbrales ────────────────────────────────────────────────────────
-  useEffect(() => {
-    async function loadUmbrales() {
-      try {
-        const result = await getUmbralesColor();
-        setUmbrales(result);
-      } catch (error) {
-        console.error('Error al cargar umbrales:', error);
-        // Mantener defaults: { verde: 8, amarillo: 6 }
-      }
-    }
-
-    loadUmbrales();
-  }, []);
-
   // ─── Cargar datos del spreadsheet cuando cambian los filtros ────────────────
   useEffect(() => {
     async function loadSpreadsheetData() {
@@ -210,7 +170,7 @@ export function useCalificacionesSpreadsheet() {
     }
 
     loadSpreadsheetData();
-  }, [filters.grupoId, filters.asignaturaId, filters.areaId, filters.temaId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [filters.grupoId, filters.asignaturaId, filters.areaId]); // periodoId se aplica en cliente vía useMemo
 
   // ─── Filtrar evaluaciones por periodo ─────────────────────────────────────
   const filteredEvaluations = useMemo(() => {
@@ -257,30 +217,12 @@ export function useCalificacionesSpreadsheet() {
 
   // ─── setFilter con lógica de encadenamiento ────────────────────────────────
   const setFilter = useCallback((filterName, value) => {
-    setFilters(prev => {
-      const updated = { ...prev, [filterName]: value };
-
-      // Encadenamiento: cambiar asignatura reinicia tema
-      if (filterName === 'asignaturaId') {
-        updated.temaId = '';
-      }
-
-      return updated;
-    });
+    setFilters(prev => ({ ...prev, [filterName]: value }));
   }, []);
 
   // ─── clearFilter ───────────────────────────────────────────────────────────
   const clearFilter = useCallback((filterName) => {
-    setFilters(prev => {
-      const updated = { ...prev, [filterName]: '' };
-
-      // Si se limpia asignatura, también limpiar tema
-      if (filterName === 'asignaturaId') {
-        updated.temaId = '';
-      }
-
-      return updated;
-    });
+    setFilters(prev => ({ ...prev, [filterName]: '' }));
   }, []);
 
   // ─── saveGrade con indicador de celda en guardado ──────────────────────────
@@ -330,6 +272,5 @@ export function useCalificacionesSpreadsheet() {
     periodosOptions,
     asignaturasOptions,
     areasOptions,
-    temasOptions
   };
 }
