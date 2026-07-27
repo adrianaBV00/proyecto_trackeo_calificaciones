@@ -9,3 +9,8 @@ export { default as CalificacionesRadarChart } from './CalificacionesRadarChart'
 export { default as AreasBarChart } from './AreasBarChart';
 export { default as ObservacionesPanel } from './ObservacionesPanel';
 export { default as ExportPDFButton } from './ExportPDFButton';
+export { default as AgrupacionToggle } from './AgrupacionToggle';
+export { default as TemplateSuggestion } from './TemplateSuggestion';
+export { default as CorrelacionAlertPanel } from './CorrelacionAlertPanel';
+export { default as EscalaSEPBlock } from './EscalaSEPBlock';
+export { default as EvolucionLineChart } from './EvolucionLineChart';

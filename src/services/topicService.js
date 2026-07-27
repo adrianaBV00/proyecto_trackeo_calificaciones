@@ -7,10 +7,10 @@ import { LIMITS, SYNC_STATUS } from '../data/constants.js';
 
 /**
  * Crea un nuevo tema asociado a un grupo.
- * @param {{ grupoId: string, nombre: string }} data
+ * @param {{ grupoId: string, nombre: string, asignaturaId?: number|string }} data
  * @returns {Promise<string>} ID del tema creado
  */
-export async function createTopic({ grupoId, nombre }) {
+export async function createTopic({ grupoId, nombre, asignaturaId }) {
   if (!grupoId) {
     throw new Error('El grupo es requerido');
   }
@@ -36,6 +36,7 @@ export async function createTopic({ grupoId, nombre }) {
     id: crypto.randomUUID(),
     grupoId,
     nombre: nombre.trim(),
+    asignaturaId: asignaturaId ? Number(asignaturaId) : null,
     createdAt: now,
     updatedAt: now,
     syncStatus: SYNC_STATUS.PENDING
@@ -48,9 +49,9 @@ export async function createTopic({ grupoId, nombre }) {
 /**
  * Actualiza un tema existente.
  * @param {string} id
- * @param {{ nombre?: string }} data
+ * @param {{ nombre?: string, asignaturaId?: number|string|null }} data
  */
-export async function updateTopic(id, { nombre }) {
+export async function updateTopic(id, { nombre, asignaturaId }) {
   const existing = await db.temas.get(id);
   if (!existing) {
     throw new Error('Tema no encontrado');
@@ -66,6 +67,10 @@ export async function updateTopic(id, { nombre }) {
       throw new Error(`El nombre del tema no puede exceder ${LIMITS.MAX_TOPIC_NAME_LENGTH} caracteres`);
     }
     updates.nombre = nombre.trim();
+  }
+
+  if (asignaturaId !== undefined) {
+    updates.asignaturaId = asignaturaId ? Number(asignaturaId) : null;
   }
 
   await db.temas.update(id, updates);

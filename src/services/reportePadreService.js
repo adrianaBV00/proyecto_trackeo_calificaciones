@@ -4,6 +4,8 @@ import 'jspdf-autotable';
 import { LIMITS_NUEVOS, DOMAIN_THRESHOLDS } from '../data/constants.js';
 import { obtenerBAPEstudiante } from './bapService.js';
 import { obtenerNotasPorEstudiante } from './notasService.js';
+import { calcularPromedio, calcularPromedioPonderado } from './promedioService.js';
+import { getDatosEscuela } from './escuelaConfigService.js';
 
 /**
  * Servicio de generación de reportes para padres de familia.
@@ -72,8 +74,12 @@ export async function generarDatosReporte(estudianteId, periodoId, observaciones
       throw new Error('Grupo del estudiante no encontrado');
     }
 
-    // Obtener periodo (ciclo escolar)
-    const periodo = await db.cicloEscolar.get(periodoId);
+    // Obtener periodo — buscar primero en periodosGlobales (nuevo modelo),
+    // luego en cicloEscolar (modelo legacy) como fallback
+    let periodo = await db.periodosGlobales.get(Number(periodoId));
+    if (!periodo) {
+      periodo = await db.cicloEscolar.get(periodoId);
+    }
     if (!periodo) {
       throw new Error('Periodo no encontrado');
     }
@@ -84,18 +90,91 @@ export async function generarDatosReporte(estudianteId, periodoId, observaciones
       .equals(estudiante.grupoId)
       .toArray();
 
-    // Calcular calificaciones por asignatura (tema)
+    // Obtener asignaturas configuradas para resolver nombres reales
+    const asignaturas = await db.asignaturas.toArray();
+    const asignaturaMap = {};
+    for (const a of asignaturas) {
+      asignaturaMap[a.id] = a.nombre;
+    }
+
+    // Agrupar temas por asignaturaId para reportar a nivel de asignatura
+    // Si un tema no tiene asignaturaId, se reporta individualmente (legacy)
+    const temasConAsignatura = {};
+    const temasSinAsignatura = [];
+
+    for (const tema of temas) {
+      if (tema.asignaturaId && asignaturaMap[tema.asignaturaId]) {
+        if (!temasConAsignatura[tema.asignaturaId]) {
+          temasConAsignatura[tema.asignaturaId] = [];
+        }
+        temasConAsignatura[tema.asignaturaId].push(tema);
+      } else {
+        temasSinAsignatura.push(tema);
+      }
+    }
+
+    // Calcular calificaciones agrupadas por asignatura
     const calificaciones = [];
     const areasMejora = [];
 
-    for (const tema of temas) {
-      // Obtener evaluaciones del tema
+    // Procesar temas agrupados por asignatura
+    for (const [asignaturaId, temasAsignatura] of Object.entries(temasConAsignatura)) {
+      const califsAsignatura = [];
+
+      for (const tema of temasAsignatura) {
+        const evaluaciones = await db.evaluaciones
+          .where('temaId')
+          .equals(tema.id)
+          .toArray();
+
+        const evaluacionesPeriodo = evaluaciones.filter(ev => {
+          if (!ev.fecha) return true;
+          return ev.fecha >= periodo.fechaInicio && ev.fecha <= periodo.fechaFin;
+        });
+
+        for (const ev of evaluacionesPeriodo) {
+          const calif = await db.calificaciones
+            .where('[evaluacionId+estudianteId]')
+            .equals([ev.id, estudianteId])
+            .first();
+          if (calif) {
+            califsAsignatura.push(calif);
+          }
+        }
+      }
+
+      if (califsAsignatura.length === 0) continue;
+
+      const suma = califsAsignatura.reduce((acc, c) => acc + c.valor, 0);
+      const promedio = Math.round((suma / califsAsignatura.length) * 10) / 10;
+      const { nivel, etiqueta } = clasificarNivelDesempeno(promedio);
+      const nombreAsignatura = asignaturaMap[asignaturaId];
+
+      calificaciones.push({
+        temaId: asignaturaId,
+        asignatura: nombreAsignatura,
+        promedio,
+        nivel,
+        etiqueta
+      });
+
+      if (nivel === 'II' || nivel === 'I') {
+        areasMejora.push({
+          asignatura: nombreAsignatura,
+          promedio,
+          nivel,
+          etiqueta
+        });
+      }
+    }
+
+    // Procesar temas sin asignatura (legacy: se reportan individualmente)
+    for (const tema of temasSinAsignatura) {
       const evaluaciones = await db.evaluaciones
         .where('temaId')
         .equals(tema.id)
         .toArray();
 
-      // Filtrar evaluaciones dentro del periodo
       const evaluacionesPeriodo = evaluaciones.filter(ev => {
         if (!ev.fecha) return true;
         return ev.fecha >= periodo.fechaInicio && ev.fecha <= periodo.fechaFin;
@@ -103,7 +182,6 @@ export async function generarDatosReporte(estudianteId, periodoId, observaciones
 
       if (evaluacionesPeriodo.length === 0) continue;
 
-      // Obtener calificaciones del estudiante en esas evaluaciones
       const califs = [];
       for (const ev of evaluacionesPeriodo) {
         const calif = await db.calificaciones
@@ -117,19 +195,18 @@ export async function generarDatosReporte(estudianteId, periodoId, observaciones
 
       if (califs.length === 0) continue;
 
-      // Calcular promedio
       const suma = califs.reduce((acc, c) => acc + c.valor, 0);
       const promedio = Math.round((suma / califs.length) * 10) / 10;
       const { nivel, etiqueta } = clasificarNivelDesempeno(promedio);
 
       calificaciones.push({
+        temaId: tema.id,
         asignatura: tema.nombre,
         promedio,
         nivel,
         etiqueta
       });
 
-      // Identificar áreas de mejora (Nivel II o I)
       if (nivel === 'II' || nivel === 'I') {
         areasMejora.push({
           asignatura: tema.nombre,
@@ -223,6 +300,186 @@ export async function generarDatosReporte(estudianteId, periodoId, observaciones
       notasRapidas = [];
     }
 
+    // --- Comparativo alumno vs grupo (Req 2.1, 2.5) ---
+    let comparativo = null;
+
+    // Recolectar todas las calificaciones del estudiante en el periodo
+    const todasCalifsEstudiante = [];
+    for (const tema of temas) {
+      const evaluaciones = await db.evaluaciones
+        .where('temaId')
+        .equals(tema.id)
+        .toArray();
+
+      const evaluacionesPeriodo = evaluaciones.filter(ev => {
+        if (!ev.fecha) return true;
+        return ev.fecha >= periodo.fechaInicio && ev.fecha <= periodo.fechaFin;
+      });
+
+      for (const ev of evaluacionesPeriodo) {
+        const calif = await db.calificaciones
+          .where('[evaluacionId+estudianteId]')
+          .equals([ev.id, estudianteId])
+          .first();
+        if (calif) {
+          todasCalifsEstudiante.push(calif.valor);
+        }
+      }
+    }
+
+    // Solo calcular comparativo si el estudiante tiene calificaciones
+    if (todasCalifsEstudiante.length > 0) {
+      const promedioAlumno = calcularPromedio(todasCalifsEstudiante);
+
+      // Calcular promedio del grupo: calificaciones de todos los estudiantes activos en el periodo
+      const estudiantesGrupo = await db.estudiantes
+        .where('grupoId')
+        .equals(estudiante.grupoId)
+        .and(e => e.activo !== false)
+        .toArray();
+
+      const todasCalifsGrupo = [];
+      for (const est of estudiantesGrupo) {
+        for (const tema of temas) {
+          const evaluaciones = await db.evaluaciones
+            .where('temaId')
+            .equals(tema.id)
+            .toArray();
+
+          const evaluacionesPeriodo = evaluaciones.filter(ev => {
+            if (!ev.fecha) return true;
+            return ev.fecha >= periodo.fechaInicio && ev.fecha <= periodo.fechaFin;
+          });
+
+          for (const ev of evaluacionesPeriodo) {
+            const calif = await db.calificaciones
+              .where('[evaluacionId+estudianteId]')
+              .equals([ev.id, est.id])
+              .first();
+            if (calif) {
+              todasCalifsGrupo.push(calif.valor);
+            }
+          }
+        }
+      }
+
+      const promedioGrupo = calcularPromedio(todasCalifsGrupo);
+
+      comparativo = {
+        alumno: promedioAlumno,
+        grupo: promedioGrupo
+      };
+    }
+
+    // --- Desglose de ponderaciones (Req 3.1, 3.4) ---
+    const desglosePonderaciones = [];
+
+    for (const tema of temas) {
+      // Obtener evaluaciones del tema en el periodo
+      const evaluaciones = await db.evaluaciones
+        .where('temaId')
+        .equals(tema.id)
+        .toArray();
+
+      const evaluacionesPeriodo = evaluaciones.filter(ev => {
+        if (!ev.fecha) return true;
+        return ev.fecha >= periodo.fechaInicio && ev.fecha <= periodo.fechaFin;
+      });
+
+      if (evaluacionesPeriodo.length === 0) continue;
+
+      // Determinar el bimestre/periodo para las ponderaciones
+      // Intentar obtener ponderaciones para este tema (materiaId = tema.id)
+      // Probamos con bimestre 1, 2, 3... dependiendo de la estructura del proyecto
+      let ponderacionesTema = [];
+      try {
+        // Intentar con bimestres 1, 2, 3 para encontrar las ponderaciones configuradas
+        for (let bimestre = 1; bimestre <= 3; bimestre++) {
+          const ponds = await db.ponderaciones
+            .where('[materiaId+bimestre]')
+            .equals([String(tema.id), bimestre])
+            .toArray();
+          if (ponds.length > 0) {
+            ponderacionesTema = ponds;
+            break;
+          }
+        }
+
+        // Si también hay asignaturaId, intentar con ese
+        if (ponderacionesTema.length === 0 && tema.asignaturaId) {
+          for (let bimestre = 1; bimestre <= 3; bimestre++) {
+            const ponds = await db.ponderaciones
+              .where('[materiaId+bimestre]')
+              .equals([String(tema.asignaturaId), bimestre])
+              .toArray();
+            if (ponds.length > 0) {
+              ponderacionesTema = ponds;
+              break;
+            }
+          }
+        }
+      } catch {
+        ponderacionesTema = [];
+      }
+
+      // Si no hay ponderaciones configuradas, omitir desglose para esta asignatura (Req 3.4)
+      if (ponderacionesTema.length === 0) continue;
+
+      // Obtener nombres de las áreas de evaluación
+      const areas = [];
+
+      // Collect all student grades for this tema in the period ONCE
+      const califsDelEstudianteEnTema = [];
+      for (const ev of evaluacionesPeriodo) {
+        const calif = await db.calificaciones
+          .where('[evaluacionId+estudianteId]')
+          .equals([ev.id, estudianteId])
+          .first();
+        if (calif) {
+          califsDelEstudianteEnTema.push(calif.valor);
+        }
+      }
+
+      for (let i = 0; i < ponderacionesTema.length; i++) {
+        const pond = ponderacionesTema[i];
+        let nombreArea = 'Área';
+        try {
+          const area = await db.areasEvaluacion.get(Number(pond.areaId) || pond.areaId);
+          if (area) {
+            nombreArea = area.nombre;
+          }
+        } catch {
+          // Usar nombre genérico si falla
+        }
+
+        // Assign calificación by index: if there's a matching evaluation for this area position, use it
+        // If there are fewer calificaciones than areas, the area gets null
+        let calificacionArea = null;
+        if (i < califsDelEstudianteEnTema.length) {
+          calificacionArea = califsDelEstudianteEnTema[i];
+        }
+
+        areas.push({
+          nombre: nombreArea,
+          peso: pond.peso,
+          calificacion: calificacionArea
+        });
+      }
+
+      // Calcular promedioFinal usando promedio ponderado
+      const itemsPonderados = areas.map(a => ({
+        valor: a.calificacion,
+        peso: a.peso
+      }));
+      const promedioFinal = calcularPromedioPonderado(itemsPonderados);
+
+      desglosePonderaciones.push({
+        asignatura: tema.nombre,
+        areas,
+        promedioFinal
+      });
+    }
+
     return {
       estudiante: {
         id: estudiante.id,
@@ -245,6 +502,8 @@ export async function generarDatosReporte(estudianteId, periodoId, observaciones
       areasMejora,
       bap,
       notasRapidas,
+      comparativo,
+      desglosePonderaciones,
       observaciones: observaciones || null,
       fechaGeneracion: new Date().toISOString()
     };
@@ -259,12 +518,154 @@ export async function generarDatosReporte(estudianteId, periodoId, observaciones
 }
 
 /**
+ * Renderiza el bloque de Escala de Referencia SEP en el documento PDF.
+ * @param {jsPDF} doc - Instancia de jsPDF
+ * @param {number} y - Posición Y actual
+ * @param {number} MARGIN_LEFT
+ * @param {number} MARGIN_RIGHT
+ * @param {number[]} PRIMARIO - Color primario RGB
+ * @param {number[]} TEXTO - Color texto RGB
+ * @returns {number} Nueva posición Y después del bloque
+ */
+function renderEscalaSEP(doc, y, MARGIN_LEFT, MARGIN_RIGHT, PRIMARIO, TEXTO) {
+  doc.setFontSize(12);
+  doc.setTextColor(...PRIMARIO);
+  doc.text('Escala de Referencia SEP', MARGIN_LEFT, y);
+  y += 5;
+
+  doc.autoTable({
+    startY: y,
+    head: [['Nivel', 'Calificación', 'Descriptor']],
+    body: [
+      ['IV', '10', 'Dominio sobresaliente'],
+      ['III', '8 - 9', 'Dominio satisfactorio'],
+      ['II', '6 - 7', 'Dominio básico'],
+      ['I', '5 o menos', 'Dominio insuficiente']
+    ],
+    margin: { left: MARGIN_LEFT, right: MARGIN_RIGHT },
+    headStyles: {
+      fillColor: PRIMARIO,
+      textColor: [255, 255, 255],
+      fontSize: 10
+    },
+    bodyStyles: {
+      fontSize: 10,
+      textColor: TEXTO
+    },
+    styles: { cellPadding: 2 }
+  });
+
+  return doc.lastAutoTable.finalY + 8;
+}
+
+/**
+ * Renderiza el header institucional (nombre escuela, CCT, nombre maestro) en el PDF.
+ * @param {jsPDF} doc - Instancia de jsPDF
+ * @param {number} y - Posición Y actual
+ * @param {number} MARGIN_LEFT
+ * @param {number} CONTENT_WIDTH
+ * @param {number[]} PRIMARIO
+ * @param {number[]} TEXTO
+ * @param {Object} datosEscuela - {nombreEscuela, cct, nombreMaestro}
+ * @returns {number} Nueva posición Y después del header
+ */
+function renderHeaderInstitucional(doc, y, MARGIN_LEFT, CONTENT_WIDTH, PRIMARIO, TEXTO, datosEscuela) {
+  doc.setFontSize(13);
+  doc.setTextColor(...PRIMARIO);
+  doc.text(datosEscuela.nombreEscuela, MARGIN_LEFT + CONTENT_WIDTH / 2, y, { align: 'center' });
+  y += 6;
+
+  doc.setFontSize(10);
+  doc.setTextColor(...TEXTO);
+  doc.text(`CCT: ${datosEscuela.cct}`, MARGIN_LEFT + CONTENT_WIDTH / 2, y, { align: 'center' });
+  y += 5;
+  doc.text(`Maestro(a): ${datosEscuela.nombreMaestro}`, MARGIN_LEFT + CONTENT_WIDTH / 2, y, { align: 'center' });
+  y += 7;
+
+  // Línea separadora del header institucional
+  doc.setDrawColor(...PRIMARIO);
+  doc.setLineWidth(0.3);
+  doc.line(MARGIN_LEFT, y, MARGIN_LEFT + CONTENT_WIDTH, y);
+  y += 6;
+
+  return y;
+}
+
+/**
+ * Renderiza la línea de comparativo alumno vs grupo en el PDF.
+ * @param {jsPDF} doc
+ * @param {number} y
+ * @param {number} MARGIN_LEFT
+ * @param {number[]} TEXTO
+ * @param {Object} comparativo - {alumno: number, grupo: number}
+ * @returns {number} Nueva posición Y
+ */
+function renderComparativo(doc, y, MARGIN_LEFT, TEXTO, comparativo) {
+  doc.setFontSize(11);
+  doc.setTextColor(...TEXTO);
+  doc.text(
+    `Promedio de su hijo: ${comparativo.alumno.toFixed(1)} | Promedio del grupo: ${comparativo.grupo.toFixed(1)}`,
+    MARGIN_LEFT, y
+  );
+  return y + 8;
+}
+
+/**
+ * Renderiza el desglose de ponderaciones en el PDF.
+ * @param {jsPDF} doc
+ * @param {number} y
+ * @param {number} MARGIN_LEFT
+ * @param {number} MARGIN_RIGHT
+ * @param {number[]} PRIMARIO
+ * @param {number[]} TEXTO
+ * @param {Array} desglosePonderaciones
+ * @returns {number} Nueva posición Y
+ */
+function renderDesglosePonderaciones(doc, y, MARGIN_LEFT, MARGIN_RIGHT, PRIMARIO, TEXTO, desglosePonderaciones) {
+  doc.setFontSize(12);
+  doc.setTextColor(...PRIMARIO);
+  doc.text('Desglose de Ponderaciones', MARGIN_LEFT, y);
+  y += 5;
+
+  for (const asig of desglosePonderaciones) {
+    doc.setFontSize(11);
+    doc.setTextColor(...PRIMARIO);
+    doc.text(`${asig.asignatura} — Final: ${asig.promedioFinal !== null ? asig.promedioFinal : 'Sin dato'}`, MARGIN_LEFT, y);
+    y += 4;
+
+    doc.autoTable({
+      startY: y,
+      head: [['Área', 'Peso (%)', 'Calificación']],
+      body: asig.areas.map(a => [
+        a.nombre,
+        String(a.peso),
+        a.calificacion !== null ? String(a.calificacion) : 'Sin dato'
+      ]),
+      margin: { left: MARGIN_LEFT, right: MARGIN_RIGHT },
+      headStyles: {
+        fillColor: PRIMARIO,
+        textColor: [255, 255, 255],
+        fontSize: 9
+      },
+      bodyStyles: {
+        fontSize: 9,
+        textColor: TEXTO
+      },
+      styles: { cellPadding: 2 }
+    });
+    y = doc.lastAutoTable.finalY + 5;
+  }
+
+  return y + 3;
+}
+
+/**
  * Genera un PDF del reporte para padres en tamaño carta con fuente 11pt.
- * Incluye: encabezado (escuela, maestro, fecha), calificaciones, asistencia,
- * conducta, áreas de mejora y observaciones.
+ * Incluye: encabezado institucional (si configurado), calificaciones, comparativo,
+ * desglose de ponderaciones, escala SEP, asistencia, conducta, áreas de mejora y observaciones.
  *
  * @param {Object} datosReporte - Datos generados por generarDatosReporte
- * @returns {Promise<Blob>} PDF generado (carta, 11pt)
+ * @returns {Promise<{blob: Blob, tieneHeaderInstitucional: boolean}>} PDF generado y metadata
  */
 export async function generarPDF(datosReporte) {
   if (!datosReporte) {
@@ -272,6 +673,19 @@ export async function generarPDF(datosReporte) {
   }
 
   try {
+    // Obtener datos de escuela para header institucional
+    let datosEscuela = null;
+    let tieneHeaderInstitucional = false;
+    try {
+      datosEscuela = await getDatosEscuela();
+      if (datosEscuela.nombreEscuela && datosEscuela.cct && datosEscuela.nombreMaestro) {
+        tieneHeaderInstitucional = true;
+      }
+    } catch {
+      // Si falla la consulta, continuar sin header institucional
+      datosEscuela = null;
+    }
+
     // jsPDF en formato 'letter' (carta) = 215.9mm × 279.4mm
     const doc = new jsPDF({
       orientation: 'portrait',
@@ -290,6 +704,11 @@ export async function generarPDF(datosReporte) {
     const ALERTA = [233, 154, 30]; // #E99A1E
 
     let y = 20;
+
+    // --- Header institucional (si configurado) ---
+    if (tieneHeaderInstitucional) {
+      y = renderHeaderInstitucional(doc, y, MARGIN_LEFT, CONTENT_WIDTH, PRIMARIO, TEXTO, datosEscuela);
+    }
 
     // --- Encabezado ---
     doc.setFontSize(16);
@@ -361,7 +780,20 @@ export async function generarPDF(datosReporte) {
         }
       });
       y = doc.lastAutoTable.finalY + 10;
+
+      // --- Comparativo alumno vs grupo (Req 2.2) ---
+      if (datosReporte.comparativo) {
+        y = renderComparativo(doc, y, MARGIN_LEFT, TEXTO, datosReporte.comparativo);
+      }
     }
+
+    // --- Desglose de ponderaciones (Req 3.2) ---
+    if (datosReporte.desglosePonderaciones && datosReporte.desglosePonderaciones.length > 0) {
+      y = renderDesglosePonderaciones(doc, y, MARGIN_LEFT, MARGIN_RIGHT, PRIMARIO, TEXTO, datosReporte.desglosePonderaciones);
+    }
+
+    // --- Escala de Referencia SEP (Req 4.1, 4.2) ---
+    y = renderEscalaSEP(doc, y, MARGIN_LEFT, MARGIN_RIGHT, PRIMARIO, TEXTO);
 
     // --- Sección: Asistencia ---
     doc.setFontSize(14);
@@ -525,9 +957,9 @@ export async function generarPDF(datosReporte) {
       );
     }
 
-    // Retornar como Blob
+    // Retornar como Blob con metadata
     const pdfBlob = doc.output('blob');
-    return pdfBlob;
+    return { blob: pdfBlob, tieneHeaderInstitucional };
   } catch (error) {
     if (error.message.includes('requeridos')) {
       throw error;
@@ -651,6 +1083,12 @@ export function generarTextoWhatsApp(datosReporte) {
     partes.push('');
   }
 
+  // Comparativo alumno vs grupo (Req 2.3)
+  if (datosReporte.comparativo) {
+    partes.push(`📊 Promedio de su hijo: ${datosReporte.comparativo.alumno.toFixed(1)} | Promedio del grupo: ${datosReporte.comparativo.grupo.toFixed(1)}`);
+    partes.push('');
+  }
+
   // Asistencia
   if (datosReporte.asistencia) {
     partes.push(`📅 *Asistencia:* ${datosReporte.asistencia.porcentaje}% (${datosReporte.asistencia.diasPresentes}/${datosReporte.asistencia.diasTotales} días)`);
@@ -716,7 +1154,7 @@ export function generarTextoWhatsApp(datosReporte) {
  *
  * @param {string} grupoId - ID del grupo
  * @param {string} periodoId - ID del periodo
- * @returns {Promise<Blob>} PDF consolidado (un estudiante por página)
+ * @returns {Promise<{blob: Blob, tieneHeaderInstitucional: boolean}>} PDF consolidado y metadata
  */
 export async function generarReportesLote(grupoId, periodoId) {
   if (!grupoId) {
@@ -736,6 +1174,18 @@ export async function generarReportesLote(grupoId, periodoId) {
 
     if (estudiantes.length === 0) {
       throw new Error('No hay estudiantes activos en el grupo');
+    }
+
+    // Obtener datos de escuela para header institucional
+    let datosEscuela = null;
+    let tieneHeaderInstitucional = false;
+    try {
+      datosEscuela = await getDatosEscuela();
+      if (datosEscuela.nombreEscuela && datosEscuela.cct && datosEscuela.nombreMaestro) {
+        tieneHeaderInstitucional = true;
+      }
+    } catch {
+      datosEscuela = null;
     }
 
     // jsPDF tamaño carta
@@ -776,6 +1226,11 @@ export async function generarReportesLote(grupoId, periodoId) {
       }
 
       let y = 20;
+
+      // --- Header institucional (Req 9.4) ---
+      if (tieneHeaderInstitucional) {
+        y = renderHeaderInstitucional(doc, y, MARGIN_LEFT, CONTENT_WIDTH, PRIMARIO, TEXTO, datosEscuela);
+      }
 
       // --- Encabezado ---
       doc.setFontSize(14);
@@ -842,7 +1297,20 @@ export async function generarReportesLote(grupoId, periodoId) {
           styles: { cellPadding: 2 }
         });
         y = doc.lastAutoTable.finalY + 6;
+
+        // --- Comparativo alumno vs grupo ---
+        if (datosReporte.comparativo) {
+          y = renderComparativo(doc, y, MARGIN_LEFT, TEXTO, datosReporte.comparativo);
+        }
       }
+
+      // --- Desglose de ponderaciones ---
+      if (datosReporte.desglosePonderaciones && datosReporte.desglosePonderaciones.length > 0) {
+        y = renderDesglosePonderaciones(doc, y, MARGIN_LEFT, MARGIN_RIGHT, PRIMARIO, TEXTO, datosReporte.desglosePonderaciones);
+      }
+
+      // --- Escala de Referencia SEP (Req 4.4) ---
+      y = renderEscalaSEP(doc, y, MARGIN_LEFT, MARGIN_RIGHT, PRIMARIO, TEXTO);
 
       // --- Asistencia ---
       doc.setFontSize(12);
@@ -908,7 +1376,7 @@ export async function generarReportesLote(grupoId, periodoId) {
     }
 
     const pdfBlob = doc.output('blob');
-    return pdfBlob;
+    return { blob: pdfBlob, tieneHeaderInstitucional };
   } catch (error) {
     if (error.message.includes('requerido') || error.message.includes('No hay estudiantes')) {
       throw error;

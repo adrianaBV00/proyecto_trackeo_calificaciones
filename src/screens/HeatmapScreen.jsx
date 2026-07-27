@@ -19,7 +19,7 @@ import styles from './HeatmapScreen.module.css';
 export default function HeatmapScreen() {
   const { activeGroupId } = useAppContext();
 
-  // Lista de materias (temas) del grupo activo
+  // Lista de asignaturas (materias reales, no conceptos/temas)
   const [materias, setMaterias] = useState([]);
   const [loadingMaterias, setLoadingMaterias] = useState(false);
 
@@ -35,23 +35,19 @@ export default function HeatmapScreen() {
     setSelectedAlumno,
     observaciones,
     saveObservaciones,
+    periodosOptions,
   } = useHeatmap();
 
-  // Cargar materias del grupo activo
+  // Cargar asignaturas configuradas (materias reales)
   useEffect(() => {
     let cancelled = false;
-
-    if (!activeGroupId) {
-      setMaterias([]);
-      return;
-    }
 
     async function loadMaterias() {
       setLoadingMaterias(true);
       try {
-        const temas = await db.temas.where('grupoId').equals(activeGroupId).toArray();
+        const asignaturas = await db.asignaturas.toArray();
         if (!cancelled) {
-          setMaterias(temas);
+          setMaterias(asignaturas);
         }
       } catch {
         if (!cancelled) {
@@ -69,7 +65,7 @@ export default function HeatmapScreen() {
     return () => {
       cancelled = true;
     };
-  }, [activeGroupId]);
+  }, []);
 
   // Resetear materia cuando cambia el grupo
   useEffect(() => {
@@ -112,9 +108,9 @@ export default function HeatmapScreen() {
     <div className={styles.screen}>
       {/* Cabecera */}
       <header className={styles.header}>
-        <h1 className={styles.title}>Mapa de Calor</h1>
+        <h1 className={styles.title}>Dominio por Concepto</h1>
         <p className={styles.subtitle}>
-          Visualiza el dominio de conceptos por alumno
+          Visualiza el dominio de conceptos por alumno y asignatura
         </p>
       </header>
 
@@ -122,17 +118,18 @@ export default function HeatmapScreen() {
       <section className={styles.selectors} aria-label="Filtros del mapa de calor">
         <div className={styles.selectorRow}>
           <div className={styles.selectorGroup}>
-            <span className={styles.selectorLabel}>Bimestre</span>
+            <span className={styles.selectorLabel}>Periodo</span>
             <BimestreSelector
               value={bimestre}
               onChange={setBimestre}
               disabled={loading}
+              periodos={periodosOptions}
             />
           </div>
 
           <div className={styles.selectorGroup}>
             <label className={styles.selectorLabel} htmlFor="materia-select">
-              Materia
+              Asignatura
             </label>
             <select
               id="materia-select"
@@ -143,12 +140,12 @@ export default function HeatmapScreen() {
                 setSelectedAlumno(null);
               }}
               disabled={loading || loadingMaterias}
-              aria-label="Seleccionar materia"
+              aria-label="Seleccionar asignatura"
             >
-              <option value="">— Selecciona una materia —</option>
-              {materias.map((tema) => (
-                <option key={tema.id} value={tema.id}>
-                  {tema.nombre}
+              <option value="">— Selecciona una asignatura —</option>
+              {materias.map((asig) => (
+                <option key={asig.id} value={String(asig.id)}>
+                  {asig.nombre}
                 </option>
               ))}
             </select>
@@ -189,9 +186,9 @@ export default function HeatmapScreen() {
           {!loading && !error && !materia && (
             <div className={styles.emptyState} role="status">
               <span className={styles.emptyIcon} aria-hidden="true">📊</span>
-              <p className={styles.emptyTitle}>Selecciona una materia</p>
+              <p className={styles.emptyTitle}>Selecciona una asignatura</p>
               <p className={styles.emptyText}>
-                Elige una materia del selector para visualizar el mapa de calor de este bimestre.
+                Elige una asignatura del selector para visualizar el dominio de conceptos en este periodo.
               </p>
             </div>
           )}
@@ -203,7 +200,7 @@ export default function HeatmapScreen() {
               <span className={styles.emptyIcon} aria-hidden="true">📋</span>
               <p className={styles.emptyTitle}>Sin datos disponibles</p>
               <p className={styles.emptyText}>
-                No hay datos registrados para la combinación de bimestre {bimestre} y la
+                No hay datos registrados para la combinación del periodo seleccionado y la
                 materia seleccionada. Registra evaluaciones para ver el mapa de calor.
               </p>
             </div>

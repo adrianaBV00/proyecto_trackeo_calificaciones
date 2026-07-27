@@ -5,22 +5,18 @@ import {
   Microphone,
   Check,
   X,
-  Lightning,
   ListBullets,
   ClockCounterClockwise,
-  FloppyDisk,
-  ArrowCounterClockwise,
   NoteBlank,
+  Users,
 } from '@phosphor-icons/react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useAppContext } from '../context/AppContext.jsx';
 import { useGroupContext } from '../context/GroupContext.jsx';
 import { EmptyState, LoadingSpinner, Toast, ConfirmDialog } from '../components/common';
 import { AttendanceVoice, AttendanceHistory, AttendanceSwipeCard } from '../components/attendance';
 import { NotaRapida } from '../components/students';
-import { AttendanceGrid } from '../components/pase-lista-express';
 import {
-  getGroups,
   recordAttendance,
   updateAttendance,
   getAttendanceByDate,
@@ -28,22 +24,15 @@ import {
   bulkUpdateAttendance,
   calculateBulkAttendancePercentages,
 } from '../services';
-import { ATTENDANCE_STATUS, EVENT_TYPES, LIMITS } from '../data/constants.js';
+import { ATTENDANCE_STATUS, EVENT_TYPES } from '../data/constants.js';
 import { db } from '../data/db.js';
-import { getSchoolPeriod } from '../services/calendarService.js';
-import { useBAPStatus } from '../hooks/useBAPStatus.js';
 import styles from './AttendanceScreen.module.css';
 
 const TABS = [
-  { id: 'normal', label: 'Normal', icon: ListBullets },
-  { id: 'express', label: 'Express', icon: Lightning },
-  { id: 'voice', label: 'Voz', icon: Microphone },
+  { id: 'normal', label: 'Pase de lista', icon: ListBullets },
   { id: 'history', label: 'Historial', icon: ClockCounterClockwise },
 ];
 
-/**
- * Genera iniciales de un nombre completo.
- */
 function getInitials(name) {
   if (!name) return '??';
   const parts = name.trim().split(/\s+/);
@@ -51,21 +40,15 @@ function getInitials(name) {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-/**
- * Formatea fecha para mostrar en el banner.
- */
 function formatDisplayDate(dateStr) {
   const d = new Date(dateStr + 'T12:00:00');
   return d.toLocaleDateString('es-MX', {
-    weekday: 'long',
+    weekday: 'short',
     day: 'numeric',
-    month: 'long',
-  }).replace(/^\w/, c => c.toUpperCase());
+    month: 'short',
+  });
 }
 
-/**
- * Determina si una fecha es fin de semana.
- */
 function isWeekend(dateStr) {
   const d = new Date(dateStr + 'T12:00:00');
   const day = d.getDay();
@@ -73,40 +56,33 @@ function isWeekend(dateStr) {
 }
 
 /**
- * Pantalla unificada de Asistencia.
- * Tabs: Normal (tabla detallada), Express (cuadrícula rápida), Voz, Historial.
+ * Pantalla de Asistencia simplificada.
+ * 2 tabs: Pase de lista + Historial.
+ * Voz accesible como botón flotante.
+ * Incluye "Todos presentes" para registro rápido.
  */
 export default function AttendanceScreen() {
   const { activeGroupId } = useAppContext();
-  const { group, students } = useGroupContext();
-  const navigate = useNavigate();
+  const { students } = useGroupContext();
 
-  // Estado general
-  const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState(null);
 
-  // Active tab (read from URL search params)
   const [searchParams] = useSearchParams();
   const initialTab = TABS.some(t => t.id === searchParams.get('tab')) ? searchParams.get('tab') : 'normal';
   const [activeTab, setActiveTab] = useState(initialTab);
 
-  // Fecha
   const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().split('T')[0]);
-
-  // Asistencia
   const [attendanceMap, setAttendanceMap] = useState({});
   const [attendanceRecordsMap, setAttendanceRecordsMap] = useState({});
   const [attendancePercentages, setAttendancePercentages] = useState({});
   const [isModifying, setIsModifying] = useState(false);
   const [loadingAttendance, setLoadingAttendance] = useState(false);
 
-  // Express save state
-  const [saving, setSaving] = useState(false);
-  const [expressError, setExpressError] = useState(null);
-  const [expressSuccess, setExpressSuccess] = useState(null);
-
-  // Mobile card index (normal mode)
+  // Mobile card index
   const [currentStudentIndex, setCurrentStudentIndex] = useState(0);
+
+  // Voice modal
+  const [showVoice, setShowVoice] = useState(false);
 
   // Confirm dialog
   const [confirmDialog, setConfirmDialog] = useState(null);
@@ -114,15 +90,10 @@ export default function AttendanceScreen() {
   // Blocked day
   const [blockedReason, setBlockedReason] = useState(null);
 
-  // BAP
-  const estudianteIds = students.map(s => s.id);
-  const bapMap = useBAPStatus(estudianteIds);
-
-  // Nota rápida popover state
+  // Nota rápida
   const [notaOpenFor, setNotaOpenFor] = useState(null);
   const notaRef = useRef(null);
 
-  // Close nota popover on click outside
   useEffect(() => {
     function handleClickOutside(e) {
       if (notaRef.current && !notaRef.current.contains(e.target)) {
@@ -135,49 +106,30 @@ export default function AttendanceScreen() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [notaOpenFor]);
 
-  // Cargar datos iniciales
-  useEffect(() => {
-    async function loadInitial() {
-      try {
-        await getGroups();
-      } catch {
-        setToast({ message: 'Error al cargar los grupos', variant: 'error' });
-      } finally {
-        setLoading(false);
-      }
-    }
-    loadInitial();
-  }, []);
-
-  // Verificar si el día está bloqueado
+  // Check blocked day
   useEffect(() => {
     let cancelled = false;
     async function checkBlocked() {
       if (isWeekend(selectedDate)) {
-        if (!cancelled) setBlockedReason('Es fin de semana. No se toma asistencia.');
+        if (!cancelled) setBlockedReason('Fin de semana');
         return;
       }
       if (activeGroupId) {
         try {
-          const period = await getSchoolPeriod(activeGroupId);
-          if (period) {
-            if (selectedDate < period.fechaInicio) {
-              if (!cancelled) setBlockedReason(`Fuera del periodo escolar (inicia ${period.fechaInicio})`);
-              return;
-            }
-            if (selectedDate > period.fechaFin) {
-              if (!cancelled) setBlockedReason(`Fuera del periodo escolar (terminó ${period.fechaFin})`);
-              return;
-            }
-          }
+          // Verificar si hay un evento de "no_clases" para este día
           const events = await db.eventosCalendario
             .where('[grupoId+fecha]')
             .equals([activeGroupId, selectedDate])
             .toArray();
-          const noClassEvent = events.find(e => e.tipo === EVENT_TYPES.NO_CLASES);
-          if (!cancelled) {
-            setBlockedReason(noClassEvent ? `No hay clases: ${noClassEvent.nombre}` : null);
-          }
+          // También revisar eventos globales (grupoId null)
+          const globalEvents = await db.eventosCalendario
+            .where('fecha')
+            .equals(selectedDate)
+            .and(e => e.grupoId === null || e.grupoId === undefined)
+            .toArray();
+          const allEvents = [...events, ...globalEvents];
+          const noClassEvent = allEvents.find(e => e.tipo === EVENT_TYPES.NO_CLASES);
+          if (!cancelled) setBlockedReason(noClassEvent ? `No hay clases: ${noClassEvent.nombre}` : null);
         } catch {
           if (!cancelled) setBlockedReason(null);
         }
@@ -189,17 +141,12 @@ export default function AttendanceScreen() {
     return () => { cancelled = true; };
   }, [selectedDate, activeGroupId]);
 
-  // Cargar asistencia existente
+  // Load existing attendance
   useEffect(() => {
     let cancelled = false;
     async function loadExisting() {
       if (!activeGroupId || !selectedDate) {
-        if (!cancelled) {
-          setAttendanceMap({});
-          setAttendanceRecordsMap({});
-          setIsModifying(false);
-          setLoadingAttendance(false);
-        }
+        if (!cancelled) { setAttendanceMap({}); setAttendanceRecordsMap({}); setIsModifying(false); setLoadingAttendance(false); }
         return;
       }
       if (!cancelled) setLoadingAttendance(true);
@@ -217,15 +164,12 @@ export default function AttendanceScreen() {
           setAttendanceRecordsMap(recordsMap);
           setIsModifying(true);
         } else {
-          // For express mode, default all to Presente
-          const defaultMap = {};
-          students.forEach(s => { defaultMap[s.id] = ATTENDANCE_STATUS.PRESENTE; });
-          setAttendanceMap(defaultMap);
+          setAttendanceMap({});
           setAttendanceRecordsMap({});
           setIsModifying(false);
         }
       } catch {
-        if (!cancelled) setToast({ message: 'Error al verificar asistencia existente', variant: 'error' });
+        if (!cancelled) setToast({ message: 'Error al cargar asistencia', variant: 'error' });
       } finally {
         if (!cancelled) setLoadingAttendance(false);
       }
@@ -234,15 +178,15 @@ export default function AttendanceScreen() {
     return () => { cancelled = true; };
   }, [activeGroupId, selectedDate, students]);
 
-  // Calcular porcentajes (bulk query — una sola consulta para todos los estudiantes)
+  // Bulk percentages
   useEffect(() => {
     let cancelled = false;
     async function loadPercentages() {
       if (!students || students.length === 0) return;
       try {
-        const studentIds = students.map(s => s.id);
-        const percentages = await calculateBulkAttendancePercentages(studentIds);
-        if (!cancelled) setAttendancePercentages(percentages);
+        const ids = students.map(s => s.id);
+        const pcts = await calculateBulkAttendancePercentages(ids);
+        if (!cancelled) setAttendancePercentages(pcts);
       } catch {
         if (!cancelled) setAttendancePercentages({});
       }
@@ -251,7 +195,7 @@ export default function AttendanceScreen() {
     return () => { cancelled = true; };
   }, [students, attendanceMap]);
 
-  // Stats del día
+  // Stats
   const stats = useMemo(() => {
     const p = Object.values(attendanceMap).filter(s => s === ATTENDANCE_STATUS.PRESENTE).length;
     const f = Object.values(attendanceMap).filter(s => s === ATTENDANCE_STATUS.AUSENTE).length;
@@ -260,20 +204,23 @@ export default function AttendanceScreen() {
   }, [attendanceMap]);
 
   const totalStudents = students ? students.length : 0;
+  const progressPercent = totalStudents > 0 ? Math.round((Object.keys(attendanceMap).length / totalStudents) * 100) : 0;
 
   // Date navigation
   function handlePrevDay() {
     const d = new Date(selectedDate + 'T12:00:00');
     d.setDate(d.getDate() - 1);
     setSelectedDate(d.toISOString().split('T')[0]);
+    setCurrentStudentIndex(0);
   }
   function handleNextDay() {
     const d = new Date(selectedDate + 'T12:00:00');
     d.setDate(d.getDate() + 1);
     setSelectedDate(d.toISOString().split('T')[0]);
+    setCurrentStudentIndex(0);
   }
 
-  // Status change (individual, immediate save for normal mode)
+  // Status change (individual, immediate)
   const handleStatusChange = useCallback(async (studentId, status) => {
     if (!activeGroupId || !selectedDate) return;
     const existingRecord = attendanceRecordsMap[studentId];
@@ -281,21 +228,12 @@ export default function AttendanceScreen() {
       if (existingRecord && existingRecord.estado !== status) {
         await updateAttendance(existingRecord.id, { estado: status });
         setAttendanceMap(prev => ({ ...prev, [studentId]: status }));
-        setAttendanceRecordsMap(prev => ({
-          ...prev, [studentId]: { ...prev[studentId], estado: status },
-        }));
+        setAttendanceRecordsMap(prev => ({ ...prev, [studentId]: { ...prev[studentId], estado: status } }));
       } else if (!existingRecord) {
-        const result = await recordAttendance({
-          estudianteId: studentId,
-          grupoId: activeGroupId,
-          fecha: selectedDate,
-          estado: status,
-        });
+        const result = await recordAttendance({ estudianteId: studentId, grupoId: activeGroupId, fecha: selectedDate, estado: status });
         if (result.exists) {
           await updateAttendance(result.existingRecord.id, { estado: status });
-          setAttendanceRecordsMap(prev => ({
-            ...prev, [studentId]: { ...result.existingRecord, estado: status },
-          }));
+          setAttendanceRecordsMap(prev => ({ ...prev, [studentId]: { ...result.existingRecord, estado: status } }));
         }
         setAttendanceMap(prev => ({ ...prev, [studentId]: status }));
       }
@@ -304,63 +242,29 @@ export default function AttendanceScreen() {
     }
   }, [activeGroupId, selectedDate, attendanceRecordsMap]);
 
-  // Express: local-only change (no immediate save)
-  const handleExpressStatusChange = useCallback((studentId, status) => {
-    setAttendanceMap(prev => ({ ...prev, [studentId]: status }));
-  }, []);
-
-  // Express: save all
-  const handleExpressSave = useCallback(async () => {
-    if (!group || students.length === 0) return;
-    setSaving(true);
-    setExpressError(null);
-    setExpressSuccess(null);
-
+  // "Todos presentes" — bulk action
+  const handleAllPresent = useCallback(async () => {
+    if (!activeGroupId || !selectedDate) return;
     try {
-      for (const student of students) {
-        const estado = attendanceMap[student.id] || ATTENDANCE_STATUS.PRESENTE;
-        const existingRecord = attendanceRecordsMap[student.id];
-
-        if (existingRecord) {
-          await updateAttendance(existingRecord.id, { estado });
-        } else {
-          const result = await recordAttendance({
-            estudianteId: student.id,
-            grupoId: group.id,
-            fecha: selectedDate,
-            estado,
-          });
-          if (result.exists && result.existingRecord) {
-            await updateAttendance(result.existingRecord.id, { estado });
-          }
-        }
+      setLoadingAttendance(true);
+      await bulkUpdateAttendance(activeGroupId, selectedDate, ATTENDANCE_STATUS.PRESENTE);
+      const records = await getAttendanceByDate(activeGroupId, selectedDate);
+      const map = {};
+      const recordsMap = {};
+      for (const record of records) {
+        map[record.estudianteId] = record.estado;
+        recordsMap[record.estudianteId] = record;
       }
-
-      setExpressSuccess('Asistencia guardada exitosamente.');
-      setTimeout(() => setExpressSuccess(null), LIMITS.TOAST_AUTO_DISMISS_MS);
-
-      // Reload records
-      const updatedRecords = await getAttendanceByDate(group.id, selectedDate);
-      const newMap = {};
-      updatedRecords.forEach(reg => { newMap[reg.estudianteId] = reg; });
-      setAttendanceRecordsMap(newMap);
+      setAttendanceMap(map);
+      setAttendanceRecordsMap(recordsMap);
       setIsModifying(true);
+      setToast({ message: '✓ Todos marcados como presentes', variant: 'success' });
     } catch {
-      setExpressError('No se pudo guardar la asistencia. Intente nuevamente.');
+      setToast({ message: 'Error al marcar todos presentes', variant: 'error' });
     } finally {
-      setSaving(false);
+      setLoadingAttendance(false);
     }
-  }, [group, students, attendanceMap, attendanceRecordsMap, selectedDate]);
-
-  // Mobile navigation (normal mode)
-  function handleMobileStatus(status) {
-    if (!students || students.length === 0) return;
-    const student = students[currentStudentIndex];
-    handleStatusChange(student.id, status);
-    if (currentStudentIndex < totalStudents - 1) {
-      setTimeout(() => setCurrentStudentIndex(i => i + 1), 300);
-    }
-  }
+  }, [activeGroupId, selectedDate]);
 
   // Voice handlers
   const handleVoiceIndividualCommand = useCallback(async (studentId, status) => {
@@ -410,24 +314,15 @@ export default function AttendanceScreen() {
 
   const handleCancelBulk = useCallback(() => {
     if (confirmDialog) {
-      confirmDialog.reject(new Error('Operación cancelada'));
+      confirmDialog.reject(new Error('Cancelado'));
       setConfirmDialog(null);
     }
   }, [confirmDialog]);
 
-  // Impact helper
   function getImpact(percentage) {
     if (percentage >= 90) return { label: 'OK', className: styles.impactOk };
-    if (percentage >= 80) return { label: '⚠ Riesgo', className: styles.impactRiesgo };
-    return { label: '● Crítico', className: styles.impactCritico };
-  }
-
-  if (loading) {
-    return (
-      <div className={styles.screen}>
-        <LoadingSpinner label="Cargando..." />
-      </div>
-    );
+    if (percentage >= 80) return { label: '⚠', className: styles.impactRiesgo };
+    return { label: '●', className: styles.impactCritico };
   }
 
   const hasGroup = !!activeGroupId;
@@ -436,7 +331,7 @@ export default function AttendanceScreen() {
 
   return (
     <div className={styles.screen}>
-      {/* Tab bar */}
+      {/* Tab bar (solo 2 tabs) */}
       <div className={styles.tabBar} role="tablist" aria-label="Modo de asistencia">
         {TABS.map(tab => {
           const Icon = tab.icon;
@@ -455,15 +350,19 @@ export default function AttendanceScreen() {
         })}
       </div>
 
-      {/* Date navigator (not shown for history) */}
+      {/* Date + Stats consolidados en una línea */}
       {hasGroup && activeTab !== 'history' && (
-        <div className={styles.dateBar}>
+        <div className={styles.dateStatsBar}>
           <button className={styles.dateArrow} onClick={handlePrevDay} aria-label="Día anterior" type="button">
             <CaretLeft size={18} weight="bold" />
           </button>
           <div className={styles.dateInfo}>
             <span className={styles.dateText}>{formatDisplayDate(selectedDate)}</span>
-            <span className={styles.dateCount}>{stats.p} / {totalStudents} presentes</span>
+            <span className={styles.statsInline}>
+              <span className={styles.statP}>P{stats.p}</span>
+              <span className={styles.statF}>F{stats.f}</span>
+              <span className={styles.statR}>R{stats.r}</span>
+            </span>
           </div>
           <button className={styles.dateArrow} onClick={handleNextDay} aria-label="Día siguiente" type="button">
             <CaretRight size={18} weight="bold" />
@@ -471,30 +370,27 @@ export default function AttendanceScreen() {
         </div>
       )}
 
-      {/* Stats counters (not shown for history) */}
-      {hasGroup && hasStudents && activeTab !== 'history' && (
-        <div className={styles.statsRow}>
-          <div className={styles.statsCounters}>
-            <span className={styles.statItem}>
-              <span className={`${styles.statDot} ${styles.dotPresente}`}>P</span>
-              <span className={styles.statValue}>{stats.p}</span>
-            </span>
-            <span className={styles.statItem}>
-              <span className={`${styles.statDot} ${styles.dotFalta}`}>F</span>
-              <span className={styles.statValue}>{stats.f}</span>
-            </span>
-            <span className={styles.statItem}>
-              <span className={`${styles.statDot} ${styles.dotRetardo}`}>R</span>
-              <span className={styles.statValue}>{stats.r}</span>
-            </span>
-            <div className={styles.progressBar}>
-              <div
-                className={styles.progressFill}
-                style={{ width: totalStudents > 0 ? `${(Object.keys(attendanceMap).length / totalStudents) * 100}%` : '0%' }}
-              />
-            </div>
+      {/* Progress bar */}
+      {hasGroup && hasStudents && activeTab !== 'history' && !blockedReason && (
+        <div className={styles.progressBarContainer}>
+          <div className={styles.progressBar}>
+            <div className={styles.progressFill} style={{ width: `${progressPercent}%` }} />
           </div>
+          <span className={styles.progressLabel}>{Object.keys(attendanceMap).length}/{totalStudents}</span>
         </div>
+      )}
+
+      {/* "Todos presentes" quick action */}
+      {hasGroup && hasStudents && !blockedReason && !loadingAttendance && activeTab === 'normal' && (
+        <button
+          className={styles.allPresentBtn}
+          onClick={handleAllPresent}
+          type="button"
+          aria-label="Marcar todos como presentes"
+        >
+          <Users size={18} weight="bold" />
+          Todos presentes
+        </button>
       )}
 
       {/* Empty / Blocked states */}
@@ -504,11 +400,8 @@ export default function AttendanceScreen() {
 
       {hasGroup && blockedReason && activeTab !== 'history' && (
         <div className={styles.blockedBanner}>
-          <X size={24} weight="bold" color="var(--color-peligro)" />
-          <div className={styles.blockedText}>
-            <strong>Asistencia no disponible</strong>
-            <span>{blockedReason}</span>
-          </div>
+          <X size={20} weight="bold" />
+          <span>{blockedReason}</span>
         </div>
       )}
 
@@ -520,10 +413,10 @@ export default function AttendanceScreen() {
         <LoadingSpinner label="Cargando asistencia..." />
       )}
 
-      {/* === TAB: Normal (table view) === */}
+      {/* === TAB: Normal === */}
       {hasGroup && !blockedReason && hasStudents && !loadingAttendance && activeTab === 'normal' && (
         <>
-          {/* Mobile swipe card view */}
+          {/* Mobile: SwipeCard */}
           <div className={styles.mobileCardView}>
             <AttendanceSwipeCard
               student={currentStudent}
@@ -537,22 +430,17 @@ export default function AttendanceScreen() {
                 }
               }}
               onSkip={() => {
-                if (currentStudentIndex < totalStudents - 1) {
-                  setCurrentStudentIndex(i => i + 1);
-                }
+                if (currentStudentIndex < totalStudents - 1) setCurrentStudentIndex(i => i + 1);
               }}
             />
           </div>
 
-          {/* Desktop table */}
+          {/* Desktop: Table */}
           <div className={styles.desktopTable}>
             <div className={styles.tableHeader}>
-              <span className={styles.colAlumno}>ALUMNO</span>
-              <span className={styles.colStatus}>P</span>
-              <span className={styles.colStatus}>F</span>
-              <span className={styles.colStatus}>R</span>
-              <span className={styles.colPercent}>% ASIST.</span>
-              <span className={styles.colImpact}>IMPACTO</span>
+              <span className={styles.colAlumno}>Alumno</span>
+              <span className={styles.colActions}>Estado</span>
+              <span className={styles.colPercent}>%</span>
             </div>
             <div className={styles.tableBody}>
               {students.map((student) => {
@@ -569,8 +457,7 @@ export default function AttendanceScreen() {
                           type="button"
                           className={styles.notaBtn}
                           onClick={() => setNotaOpenFor(notaOpenFor === student.id ? null : student.id)}
-                          aria-label={`Nota rápida para ${student.nombreCompleto}`}
-                          title="Nota rápida"
+                          aria-label={`Nota para ${student.nombreCompleto}`}
                         >
                           <NoteBlank size={14} weight="regular" />
                         </button>
@@ -587,19 +474,32 @@ export default function AttendanceScreen() {
                         )}
                       </div>
                     </div>
-                    <span className={styles.colStatus}>
-                      <button type="button" className={`${styles.statusBtn} ${currentStatus === ATTENDANCE_STATUS.PRESENTE ? styles.statusActive : ''}`} onClick={() => handleStatusChange(student.id, ATTENDANCE_STATUS.PRESENTE)} aria-label="Presente" aria-pressed={currentStatus === ATTENDANCE_STATUS.PRESENTE}>P</button>
+                    <div className={styles.colActions}>
+                      <button
+                        type="button"
+                        className={`${styles.statusBtn} ${currentStatus === ATTENDANCE_STATUS.PRESENTE ? styles.statusActiveP : ''}`}
+                        onClick={() => handleStatusChange(student.id, ATTENDANCE_STATUS.PRESENTE)}
+                        aria-label="Presente"
+                        aria-pressed={currentStatus === ATTENDANCE_STATUS.PRESENTE}
+                      >P</button>
+                      <button
+                        type="button"
+                        className={`${styles.statusBtn} ${currentStatus === ATTENDANCE_STATUS.AUSENTE ? styles.statusActiveF : ''}`}
+                        onClick={() => handleStatusChange(student.id, ATTENDANCE_STATUS.AUSENTE)}
+                        aria-label="Falta"
+                        aria-pressed={currentStatus === ATTENDANCE_STATUS.AUSENTE}
+                      >F</button>
+                      <button
+                        type="button"
+                        className={`${styles.statusBtn} ${currentStatus === ATTENDANCE_STATUS.RETARDO ? styles.statusActiveR : ''}`}
+                        onClick={() => handleStatusChange(student.id, ATTENDANCE_STATUS.RETARDO)}
+                        aria-label="Retardo"
+                        aria-pressed={currentStatus === ATTENDANCE_STATUS.RETARDO}
+                      >R</button>
+                    </div>
+                    <span className={`${styles.colPercent} ${impact.className}`}>
+                      {percentage}%
                     </span>
-                    <span className={styles.colStatus}>
-                      <button type="button" className={`${styles.statusBtn} ${styles.statusBtnFalta} ${currentStatus === ATTENDANCE_STATUS.AUSENTE ? styles.statusActiveFalta : ''}`} onClick={() => handleStatusChange(student.id, ATTENDANCE_STATUS.AUSENTE)} aria-label="Falta" aria-pressed={currentStatus === ATTENDANCE_STATUS.AUSENTE}>F</button>
-                    </span>
-                    <span className={styles.colStatus}>
-                      <button type="button" className={`${styles.statusBtn} ${styles.statusBtnRetardo} ${currentStatus === ATTENDANCE_STATUS.RETARDO ? styles.statusActiveRetardo : ''}`} onClick={() => handleStatusChange(student.id, ATTENDANCE_STATUS.RETARDO)} aria-label="Retardo" aria-pressed={currentStatus === ATTENDANCE_STATUS.RETARDO}>R</button>
-                    </span>
-                    <span className={styles.colPercent}>
-                      <span className={`${styles.percentBadge} ${percentage >= 90 ? styles.percentOk : percentage >= 80 ? styles.percentRiesgo : styles.percentCritico}`}>{percentage}%</span>
-                    </span>
-                    <span className={`${styles.colImpact} ${impact.className}`}>{impact.label}</span>
                   </div>
                 );
               })}
@@ -608,55 +508,37 @@ export default function AttendanceScreen() {
         </>
       )}
 
-      {/* === TAB: Express (grid view with save button) === */}
-      {hasGroup && !blockedReason && hasStudents && !loadingAttendance && activeTab === 'express' && (
-        <div className={styles.expressContainer}>
-          {expressError && (
-            <div className={styles.errorBanner} role="alert">
-              <span>{expressError}</span>
-              <button type="button" className={styles.retryButton} onClick={() => { setExpressError(null); handleExpressSave(); }}>
-                <ArrowCounterClockwise size={16} weight="bold" /> Reintentar
-              </button>
-            </div>
-          )}
-          {expressSuccess && (
-            <div className={styles.successBanner} role="status">{expressSuccess}</div>
-          )}
-          {isModifying && !expressSuccess && (
-            <div className={styles.infoBanner} role="status">
-              Ya existe un registro para este día. Los cambios actualizarán la asistencia.
-            </div>
-          )}
-
-          <AttendanceGrid
-            estudiantes={students}
-            estados={attendanceMap}
-            onEstadoChange={handleExpressStatusChange}
-            bapMap={bapMap}
-            onBAPClick={(estudianteId) => navigate(`/bap/${estudianteId}`)}
-          />
-
-          <div className={styles.saveBar}>
-            <button type="button" className={styles.saveButton} onClick={handleExpressSave} disabled={saving} aria-label="Guardar asistencia">
-              <FloppyDisk size={20} weight="bold" />
-              {saving ? 'Guardando...' : 'Guardar asistencia'}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* === TAB: Voice === */}
-      {hasGroup && !blockedReason && hasStudents && !loadingAttendance && activeTab === 'voice' && (
-        <AttendanceVoice
-          students={students}
-          onIndividualCommand={handleVoiceIndividualCommand}
-          onBulkCommand={handleVoiceBulkCommand}
-        />
-      )}
-
       {/* === TAB: History === */}
       {hasGroup && activeTab === 'history' && (
         <AttendanceHistory groupId={activeGroupId} />
+      )}
+
+      {/* Voice FAB */}
+      {hasGroup && hasStudents && !blockedReason && activeTab === 'normal' && (
+        <button
+          className={styles.voiceFab}
+          onClick={() => setShowVoice(true)}
+          type="button"
+          aria-label="Registrar asistencia por voz"
+        >
+          <Microphone size={24} weight="bold" />
+        </button>
+      )}
+
+      {/* Voice modal */}
+      {showVoice && (
+        <div className={styles.voiceOverlay}>
+          <div className={styles.voiceModal}>
+            <button className={styles.voiceClose} onClick={() => setShowVoice(false)} type="button" aria-label="Cerrar">
+              <X size={22} weight="bold" />
+            </button>
+            <AttendanceVoice
+              students={students}
+              onIndividualCommand={handleVoiceIndividualCommand}
+              onBulkCommand={handleVoiceBulkCommand}
+            />
+          </div>
+        </div>
       )}
 
       {/* Confirm dialog */}
@@ -666,16 +548,14 @@ export default function AttendanceScreen() {
         onConfirm={handleConfirmBulk}
         title="Modificar asistencia de todos"
         message={confirmDialog ? (
-          <span>¿Deseas cambiar el estado de <strong>todos</strong> a <strong>{confirmDialog.status}</strong>?</span>
+          <span>¿Cambiar todos a <strong>{confirmDialog.status}</strong>?</span>
         ) : ''}
         confirmText="Confirmar"
         cancelText="Cancelar"
         variant="primary"
       />
 
-      {toast && (
-        <Toast message={toast.message} variant={toast.variant} onDismiss={() => setToast(null)} />
-      )}
+      {toast && <Toast message={toast.message} variant={toast.variant} onDismiss={() => setToast(null)} />}
     </div>
   );
 }

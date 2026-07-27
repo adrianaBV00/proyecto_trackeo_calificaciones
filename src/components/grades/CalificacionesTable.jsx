@@ -1,5 +1,8 @@
+import { useRef, useCallback, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import CalificacionesCell from './CalificacionesCell';
+import ColumnProgressIndicator from './ColumnProgressIndicator';
+import { calculateColumnProgress } from '../../services/spreadsheetNavigationService.js';
 import styles from './CalificacionesTable.module.css';
 
 /**
@@ -17,7 +20,33 @@ export default function CalificacionesTable({
   umbrales,
   onSaveGrade,
   savingCellKey,
+  onCellKeyDown,
+  focusedCell,
+  columnComplete,
 }) {
+  // Hooks deben ir ANTES de cualquier return condicional
+  const cellRefsMap = useRef({});
+
+  // Handler de keyDown para una celda específica
+  const makeCellKeyDownHandler = useCallback((rowIndex, colIndex) => {
+    return (e) => {
+      if (onCellKeyDown) {
+        onCellKeyDown(e, rowIndex, colIndex);
+      }
+    };
+  }, [onCellKeyDown]);
+
+  // Efecto para enfocar programáticamente la celda cuando cambia focusedCell
+  useEffect(() => {
+    if (focusedCell) {
+      const key = `${focusedCell.row}_${focusedCell.col}`;
+      const el = cellRefsMap.current[key];
+      if (el && el.focus) {
+        el.focus();
+      }
+    }
+  }, [focusedCell]);
+
   // Estado vacío: sin estudiantes
   if (!students || students.length === 0) {
     return (
@@ -40,6 +69,19 @@ export default function CalificacionesTable({
     );
   }
 
+  const studentIds = students.map((s) => s.id);
+
+  /**
+   * Obtiene o crea un ref para la celda en la posición dada.
+   * Se usa como callback ref en el renderizado de celdas.
+   */
+  function getCellRefCallback(rowIndex, colIndex) {
+    return (el) => {
+      const key = `${rowIndex}_${colIndex}`;
+      cellRefsMap.current[key] = el;
+    };
+  }
+
   return (
     <div className={styles.tableWrapper} aria-label="Tabla de calificaciones">
       <table className={styles.table}>
@@ -48,29 +90,42 @@ export default function CalificacionesTable({
             <th className={`${styles.stickyColumn} ${styles.headerCell} ${styles.studentHeader}`}>
               Estudiante
             </th>
-            {evaluations.map((evaluation) => (
-              <th key={evaluation.id} className={styles.headerCell}>
-                <div className={styles.evalHeader}>
-                  {evaluation.temaNombre && (
-                    <span className={styles.evalTopic} title={evaluation.temaNombre}>
-                      {evaluation.temaNombre}
+            {evaluations.map((evaluation) => {
+              const { captured, total } = calculateColumnProgress(gradesMap, studentIds, evaluation.id);
+              const isComplete = captured === total && total > 0;
+              return (
+                <th
+                  key={evaluation.id}
+                  className={`${styles.headerCell} ${columnComplete && isComplete ? styles.columnCompleteFlash : ''}`}
+                >
+                  <div className={styles.evalHeader}>
+                    {evaluation.temaNombre && (
+                      <span className={styles.evalTopic} title={evaluation.temaNombre}>
+                        {evaluation.temaNombre}
+                      </span>
+                    )}
+                    <span className={styles.evalName} title={evaluation.nombre}>
+                      {evaluation.nombre}
                     </span>
-                  )}
-                  <span className={styles.evalName} title={evaluation.nombre}>
-                    {evaluation.nombre}
-                  </span>
-                </div>
-              </th>
-            ))}
+                    {evaluation.concepto && (
+                      <span className={styles.evalConcepto} title={evaluation.concepto}>
+                        {evaluation.concepto}
+                      </span>
+                    )}
+                    <ColumnProgressIndicator captured={captured} total={total} />
+                  </div>
+                </th>
+              );
+            })}
           </tr>
         </thead>
         <tbody>
-          {students.map((student) => (
+          {students.map((student, rowIndex) => (
             <tr key={student.id}>
               <td className={`${styles.stickyColumn} ${styles.nameCell}`} title={student.nombreCompleto}>
                 {student.nombreCompleto}
               </td>
-              {evaluations.map((evaluation) => {
+              {evaluations.map((evaluation, colIndex) => {
                 const cellKey = `${student.id}_${evaluation.id}`;
                 const grade = gradesMap[cellKey];
                 const value = grade ? grade.valor : null;
@@ -80,10 +135,13 @@ export default function CalificacionesTable({
                     <CalificacionesCell
                       studentId={student.id}
                       evaluationId={evaluation.id}
+                      temaId={evaluation.temaId}
                       value={value}
                       umbrales={umbrales}
                       onSave={onSaveGrade}
                       isSaving={savingCellKey === cellKey}
+                      onKeyDown={makeCellKeyDownHandler(rowIndex, colIndex)}
+                      cellRef={getCellRefCallback(rowIndex, colIndex)}
                     />
                   </td>
                 );
@@ -106,4 +164,13 @@ CalificacionesTable.propTypes = {
   }).isRequired,
   onSaveGrade: PropTypes.func.isRequired,
   savingCellKey: PropTypes.string,
+  /** Handler de teclado para navegación entre celdas */
+  onCellKeyDown: PropTypes.func,
+  /** Celda actualmente enfocada { row, col } */
+  focusedCell: PropTypes.shape({
+    row: PropTypes.number,
+    col: PropTypes.number,
+  }),
+  /** Indica si la columna está completa (flash visual) */
+  columnComplete: PropTypes.bool,
 };

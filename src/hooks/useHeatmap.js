@@ -5,25 +5,13 @@ import {
   getObservaciones,
   saveObservaciones as saveObservacionesService
 } from '../services/heatmapService.js';
-
-/**
- * Determina el bimestre activo según el mes dentro del ciclo escolar.
- * Ciclo: agosto-julio. Bimestres: 1(ago-sep), 2(oct-nov), 3(dic-ene), 4(feb-mar), 5(abr-jul)
- * @returns {number} 1-5
- */
-function getBimestreActivo() {
-  const month = new Date().getMonth() + 1;
-  if (month >= 8 && month <= 9) return 1;
-  if (month >= 10 && month <= 11) return 2;
-  if (month === 12 || month === 1) return 3;
-  if (month >= 2 && month <= 3) return 4;
-  return 5;
-}
+import { getPeriodosYActivo } from '../services/periodosGlobalesService.js';
 
 /**
  * Hook para gestión del mapa de calor de dominio de conceptos.
  * Carga datos del heatmap cuando bimestre y materia están seleccionados,
  * gestiona observaciones con auto-guardado debounced a 2 segundos.
+ * Usa periodos dinámicos desde periodosGlobales con fallback a 5 bimestres.
  *
  * @returns {{
  *   data: { alumnos: Array, conceptos: Array, matriz: Array } | null,
@@ -36,7 +24,9 @@ function getBimestreActivo() {
  *   selectedAlumno: string | null,
  *   setSelectedAlumno: Function,
  *   observaciones: { observaciones: string, planAccion: string },
- *   saveObservaciones: Function
+ *   saveObservaciones: Function,
+ *   periodosOptions: Array<{ id: number|string, nombre: string }>,
+ *   esFallback: boolean
  * }}
  */
 export function useHeatmap() {
@@ -45,13 +35,48 @@ export function useHeatmap() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [bimestre, setBimestre] = useState(getBimestreActivo);
+  const [bimestre, setBimestre] = useState(null);
   const [materia, setMateria] = useState('');
   const [selectedAlumno, setSelectedAlumno] = useState(null);
   const [observaciones, setObservaciones] = useState({ observaciones: '', planAccion: '' });
+  const [periodosOptions, setPeriodosOptions] = useState([]);
+  const [esFallback, setEsFallback] = useState(true);
 
   // Ref para el timeout de debounce del auto-guardado
   const saveTimeoutRef = useRef(null);
+
+  // Efecto: cargar periodos dinámicos desde periodosGlobales (o fallback a 5 bimestres)
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadPeriodos() {
+      try {
+        const { periodos, periodoActivo, esFallback: fallback } = await getPeriodosYActivo();
+        if (!cancelled) {
+          setPeriodosOptions(periodos);
+          setEsFallback(fallback);
+          // Solo establecer bimestre si aún no se ha seleccionado uno
+          if (periodoActivo) {
+            setBimestre(prev => prev === null ? periodoActivo.id : prev);
+          }
+        }
+      } catch {
+        if (!cancelled) {
+          // En caso de error, aplicar fallback manualmente
+          const { getBimestresFallback, getBimestreActivoFallback } = await import('../services/periodosGlobalesService.js');
+          setPeriodosOptions(getBimestresFallback());
+          setEsFallback(true);
+          setBimestre(prev => prev === null ? getBimestreActivoFallback() : prev);
+        }
+      }
+    }
+
+    loadPeriodos();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Efecto: cargar datos del heatmap cuando bimestre + materia están definidos y hay grupo activo
   useEffect(() => {
@@ -165,7 +190,9 @@ export function useHeatmap() {
     selectedAlumno,
     setSelectedAlumno,
     observaciones,
-    saveObservaciones
+    saveObservaciones,
+    periodosOptions,
+    esFallback
   };
 }
 

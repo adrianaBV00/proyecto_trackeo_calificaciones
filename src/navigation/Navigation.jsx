@@ -4,27 +4,17 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import {
   House,
   PencilSimple,
-  SquaresFour,
-  ChatCircleText,
-  UsersThree,
   BookOpen,
   CalendarCheck,
-  Calendar,
   Gear,
-  Bell,
   List,
   X,
-  Smiley,
   CalendarBlank,
+  Calendar,
   FileText,
-  Table,
-  CheckSquare,
-  Upload,
-  Broadcast,
   CaretDown,
   CaretRight,
   SignOut,
-  ChartBar,
   ChartLine,
 } from '@phosphor-icons/react';
 import { useAppContext } from '../context/AppContext.jsx';
@@ -36,7 +26,7 @@ import { db } from '../data/db.js';
 import Logo from '../components/common/Logo.jsx';
 import styles from './Navigation.module.css';
 
-// ─── 2.1: NAV_SECTIONS — agrupación lógica de navegación ───
+// ─── NAV_SECTIONS — navegación simplificada ───
 const NAV_SECTIONS = [
   {
     id: 'diario',
@@ -44,18 +34,15 @@ const NAV_SECTIONS = [
     items: [
       { path: '/', label: 'Inicio', Icon: House },
       { path: '/asistencia', label: 'Asistencia', Icon: CalendarCheck },
-      { path: '/conducta', label: 'Conducta', Icon: Smiley },
-      { path: '/clase-vivo', label: 'Clase en Vivo', Icon: Broadcast },
     ],
   },
   {
     id: 'planificacion',
     label: 'Planificación',
     items: [
-      { path: '/planeacion', label: 'Planeación', Icon: CalendarBlank },
+      { path: '/planeacion', label: 'Planeación Semanal', Icon: CalendarBlank },
       { path: '/calendario', label: 'Calendario', Icon: Calendar },
-      { path: '/rubricas', label: 'Rúbricas', Icon: Table },
-      { path: '/listas-cotejo', label: 'Listas de Cotejo', Icon: CheckSquare },
+      { path: '/mis-actividades', label: 'Mis Actividades', Icon: BookOpen },
     ],
   },
   {
@@ -63,22 +50,9 @@ const NAV_SECTIONS = [
     label: 'Reportes',
     items: [
       { path: '/calificaciones', label: 'Calificaciones', Icon: PencilSimple },
-      { path: '/analisis', label: 'Análisis', Icon: ChartLine, hasAlertBadge: true },
-      { path: '/mapa-calor', label: 'Mapa de Calor', Icon: SquaresFour },
-      { path: '/reportes', label: 'Reportes Visuales', Icon: ChartBar },
+      { path: '/analisis', label: 'Análisis y Gráficas', Icon: ChartLine, hasAlertBadge: true },
+      { path: '/mapa-calor', label: 'Dominio por Concepto', Icon: ChartLine },
       { path: '/reportes-padres', label: 'Reportes Padres', Icon: FileText },
-      { path: '/retroalimentacion', label: 'Retroalimentación', Icon: ChatCircleText },
-    ],
-  },
-  {
-    id: 'gestion',
-    label: 'Gestión',
-    items: [
-      { path: '/configuracion', label: 'Grupos', Icon: UsersThree },
-      { path: '/temas', label: 'Temas', Icon: BookOpen },
-      { path: '/calendario?tab=avisos', label: 'Avisos', Icon: Bell, hasBadge: true },
-      { path: '/importacion', label: 'Importar Listado', Icon: Upload },
-      { path: '/configuracion', label: 'Configuración', Icon: Gear },
     ],
   },
 ];
@@ -88,7 +62,7 @@ const BOTTOM_TAB_ITEMS = [
   { path: '/', label: 'Inicio', Icon: House },
   { path: '/calificaciones', label: 'Calificaciones', Icon: PencilSimple },
   { path: '/asistencia', label: 'Asistencia', Icon: CalendarCheck },
-  { path: '/calendario', label: 'Calendario', Icon: Calendar },
+  { path: '/planeacion', label: 'Planeación', Icon: CalendarBlank },
 ];
 
 // ─── 2.3: localStorage key para persistencia del estado colapsado ───
@@ -227,6 +201,15 @@ export default function Navigation() {
           ))}
         </ul>
         <div className={styles.sidebarFooter}>
+          <NavLink
+            to="/configuracion"
+            className={({ isActive }) =>
+              `${styles.sidebarFooterLink} ${isActive ? styles.active : ''}`
+            }
+          >
+            <Gear size={22} weight="regular" />
+            <span>Configuración</span>
+          </NavLink>
           <button
             className={styles.logoutButton}
             onClick={logout}
@@ -303,6 +286,16 @@ export default function Navigation() {
             ))}
           </ul>
           <div className={styles.mobileMenuFooter}>
+            <NavLink
+              to="/configuracion"
+              className={({ isActive }) =>
+                `${styles.mobileMenuLink} ${isActive ? styles.active : ''}`
+              }
+              onClick={closeMenu}
+            >
+              <Gear size={22} weight="regular" />
+              <span>Configuración</span>
+            </NavLink>
             <button
               className={styles.logoutButton}
               onClick={() => { closeMenu(); logout(); }}

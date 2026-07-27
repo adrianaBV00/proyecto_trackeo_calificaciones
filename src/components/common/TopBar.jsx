@@ -11,11 +11,10 @@ import styles from './TopBar.module.css';
 const ROUTE_TITLES = {
   '/': 'Inicio',
   '/calificaciones': 'Calificaciones',
-  '/calificaciones-spreadsheet': 'Calificaciones',
   '/analisis': 'Análisis',
   '/retroalimentacion': 'Retroalimentación',
   '/grupos': 'Grupos',
-  '/temas': 'Temas',
+  '/mis-actividades': 'Mis Actividades',
   '/asistencia': 'Asistencia',
   '/calendario': 'Calendario',
   '/configuracion': 'Configuración',
@@ -27,7 +26,7 @@ const ROUTE_TITLES = {
   '/importacion': 'Importar',
   '/clase-vivo': 'Clase en Vivo',
   '/nuevo-ciclo': 'Nuevo Ciclo',
-  '/mapa-calor': 'Mapa de Calor',
+  '/mapa-calor': 'Dominio por Concepto',
   '/reportes': 'Reportes',
 };
 
@@ -58,11 +57,13 @@ export default function TopBar() {
     ? userData.nombre.trim().split(/\s+/).slice(0, 2).map(w => w[0].toUpperCase()).join('')
     : '?';
 
-  // Nombre del periodo activo desde config
+  // Nombre del periodo activo desde config (para badge mobile)
   const periodoActivo = useLiveQuery(async () => {
     if (!activePeriodoId) return null;
     try {
-      return await db.periodosGlobales.get(Number(activePeriodoId)) ?? null;
+      const id = Number(activePeriodoId);
+      if (Number.isNaN(id)) return null;
+      return await db.periodosGlobales.get(id) ?? null;
     } catch {
       return null;
     }
@@ -115,9 +116,11 @@ export default function TopBar() {
     <header className={styles.topBar}>
       {/* Desktop */}
       <div className={styles.desktopBar}>
-        <h1 className={styles.pageTitle}>{currentTitle}</h1>
-        <div className={styles.badgeGroup}>
+        <div className={styles.leftGroup}>
+          <h1 className={styles.pageTitle}>{currentTitle}</h1>
           <GroupQuickSelector />
+        </div>
+        <div className={styles.badgeGroup}>
           <PeriodoSelector activePeriodoId={activePeriodoId} onChange={setActivePeriodoId} />
           {pendingCount > 0 && (
             <button

@@ -79,8 +79,19 @@ export default function GradeRegistrationScreen() {
   const [rubricaData, setRubricaData] = useState(null);
   const [loadingRubrica, setLoadingRubrica] = useState(false);
 
+  // Asignaturas filter state
+  const [asignaturasOptions, setAsignaturasOptions] = useState([]);
+  const [selectedAsignaturaId, setSelectedAsignaturaId] = useState('');
+
   // Confirm dialog for duplicate grades
   const [confirmDialog, setConfirmDialog] = useState(null);
+
+  // Quick-add evaluation state
+  const [showQuickAdd, setShowQuickAdd] = useState(false);
+  const [quickAddNombre, setQuickAddNombre] = useState('');
+  const [quickAddFecha, setQuickAddFecha] = useState(() => new Date().toISOString().split('T')[0]);
+  const [quickAddError, setQuickAddError] = useState('');
+  const [quickAddSaving, setQuickAddSaving] = useState(false);
 
   // Responsive: detect mobile < 768px
   const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 767px)').matches);
@@ -120,6 +131,23 @@ export default function GradeRegistrationScreen() {
       }
     }
     loadGroups();
+  }, []);
+
+  // Load asignaturas para filtro
+  useEffect(() => {
+    async function loadAsignaturas() {
+      try {
+        const asignaturas = await db.asignaturas.toArray();
+        if (asignaturas.length > 0) {
+          setAsignaturasOptions(asignaturas.map(a => ({ id: String(a.id), nombre: a.nombre })));
+        } else {
+          setAsignaturasOptions([]);
+        }
+      } catch {
+        setAsignaturasOptions([]);
+      }
+    }
+    loadAsignaturas();
   }, []);
 
   // Load evaluations when topic changes
@@ -247,6 +275,56 @@ export default function GradeRegistrationScreen() {
   const handleEvaluationChange = useCallback((evalId) => {
     setSelectedEvaluationId(evalId);
   }, []);
+
+  /**
+   * Quick-add: crea una evaluación rápidamente desde la pantalla de calificaciones.
+   */
+  const handleQuickAddSubmit = useCallback(async (e) => {
+    e.preventDefault();
+    setQuickAddError('');
+
+    const nombre = quickAddNombre.trim();
+    if (!nombre) {
+      setQuickAddError('Escribe un nombre para la actividad');
+      return;
+    }
+    if (!quickAddFecha) {
+      setQuickAddError('Selecciona una fecha');
+      return;
+    }
+    if (!selectedTopicId) {
+      setQuickAddError('Selecciona primero un tema/concepto');
+      return;
+    }
+
+    setQuickAddSaving(true);
+    try {
+      const { createEvaluation } = await import('../services/evaluationService.js');
+      const newId = await createEvaluation({
+        temaId: selectedTopicId,
+        nombre,
+        fecha: quickAddFecha,
+      });
+
+      // Recargar evaluaciones del tema
+      const { getEvaluationsByTopic } = await import('../services/evaluationService.js');
+      const updatedEvals = await getEvaluationsByTopic(selectedTopicId);
+      setEvaluations(updatedEvals);
+
+      // Seleccionar la nueva evaluación
+      setSelectedEvaluationId(newId);
+
+      // Limpiar formulario
+      setQuickAddNombre('');
+      setQuickAddFecha(new Date().toISOString().split('T')[0]);
+      setShowQuickAdd(false);
+      setToast({ message: `Actividad "${nombre}" creada. ¡Ahora puedes calificar!`, variant: 'success' });
+    } catch (err) {
+      setQuickAddError(err.message || 'Error al crear la actividad');
+    } finally {
+      setQuickAddSaving(false);
+    }
+  }, [quickAddNombre, quickAddFecha, selectedTopicId]);
 
   /**
    * Handles grade submission for a student (keyboard mode).
@@ -590,12 +668,55 @@ export default function GradeRegistrationScreen() {
             </div>
           </div>
 
+          {/* Asignatura (solo si hay asignaturas configuradas) */}
+          {activeGroupId && asignaturasOptions.length > 0 && (
+            <div className={styles.filterGroup}>
+              <span className={styles.filterLabel}>Asignatura</span>
+              <div className={styles.filterPills}>
+                <button
+                  type="button"
+                  className={`${styles.filterPill} ${!selectedAsignaturaId ? styles.filterPillActive : ''}`}
+                  onClick={() => {
+                    setSelectedAsignaturaId('');
+                    setSelectedTopicId('');
+                    setSelectedEvaluationId('');
+                    setEvaluations([]);
+                  }}
+                  aria-pressed={!selectedAsignaturaId}
+                >
+                  Todas
+                </button>
+                {asignaturasOptions.map((asig) => (
+                  <button
+                    key={asig.id}
+                    type="button"
+                    className={`${styles.filterPill} ${asig.id === selectedAsignaturaId ? styles.filterPillActive : ''}`}
+                    onClick={() => {
+                      setSelectedAsignaturaId(asig.id);
+                      setSelectedTopicId('');
+                      setSelectedEvaluationId('');
+                      setEvaluations([]);
+                    }}
+                    aria-pressed={asig.id === selectedAsignaturaId}
+                  >
+                    {asig.nombre}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Tema */}
           {activeGroupId && topics.length > 0 && (
             <div className={styles.filterGroup}>
-              <span className={styles.filterLabel}>Tema</span>
+              <span className={styles.filterLabel}>
+                {asignaturasOptions.length > 0 ? 'Tema / Concepto' : 'Tema'}
+              </span>
               <div className={styles.filterPills}>
-                {topics.map((topic) => (
+                {(asignaturasOptions.length > 0 && selectedAsignaturaId
+                  ? topics.filter(t => String(t.asignaturaId) === selectedAsignaturaId)
+                  : topics
+                ).map((topic) => (
                   <button
                     key={topic.id}
                     type="button"
@@ -613,7 +734,7 @@ export default function GradeRegistrationScreen() {
           {/* Evaluación */}
           {selectedTopicId && evaluations.length > 0 && (
             <div className={styles.filterGroup}>
-              <span className={styles.filterLabel}>Evaluación</span>
+              <span className={styles.filterLabel}>Actividad a calificar</span>
               <div className={styles.filterPills}>
                 {evaluations.map((ev) => (
                   <button
@@ -626,9 +747,71 @@ export default function GradeRegistrationScreen() {
                     {ev.nombre}
                   </button>
                 ))}
+                <button
+                  type="button"
+                  className={styles.filterPillAdd}
+                  onClick={() => setShowQuickAdd(true)}
+                  aria-label="Agregar nueva actividad"
+                >
+                  + Nueva
+                </button>
               </div>
             </div>
           )}
+
+          {/* Botón para agregar primera actividad cuando no hay ninguna */}
+          {selectedTopicId && evaluations.length === 0 && !loadingEvaluations && (
+            <div className={styles.filterGroup}>
+              <button
+                type="button"
+                className={styles.addActivityBtn}
+                onClick={() => setShowQuickAdd(true)}
+              >
+                + Agregar actividad para calificar
+              </button>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Quick-add evaluation form (inline) */}
+      {showQuickAdd && (
+        <section className={styles.quickAddSection}>
+          <h3 className={styles.quickAddTitle}>Nueva actividad</h3>
+          <form className={styles.quickAddForm} onSubmit={handleQuickAddSubmit}>
+            <div className={styles.quickAddRow}>
+              <input
+                type="text"
+                className={styles.quickAddInput}
+                value={quickAddNombre}
+                onChange={(e) => setQuickAddNombre(e.target.value)}
+                placeholder="Nombre (ej: Examen U3, Tarea Fracciones)"
+                maxLength={100}
+                required
+                autoFocus
+              />
+              <input
+                type="date"
+                className={styles.quickAddDate}
+                value={quickAddFecha}
+                onChange={(e) => setQuickAddFecha(e.target.value)}
+                required
+              />
+            </div>
+            {quickAddError && <p className={styles.quickAddError}>{quickAddError}</p>}
+            <div className={styles.quickAddActions}>
+              <button type="submit" className={styles.quickAddSubmit} disabled={quickAddSaving}>
+                {quickAddSaving ? 'Guardando...' : 'Crear actividad'}
+              </button>
+              <button
+                type="button"
+                className={styles.quickAddCancel}
+                onClick={() => { setShowQuickAdd(false); setQuickAddError(''); }}
+              >
+                Cancelar
+              </button>
+            </div>
+          </form>
         </section>
       )}
 
@@ -679,19 +862,31 @@ export default function GradeRegistrationScreen() {
             )}
 
             {activeGroupId && !selectedTopicId && topics.length === 0 && (
-              <EmptyState
-                icon={Keyboard}
-                title="Sin temas"
-                message="Este grupo no tiene temas configurados. Agrega temas desde la gestión de temas."
-              />
+              <div className={styles.emptyGuide}>
+                <Keyboard size={40} weight="regular" className={styles.emptyGuideIcon} />
+                <h3 className={styles.emptyGuideTitle}>¿Primera vez?</h3>
+                <p className={styles.emptyGuideText}>
+                  Para calificar necesitas tener al menos un tema/concepto.
+                  Ve a Configuración → Conceptos para agregar tus primeros temas.
+                </p>
+                <button
+                  type="button"
+                  className={styles.emptyGuideBtn}
+                  onClick={() => navigate('/temas')}
+                >
+                  Ir a agregar conceptos
+                </button>
+              </div>
             )}
 
             {activeGroupId && !selectedTopicId && topics.length > 0 && (
-              <EmptyState
-                icon={Keyboard}
-                title="Selecciona un tema"
-                message="Elige un tema y una evaluación para registrar calificaciones."
-              />
+              <div className={styles.emptyGuide}>
+                <Keyboard size={40} weight="regular" className={styles.emptyGuideIcon} />
+                <h3 className={styles.emptyGuideTitle}>Selecciona un tema arriba ☝️</h3>
+                <p className={styles.emptyGuideText}>
+                  Elige un tema/concepto de los botones de arriba para ver o crear actividades a calificar.
+                </p>
+              </div>
             )}
 
             {activeGroupId && selectedTopicId && !selectedEvaluationId && evaluations.length === 0 && !loadingEvaluations && (

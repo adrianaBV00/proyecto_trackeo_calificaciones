@@ -1,17 +1,17 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   UserCircle,
   CalendarBlank,
   Users,
   BookOpen,
-  ListBullets,
   ClipboardText,
   Thermometer,
+  Buildings,
   Rocket,
   CheckCircle,
   Circle,
   ArrowLeft,
+  ListChecks,
 } from '@phosphor-icons/react';
 
 import {
@@ -19,9 +19,10 @@ import {
   SeccionCicloEscolar,
   SeccionGrupos,
   SeccionAsignaturas,
-  SeccionTemas,
   SeccionAreasEvaluacion,
+  SeccionPonderaciones,
   SeccionUmbral,
+  SeccionDatosEscuela,
 } from '../components/configuracion';
 import useConfigStatus from '../hooks/useConfigStatus.js';
 import styles from './CentroConfiguracionScreen.module.css';
@@ -48,8 +49,8 @@ const SECCIONES_CICLO = [
   },
   {
     id: 'asignaturas',
-    title: 'Materias',
-    subtitle: 'Agrega las materias que impartes',
+    title: 'Materias y Campos Formativos',
+    subtitle: 'Asignaturas y cómo se agrupan en la boleta',
     icon: BookOpen,
     statusKey: 'asignaturas',
     Component: SeccionAsignaturas,
@@ -57,18 +58,26 @@ const SECCIONES_CICLO = [
   {
     id: 'areas',
     title: '¿Cómo evalúas?',
-    subtitle: 'Examen, Tarea, Participación, etc.',
+    subtitle: 'Examen, Tareas, Participación, Proyectos...',
     icon: ClipboardText,
     statusKey: 'areas',
     Component: SeccionAreasEvaluacion,
   },
   {
+    id: 'ponderaciones',
+    title: 'Ponderaciones',
+    subtitle: '¿Cuánto vale cada tipo de actividad? (deben sumar 100%)',
+    icon: ClipboardText,
+    statusKey: 'ponderaciones',
+    Component: SeccionPonderaciones,
+  },
+  {
     id: 'temas',
-    title: 'Temas / Conceptos',
-    subtitle: 'Los temas que enseñas por materia',
-    icon: ListBullets,
+    title: 'Mis Actividades',
+    subtitle: 'Exámenes, tareas, proyectos que evalúas',
+    icon: ListChecks,
     statusKey: 'temas',
-    Component: SeccionTemas,
+    navigateTo: '/mis-actividades',
   },
 ];
 
@@ -90,6 +99,13 @@ const SECCIONES_PREFERENCIAS = [
     icon: Thermometer,
     Component: SeccionUmbral,
   },
+  {
+    id: 'datos-escuela',
+    title: 'Datos de la Escuela',
+    subtitle: 'Nombre, CCT y maestro para PDFs',
+    icon: Buildings,
+    Component: SeccionDatosEscuela,
+  },
 ];
 
 /**
@@ -99,14 +115,36 @@ const SECCIONES_PREFERENCIAS = [
  */
 export default function CentroConfiguracionScreen() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const configStatus = useConfigStatus();
-  const [activeSection, setActiveSection] = useState(null);
+
+  // La sección activa se lee del query param ?seccion=xxx
+  const activeSection = searchParams.get('seccion') || null;
+
+  function setActiveSection(sectionId) {
+    if (sectionId) {
+      setSearchParams({ seccion: sectionId }, { replace: true });
+    } else {
+      setSearchParams({}, { replace: true });
+    }
+  }
+
+  // Handler para seleccionar sección — navega si es externa
+  function handleSelectSection(sectionId) {
+    const allSections = [...SECCIONES_CICLO, ...SECCIONES_PREFERENCIAS];
+    const section = allSections.find(s => s.id === sectionId);
+    if (section?.navigateTo) {
+      navigate(section.navigateTo);
+    } else {
+      setActiveSection(sectionId);
+    }
+  }
 
   // Si hay una sección activa, mostrarla en pantalla completa
   if (activeSection) {
     const allSections = [...SECCIONES_CICLO, ...SECCIONES_PREFERENCIAS];
     const section = allSections.find(s => s.id === activeSection);
-    if (!section) {
+    if (!section || !section.Component) {
       setActiveSection(null);
       return null;
     }
@@ -178,7 +216,7 @@ export default function CentroConfiguracionScreen() {
                 <button
                   key={sec.id}
                   className={`${styles.checklistItem} ${done ? styles.checklistDone : ''}`}
-                  onClick={() => setActiveSection(sec.id)}
+                  onClick={() => handleSelectSection(sec.id)}
                   type="button"
                 >
                   {done ? (
@@ -220,7 +258,7 @@ export default function CentroConfiguracionScreen() {
               <button
                 key={sec.id}
                 className={styles.card}
-                onClick={() => setActiveSection(sec.id)}
+                onClick={() => handleSelectSection(sec.id)}
                 type="button"
                 aria-label={`Ir a ${sec.title}`}
               >
@@ -250,7 +288,7 @@ export default function CentroConfiguracionScreen() {
               <button
                 key={sec.id}
                 className={styles.card}
-                onClick={() => setActiveSection(sec.id)}
+                onClick={() => handleSelectSection(sec.id)}
                 type="button"
                 aria-label={`Ir a ${sec.title}`}
               >

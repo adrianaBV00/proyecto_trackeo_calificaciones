@@ -111,10 +111,10 @@ export default function SeccionAreasEvaluacion() {
               setNombre(e.target.value);
               if (fieldError) setFieldError('');
             }}
-            placeholder="Nombre del área (ej: Examen, Tarea, Participación)"
+            placeholder="Tipo de actividad (ej: Examen, Tareas, Participación, Proyectos)"
             maxLength={50}
             disabled={loading}
-            aria-label="Nombre del área de evaluación"
+            aria-label="Nombre del tipo de actividad"
           />
           {fieldError && (
             <span className={styles.fieldError}>{fieldError}</span>

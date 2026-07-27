@@ -7,6 +7,7 @@ import styles from './CalificacionesSortControls.module.css';
  * al seleccionarse por primera vez.
  */
 const SORT_OPTIONS = [
+  { field: 'numLista', label: 'N° Lista', defaultDirection: 'asc' },
   { field: 'fecha', label: 'Fecha', defaultDirection: 'desc' },
   { field: 'nombre', label: 'Nombre', defaultDirection: 'asc' },
   { field: 'tareaFinalizada', label: 'Tarea finalizada', defaultDirection: 'desc' },
@@ -66,7 +67,7 @@ export default function CalificacionesSortControls({ sortConfig, onSortChange })
 
 CalificacionesSortControls.propTypes = {
   sortConfig: PropTypes.shape({
-    field: PropTypes.oneOf(['fecha', 'nombre', 'tareaFinalizada']).isRequired,
+    field: PropTypes.oneOf(['numLista', 'fecha', 'nombre', 'tareaFinalizada']).isRequired,
     direction: PropTypes.oneOf(['asc', 'desc']).isRequired,
   }).isRequired,
   onSortChange: PropTypes.func.isRequired,

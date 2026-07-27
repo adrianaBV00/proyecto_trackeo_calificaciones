@@ -7,7 +7,7 @@ import styles from './PlaneacionEventForm.module.css';
 
 /**
  * Formulario para crear/editar un evento de planeación semanal.
- * Campos: Título, Concepto/Tema (opcional), Área de evaluación (selector), Descripción (opcional).
+ * Campos: Título, Concepto/Tema (selector de temas por asignatura), Área de evaluación (selector), Descripción (opcional).
  * Asignatura y Fecha se rellenan automáticamente desde la celda seleccionada.
  */
 export default function PlaneacionEventForm({
@@ -20,6 +20,7 @@ export default function PlaneacionEventForm({
 }) {
   const [nombre, setNombre] = useState('');
   const [concepto, setConcepto] = useState('');
+  const [conceptoCustom, setConceptoCustom] = useState('');
   const [areaEvaluacion, setAreaEvaluacion] = useState('');
   const [customArea, setCustomArea] = useState('');
   const [descripcion, setDescripcion] = useState('');
@@ -28,12 +29,38 @@ export default function PlaneacionEventForm({
   // Cargar áreas de evaluación configuradas
   const areasConfig = useLiveQuery(() => db.areasEvaluacion?.toArray() ?? [], []) ?? [];
 
+  // Cargar temas de la asignatura correspondiente
+  const temasAsignatura = useLiveQuery(async () => {
+    if (!prefilledAsignatura) return [];
+    try {
+      // Buscar la asignatura por nombre
+      const asignaturas = await db.asignaturas?.toArray() ?? [];
+      const asig = asignaturas.find(a => a.nombre === prefilledAsignatura);
+      if (!asig) return [];
+      // Buscar temas vinculados a esa asignatura
+      const allTemas = await db.temas.toArray();
+      return allTemas.filter(t => t.asignaturaId === asig.id || String(t.asignaturaId) === String(asig.id));
+    } catch { return []; }
+  }, [prefilledAsignatura]) ?? [];
+
   useEffect(() => {
     if (initialData) {
       setNombre(initialData.nombre || '');
-      setConcepto(initialData.concepto || '');
       setDescripcion(initialData.descripcion || '');
-      // Si el área del evento está en las configuradas, seleccionarla; sino ponerla como custom
+      // Concepto: check if it matches a configured tema
+      const conceptoValue = initialData.concepto || '';
+      const matchesTema = temasAsignatura.some(t => t.nombre === conceptoValue);
+      if (matchesTema) {
+        setConcepto(conceptoValue);
+        setConceptoCustom('');
+      } else if (conceptoValue) {
+        setConcepto('__custom__');
+        setConceptoCustom(conceptoValue);
+      } else {
+        setConcepto('');
+        setConceptoCustom('');
+      }
+      // Área
       const areaValue = initialData.areaEvaluacion || '';
       const existsInConfig = areasConfig.some(a => a.nombre === areaValue);
       if (existsInConfig) {
@@ -49,16 +76,22 @@ export default function PlaneacionEventForm({
     } else {
       setNombre('');
       setConcepto('');
+      setConceptoCustom('');
       setAreaEvaluacion('');
       setCustomArea('');
       setDescripcion('');
     }
     setErrors({});
-  }, [initialData, areasConfig.length]);
+  }, [initialData, areasConfig.length, temasAsignatura.length]);
 
   function getSelectedArea() {
     if (areaEvaluacion === '__custom__') return customArea.trim();
     return areaEvaluacion;
+  }
+
+  function getSelectedConcepto() {
+    if (concepto === '__custom__') return conceptoCustom.trim();
+    return concepto || null;
   }
 
   function validate() {
@@ -85,7 +118,7 @@ export default function PlaneacionEventForm({
 
     onSubmit({
       nombre: nombre.trim(),
-      concepto: concepto.trim() || null,
+      concepto: getSelectedConcepto(),
       areaEvaluacion: getSelectedArea(),
       descripcion: descripcion.trim() || null,
       asignatura: prefilledAsignatura,
@@ -128,13 +161,49 @@ export default function PlaneacionEventForm({
         maxLength={100}
       />
 
-      {/* Concepto / Tema (opcional) */}
-      <Input
-        label="Concepto / Tema (opcional)"
-        value={concepto}
-        onChange={(e) => setConcepto(e.target.value)}
-        placeholder="Ej: Fracciones equivalentes"
-      />
+      {/* Concepto / Tema — selector de temas de la asignatura o texto libre */}
+      <div className={styles.fieldGroup}>
+        <label className={styles.fieldLabel} htmlFor="concepto-tema">
+          Concepto / Tema (opcional)
+        </label>
+        {temasAsignatura.length > 0 ? (
+          <>
+            <select
+              id="concepto-tema"
+              className={styles.select}
+              value={concepto}
+              onChange={(e) => {
+                setConcepto(e.target.value);
+                if (e.target.value !== '__custom__') setConceptoCustom('');
+              }}
+            >
+              <option value="">— Sin tema —</option>
+              {temasAsignatura.map((tema) => (
+                <option key={tema.id} value={tema.nombre}>
+                  {tema.nombre}
+                </option>
+              ))}
+              <option value="__custom__">Otro (escribir)</option>
+            </select>
+            {concepto === '__custom__' && (
+              <input
+                type="text"
+                className={styles.customInput}
+                value={conceptoCustom}
+                onChange={(e) => setConceptoCustom(e.target.value)}
+                placeholder="Escribe el concepto/tema"
+                maxLength={100}
+              />
+            )}
+          </>
+        ) : (
+          <Input
+            value={concepto === '__custom__' ? conceptoCustom : concepto}
+            onChange={(e) => setConcepto(e.target.value)}
+            placeholder="Ej: Fracciones equivalentes"
+          />
+        )}
+      </div>
 
       {/* Área de evaluación — selector o texto libre */}
       <div className={styles.fieldGroup}>

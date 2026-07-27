@@ -1,113 +1,186 @@
-/* EvaluationForm - CSS Module */
+/* EvaluationForm - CSS Module (Redesigned) */
 
 .form {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-md);
+  gap: var(--spacing-md, 16px);
+}
+
+/* Row de campos lado a lado */
+.rowFields {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-md, 16px);
 }
 
 .fieldGroup {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
+  gap: 4px;
 }
 
 .label {
-  font-family: var(--font-family);
-  font-size: var(--font-size-cuerpo);
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 14px;
   font-weight: 500;
-  color: var(--color-texto);
+  color: var(--color-texto, #1A2332);
 }
 
 .optional {
   font-weight: 400;
-  color: #6b7280;
+  color: var(--color-texto-secundario, #5A6A7E);
   font-size: 13px;
 }
 
 .dateInput,
 .numberInput {
-  font-family: var(--font-family);
-  font-size: var(--font-size-cuerpo);
-  padding: var(--spacing-sm) var(--spacing-md);
-  border: 1.5px solid #d1d5db;
-  border-radius: var(--border-radius);
-  color: var(--color-texto);
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 15px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--color-borde, #E2E8F0);
+  border-radius: 12px;
+  color: var(--color-texto, #1A2332);
   background: #fff;
-  min-height: var(--min-touch-target);
-  transition: border-color var(--transition-fast);
+  min-height: 44px;
+  transition: border-color 0.15s ease;
 }
 
 .dateInput:focus,
 .numberInput:focus {
   outline: none;
-  border-color: var(--color-primario);
-  box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.1);
+  border-color: var(--color-primario, #1B3A5C);
+  box-shadow: 0 0 0 3px rgba(27, 58, 92, 0.1);
 }
 
 .inputError {
-  border-color: var(--color-peligro);
-}
-
-.inputError:focus {
-  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+  border-color: var(--color-peligro, #DC2626);
 }
 
 .helperText {
-  font-family: var(--font-family);
+  font-family: var(--font-family, 'Poppins', sans-serif);
   font-size: 12px;
-  color: #6b7280;
+  color: var(--color-texto-secundario, #5A6A7E);
+}
+
+.optional {
+  font-weight: 400;
+  color: var(--color-texto-secundario, #5A6A7E);
+  font-size: 13px;
+}
+
+/* Concepto input — styled like a tag */
+.conceptoInput {
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 15px;
+  padding: 10px 14px;
+  border: 1.5px dashed var(--color-acento, #F5A623);
+  border-radius: 12px;
+  color: var(--color-texto, #1A2332);
+  background: rgba(245, 166, 35, 0.04);
+  min-height: 44px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.conceptoInput:focus {
+  outline: none;
+  border-color: var(--color-acento, #F5A623);
+  background: rgba(245, 166, 35, 0.08);
+  box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.1);
+}
+
+.conceptoInput::placeholder {
+  color: var(--color-texto-secundario, #5A6A7E);
+  opacity: 0.7;
 }
 
 .errorMessage {
-  font-family: var(--font-family);
+  font-family: var(--font-family, 'Poppins', sans-serif);
   font-size: 13px;
-  color: var(--color-peligro-texto);
+  color: var(--color-peligro, #DC2626);
   font-weight: 500;
 }
 
+/* ─── Toggle de opciones avanzadas ─────────────────────────────────────── */
+.advancedToggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-texto-secundario, #5A6A7E);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.advancedToggle:hover {
+  color: var(--color-primario, #1B3A5C);
+}
+
+.advancedBadge {
+  color: var(--color-acento, #F5A623);
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* ─── Sección avanzada ─────────────────────────────────────────────────── */
+.advancedSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md, 16px);
+  padding: 16px;
+  background: rgba(27, 58, 92, 0.02);
+  border-radius: 12px;
+  border: 1px solid var(--color-borde, #E2E8F0);
+}
+
+/* ─── Acciones ─────────────────────────────────────────────────────────── */
 .actions {
   display: flex;
   justify-content: flex-end;
-  gap: var(--spacing-sm);
-  margin-top: var(--spacing-sm);
+  gap: var(--spacing-sm, 8px);
+  margin-top: var(--spacing-sm, 8px);
 }
 
-/* Tipo de evaluación selector */
+/* ─── Tipo de evaluación selector ──────────────────────────────────────── */
 .tipoEvaluacionGroup {
   display: flex;
-  gap: var(--spacing-sm);
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .tipoEvaluacionBtn {
-  font-family: var(--font-family);
-  font-size: var(--font-size-cuerpo);
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 14px;
   font-weight: 500;
-  padding: var(--spacing-sm) var(--spacing-md);
+  padding: 10px 16px;
   min-height: 44px;
-  min-width: 44px;
-  border: 1.5px solid var(--color-borde);
-  border-radius: var(--border-radius);
+  border: 1.5px solid var(--color-borde, #E2E8F0);
+  border-radius: 12px;
   background: #fff;
-  color: var(--color-texto);
+  color: var(--color-texto, #1A2332);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: all 0.15s ease;
 }
 
 .tipoEvaluacionBtn:hover {
-  border-color: var(--color-primario);
+  border-color: var(--color-primario, #1B3A5C);
   background: rgba(27, 58, 92, 0.04);
 }
 
-.tipoEvaluacionBtn:focus-visible {
-  outline: 2px solid var(--color-primario);
-  outline-offset: 2px;
+.tipoEvaluacionBtnActive {
+  border-color: var(--color-acento, #F5A623);
+  background: rgba(245, 166, 35, 0.1);
+  color: var(--color-primario, #1B3A5C);
+  font-weight: 600;
 }
 
-.tipoEvaluacionBtnActive {
-  border-color: var(--color-acento);
-  background: rgba(245, 166, 35, 0.1);
-  color: var(--color-primario);
-  font-weight: 600;
+/* ─── Responsive ───────────────────────────────────────────────────────── */
+@media (min-width: 768px) {
+  .rowFields {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
 }

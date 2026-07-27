@@ -61,7 +61,7 @@ export default function HeatmapTable({ alumnos, conceptos, matriz, selectedAlumn
                   </td>
                   {/* Celdas de calificaciones */}
                   {conceptos.map((concepto, conceptoIndex) => {
-                    const celda = matriz[alumnoIndex]?.[conceptoIndex] ?? { valor: null, color: 'gris' };
+                    const celda = matriz[alumnoIndex]?.[conceptoIndex] ?? { valor: null, color: 'neutro' };
                     return (
                       <td key={concepto.id} className={styles.td}>
                         <HeatmapCell
@@ -100,7 +100,7 @@ HeatmapTable.propTypes = {
     PropTypes.arrayOf(
       PropTypes.shape({
         valor: PropTypes.number,
-        color: PropTypes.oneOf(['verde', 'amarillo', 'rojo', 'gris']).isRequired,
+        color: PropTypes.oneOf(['verde', 'amarillo', 'rojo', 'gris', 'neutro']).isRequired,
       })
     )
   ).isRequired,

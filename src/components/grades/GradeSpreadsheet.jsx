@@ -1,12 +1,14 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { FloppyDisk, Table, Warning, ListChecks, X } from '@phosphor-icons/react';
 import { getGradesSpreadsheet, saveBatchGrades } from '../../services/gradeService.js';
+import { getColorForValue, getUmbralesColor, getAccessibilityIndicator } from '../../services/calificacionesSpreadsheetService.js';
 import { LIMITS } from '../../data/constants.js';
 import { PERIODOS_LIST } from '../../data/constants.js';
 import { useAppContext } from '../../context/AppContext.jsx';
 import { useGroupContext } from '../../context/GroupContext.jsx';
 import { obtenerRubricaPorId, obtenerRubricasCatalogo, aplicarRubrica, calcularCalificacionRubrica } from '../../services/rubricaService.js';
+import { calcularPromediosFila, calcularPromediosColumna } from '../../services/promedioService.js';
 import RubricaApplicator from '../rubricas/RubricaApplicator.jsx';
 import { LoadingSpinner, Toast } from '../common';
 import styles from './GradeSpreadsheet.module.css';
@@ -22,6 +24,7 @@ export default function GradeSpreadsheet({ groupId, topics = [] }) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [selectedTopicId, setSelectedTopicId] = useState('');
+  const [umbrales, setUmbrales] = useState({ verde: 8, amarillo: 6 });
   const [students, setStudents] = useState([]);
   const [evaluations, setEvaluations] = useState([]);
   const [grades, setGrades] = useState({});
@@ -59,6 +62,15 @@ export default function GradeSpreadsheet({ groupId, topics = [] }) {
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  // Cargar umbrales de color al montar
+  useEffect(() => {
+    async function loadUmbrales() {
+      const u = await getUmbralesColor();
+      setUmbrales(u);
+    }
+    loadUmbrales();
+  }, []);
 
   // Load rubrica when evaluation is selected for rubrica application
   useEffect(() => {
@@ -196,6 +208,61 @@ export default function GradeSpreadsheet({ groupId, topics = [] }) {
 
   const hasChanges = Object.keys(editedCells).length > 0;
 
+  /**
+   * Obtiene las props de semáforo para una celda dada su valor numérico.
+   * @param {string} rawValue - Valor crudo de la celda (string del input)
+   * @param {{ verde: number, amarillo: number }} umbralValues
+   * @returns {{ color: string, colorClass: string, indicator: { icon: string|null, label: string } }}
+   */
+  function getSemaforoProps(rawValue, umbralValues) {
+    const numVal = rawValue !== '' ? Number(rawValue) : null;
+    const value = (numVal !== null && !isNaN(numVal)) ? numVal : null;
+    const color = getColorForValue(value, umbralValues);
+    const indicator = getAccessibilityIndicator(color);
+    return { color, colorClass: styles[`semaforo_${color}`] || '', indicator };
+  }
+
+  // Build gradesMap for promedioService (incorporates edited cells)
+  const gradesMap = useMemo(() => {
+    const map = {};
+    for (const student of students) {
+      map[student.id] = {};
+      for (const ev of evaluations) {
+        const key = `${student.id}_${ev.id}`;
+        let val;
+        if (key in editedCells) {
+          val = editedCells[key];
+        } else {
+          const grade = grades[key];
+          val = grade ? String(grade.valor) : '';
+        }
+        const num = Number(val);
+        map[student.id][ev.id] = val !== '' && !isNaN(num) ? num : null;
+      }
+    }
+    return map;
+  }, [students, evaluations, grades, editedCells]);
+
+  // Promedios por fila (por estudiante) — reactivo
+  const promediosFila = useMemo(() => {
+    const evaluacionIds = evaluations.map(ev => ev.id);
+    return calcularPromediosFila(gradesMap, evaluacionIds);
+  }, [gradesMap, evaluations]);
+
+  // Promedios por columna (promedio del grupo por evaluación) — reactivo
+  const promediosColumna = useMemo(() => {
+    const estudianteIds = students.map(s => s.id);
+    return calcularPromediosColumna(gradesMap, estudianteIds);
+  }, [gradesMap, students]);
+
+  // Promedio general del grupo (promedio de los promedios por fila)
+  const promedioGeneralGrupo = useMemo(() => {
+    const valores = Object.values(promediosFila).filter(v => v !== null);
+    if (valores.length === 0) return null;
+    const suma = valores.reduce((acc, v) => acc + v, 0);
+    return Math.round((suma / valores.length) * 10) / 10;
+  }, [promediosFila]);
+
   const handleSaveAll = useCallback(async () => {
     if (!hasChanges) return;
     setSaving(true);
@@ -316,23 +383,12 @@ export default function GradeSpreadsheet({ groupId, topics = [] }) {
                     <span className={styles.evalName}>{ev.nombre}</span>
                   </th>
                 ))}
-                <th className={styles.avgHeader}>Prom.</th>
+                <th className={styles.avgHeader}>Promedio</th>
               </tr>
             </thead>
             <tbody>
               {students.map(student => {
-                // Calcular promedio del estudiante
-                let sum = 0;
-                let count = 0;
-                for (const ev of evaluations) {
-                  const val = getCellValue(student.id, ev.id);
-                  const num = Number(val);
-                  if (val !== '' && !isNaN(num)) {
-                    sum += num;
-                    count++;
-                  }
-                }
-                const avg = count > 0 ? (sum / count).toFixed(1) : '—';
+                const avg = promediosFila[student.id];
 
                 return (
                   <tr key={student.id}>
@@ -344,9 +400,10 @@ export default function GradeSpreadsheet({ groupId, topics = [] }) {
                       const isEdited = key in editedCells;
                       const numVal = Number(value);
                       const isInvalid = value !== '' && (isNaN(numVal) || numVal < LIMITS.MIN_GRADE || numVal > LIMITS.MAX_GRADE);
+                      const semaforoProps = getSemaforoProps(value, umbrales);
 
                       return (
-                        <td key={ev.id} className={`${styles.gradeCell} ${isEdited ? styles.editedCell : ''} ${isInvalid ? styles.invalidCell : ''}`}>
+                        <td key={ev.id} className={`${styles.gradeCell} ${isEdited ? styles.editedCell : ''} ${isInvalid ? styles.invalidCell : ''} ${semaforoProps.colorClass}`}>
                           <input
                             type="number"
                             min={LIMITS.MIN_GRADE}
@@ -355,15 +412,53 @@ export default function GradeSpreadsheet({ groupId, topics = [] }) {
                             value={value}
                             onChange={(e) => handleCellChange(student.id, ev.id, e.target.value)}
                             className={styles.cellInput}
-                            aria-label={`Calificación de ${student.nombreCompleto} en ${ev.nombre}`}
+                            aria-label={`Calificación de ${student.nombreCompleto} en ${ev.nombre}: ${value || 'sin valor'}${semaforoProps.indicator.label ? `, ${semaforoProps.indicator.label}` : ''}`}
                           />
+                          {semaforoProps.indicator.icon && (
+                            <span className={styles.semaforoIndicator} aria-hidden="true">
+                              {semaforoProps.indicator.icon}
+                            </span>
+                          )}
                         </td>
                       );
                     })}
-                    <td className={styles.avgCell}>{avg}</td>
+                    <td className={`${styles.promedioCell} ${styles[`semaforo_${getColorForValue(avg, umbrales)}`] || ''}`}>
+                      {avg !== null ? avg : '—'}
+                      {avg !== null && getAccessibilityIndicator(getColorForValue(avg, umbrales)).icon && (
+                        <span className={styles.semaforoIndicator} aria-hidden="true">
+                          {getAccessibilityIndicator(getColorForValue(avg, umbrales)).icon}
+                        </span>
+                      )}
+                    </td>
                   </tr>
                 );
               })}
+              {/* Fila de Promedio del grupo */}
+              <tr className={styles.promedioRow}>
+                <td className={styles.stickyCol}></td>
+                <td className={`${styles.stickyColName} ${styles.promedioCell}`}>Promedio del grupo</td>
+                {evaluations.map(ev => {
+                  const colAvg = promediosColumna[ev.id] !== null && promediosColumna[ev.id] !== undefined ? promediosColumna[ev.id] : null;
+                  return (
+                    <td key={ev.id} className={`${styles.promedioCell} ${styles[`semaforo_${getColorForValue(colAvg, umbrales)}`] || ''}`}>
+                      {colAvg !== null ? colAvg : '—'}
+                      {colAvg !== null && getAccessibilityIndicator(getColorForValue(colAvg, umbrales)).icon && (
+                        <span className={styles.semaforoIndicator} aria-hidden="true">
+                          {getAccessibilityIndicator(getColorForValue(colAvg, umbrales)).icon}
+                        </span>
+                      )}
+                    </td>
+                  );
+                })}
+                <td className={`${styles.promedioCell} ${styles[`semaforo_${getColorForValue(promedioGeneralGrupo, umbrales)}`] || ''}`}>
+                  {promedioGeneralGrupo !== null ? promedioGeneralGrupo : '—'}
+                  {promedioGeneralGrupo !== null && getAccessibilityIndicator(getColorForValue(promedioGeneralGrupo, umbrales)).icon && (
+                    <span className={styles.semaforoIndicator} aria-hidden="true">
+                      {getAccessibilityIndicator(getColorForValue(promedioGeneralGrupo, umbrales)).icon}
+                    </span>
+                  )}
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>

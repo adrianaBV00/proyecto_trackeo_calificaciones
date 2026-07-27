@@ -524,7 +524,7 @@ export default function SeccionAsignaturas() {
   return (
     <div className={styles.container}>
       <p className={styles.sectionHelper}>
-        Administra tus asignaturas individuales y sus agrupaciones (para promediar varias materias juntas).
+        Administra tus asignaturas (ESP, MAT, etc.) y Campos Formativos (agrupaciones de asignaturas que se promedian juntas en la boleta).
       </p>
 
       {/* Sub-sección: Asignaturas */}
@@ -573,9 +573,9 @@ export default function SeccionAsignaturas() {
 
       <hr className={styles.divider} />
 
-      {/* Sub-sección: Agrupaciones */}
+      {/* Sub-sección: Campos Formativos */}
       <div className={styles.subsection}>
-        <h3 className={styles.subsectionTitle}>Agrupaciones de Asignaturas</h3>
+        <h3 className={styles.subsectionTitle}>Campos Formativos</h3>
 
         {!showAgrupacionForm && !editingAgrupacionId && (
           <button
@@ -583,10 +583,10 @@ export default function SeccionAsignaturas() {
             className={styles.btnAgregar}
             onClick={handleShowAgrupacionForm}
             disabled={loading || asignaturas.length < 2}
-            aria-label="Crear agrupación"
+            aria-label="Crear campo formativo"
           >
             <Plus size={20} weight="regular" />
-            Crear agrupación
+            Crear campo formativo
           </button>
         )}
 
@@ -601,10 +601,10 @@ export default function SeccionAsignaturas() {
                   setNombreAgrupacion(e.target.value);
                   if (agrupacionFieldError) setAgrupacionFieldError('');
                 }}
-                placeholder="Nombre de la agrupación (ej: Lenguaje)"
+                placeholder="Nombre del campo formativo (ej: Lenguajes, Saberes y Pensamiento Científico)"
                 maxLength={80}
                 disabled={loading}
-                aria-label="Nombre de la agrupación"
+                aria-label="Nombre del campo formativo"
                 autoFocus
               />
               {agrupacionFieldError && (
@@ -613,7 +613,7 @@ export default function SeccionAsignaturas() {
             </div>
 
             <p className={styles.selectionHint}>
-              Seleccione entre 2 y 10 asignaturas ({selectedAsignaturaIds.length} seleccionadas)
+              Selecciona las asignaturas que pertenecen a este campo ({selectedAsignaturaIds.length} seleccionadas)
             </p>
 
             <div className={styles.checkboxList} role="group" aria-label="Seleccionar asignaturas para agrupar">
@@ -643,9 +643,9 @@ export default function SeccionAsignaturas() {
 
         {agrupacionError && <p className={styles.errorMessage}>{agrupacionError}</p>}
 
-        <ul className={styles.list} aria-label="Lista de agrupaciones">
+        <ul className={styles.list} aria-label="Lista de campos formativos">
           {agrupaciones.length === 0 && !loading && !showAgrupacionForm && (
-            <li className={styles.emptyState}>No hay agrupaciones registradas</li>
+            <li className={styles.emptyState}>No hay campos formativos registrados</li>
           )}
           {agrupaciones.map((agrup) => renderAgrupacionItem(agrup))}
         </ul>

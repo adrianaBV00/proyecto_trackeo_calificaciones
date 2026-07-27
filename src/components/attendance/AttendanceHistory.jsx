@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import PropTypes from 'prop-types';
 import { CalendarBlank, FunnelSimple } from '@phosphor-icons/react';
 import { useGroupContext } from '../../context/index.js';
-import { getAttendanceHistory, calculateAttendancePercentage } from '../../services/attendanceService.js';
+import { getAttendanceHistory, calculateBulkAttendancePercentages } from '../../services/attendanceService.js';
 import { ATTENDANCE_STATUS } from '../../data/constants.js';
 import styles from './AttendanceHistory.module.css';
 
@@ -48,11 +48,9 @@ export default function AttendanceHistory({ groupId }) {
       });
       setRecords(history);
 
-      // Calcular porcentajes por estudiante
-      const percentMap = {};
-      for (const student of students) {
-        percentMap[student.id] = await calculateAttendancePercentage(student.id);
-      }
+      // Calcular porcentajes por estudiante (bulk query optimizada)
+      const studentIds = students.map(s => s.id);
+      const percentMap = await calculateBulkAttendancePercentages(studentIds);
       setPercentages(percentMap);
     } catch (err) {
       setError('Error al cargar el historial de asistencia');

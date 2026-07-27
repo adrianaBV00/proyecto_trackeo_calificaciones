@@ -1,10 +1,10 @@
 /* CalificacionesFilters - Barra de filtros del spreadsheet de calificaciones */
 
+/* Mobile (<768px): una columna, stack vertical */
 .filtersContainer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--spacing-md);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
   padding: var(--spacing-md);
   background: var(--color-fondo-card);
   border-radius: var(--border-radius);
@@ -15,8 +15,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-xs);
-  flex: 1;
-  min-width: 180px;
 }
 
 .filterLabel {
@@ -63,26 +61,16 @@
   background-color: var(--color-fondo);
 }
 
-/* Desktop (>=1280px): filtros en una sola fila horizontal */
-@media (min-width: 1280px) {
+/* Tablet (768px - 1279px): grid de 2 columnas × 2 filas */
+@media (min-width: 768px) and (max-width: 1279px) {
   .filtersContainer {
-    flex-wrap: nowrap;
-  }
-
-  .filterItem {
-    min-width: 0;
+    grid-template-columns: 1fr 1fr;
   }
 }
 
-/* Tablet (768px - 1279px): stack vertical */
-@media (max-width: 1279px) {
+/* Desktop (>=1280px): todos los filtros en una sola fila horizontal */
+@media (min-width: 1280px) {
   .filtersContainer {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .filterItem {
-    min-width: 0;
-    flex: none;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   }
 }

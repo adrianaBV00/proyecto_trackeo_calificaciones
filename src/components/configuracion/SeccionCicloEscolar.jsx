@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Plus, PencilSimple, Trash, CalendarBlank } from '@phosphor-icons/react';
 import { ConfirmDialog, Toast } from '../common';
+import PresetSEPButton from './PresetSEPButton';
 import {
   getCiclosEscolares,
   crearCicloEscolarGlobal,
@@ -73,6 +74,9 @@ export default function SeccionCicloEscolar() {
   const [formError, setFormError] = useState('');
   const [periodosEditables, setPeriodosEditables] = useState([]);
 
+  // Flag to skip auto-seed effect when preset is applied
+  const [presetApplied, setPresetApplied] = useState(false);
+
   // Delete state
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleteError, setDeleteError] = useState('');
@@ -124,8 +128,30 @@ export default function SeccionCicloEscolar() {
     }
   }
 
+  /**
+   * Maneja la aplicación del preset SEP: pre-llena tipo de división,
+   * fechas del ciclo y periodos editables con los trimestres oficiales.
+   * El usuario puede editar las fechas antes de guardar.
+   */
+  function handleApplyPreset(preset) {
+    setPresetApplied(true);
+    setTipoDivision(preset.tipoDivision);
+    // Set ciclo dates from first and last periodo
+    const primerPeriodo = preset.periodos[0];
+    const ultimoPeriodo = preset.periodos[preset.periodos.length - 1];
+    setFechaInicio(primerPeriodo.fechaInicio);
+    setFechaFin(ultimoPeriodo.fechaFin);
+    // Pre-fill editable periods directly from preset
+    setPeriodosEditables(preset.periodos.map(p => ({ ...p })));
+  }
+
   // Auto-seed editable periods when fechaInicio/fechaFin/tipoDivision changes
   useEffect(() => {
+    // Skip auto-seed if preset was just applied (preset sets its own periods)
+    if (presetApplied) {
+      setPresetApplied(false);
+      return;
+    }
     if (fechaInicio && fechaFin && validarFechasCiclo(fechaInicio, fechaFin)) {
       try {
         const generated = generarPeriodos(fechaInicio, fechaFin, tipoDivision);
@@ -152,6 +178,7 @@ export default function SeccionCicloEscolar() {
     setTipoDivision('bimestre');
     setFormError('');
     setPeriodosEditables([]);
+    setPresetApplied(false);
     setShowForm(false);
     setEditingCiclo(null);
   }
@@ -409,6 +436,9 @@ export default function SeccionCicloEscolar() {
               <option value="cuatrimestre">Cuatrimestre (3 periodos)</option>
             </select>
           </div>
+
+          {/* Botón para pre-llenar con distribución SEP oficial */}
+          <PresetSEPButton onApplyPreset={handleApplyPreset} />
 
           {/* Editable periods */}
           {periodosEditables.length > 0 && (

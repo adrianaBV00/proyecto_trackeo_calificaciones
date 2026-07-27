@@ -1,0 +1,127 @@
+/* TemplateSuggestion - CSS Module */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-lg);
+  background-color: #FFF9EF;
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--color-borde);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.icon {
+  display: flex;
+  align-items: center;
+  color: var(--color-acento);
+}
+
+.titulo {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 600;
+  color: var(--color-primario);
+}
+
+.texto {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto);
+  line-height: 1.5;
+  margin: 0;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background-color: var(--color-fondo-card, #ffffff);
+  border-radius: var(--border-radius-sm, 8px);
+  border: 1px solid var(--color-borde);
+}
+
+.acciones {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+  margin-top: var(--spacing-xs, 4px);
+}
+
+.btnAceptar,
+.btnEditar,
+.btnIgnorar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 500;
+  border: none;
+  border-radius: var(--border-radius);
+  padding: 10px 16px;
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.btnAceptar {
+  background-color: var(--color-primario);
+  color: #ffffff;
+}
+
+.btnAceptar:hover {
+  opacity: 0.9;
+}
+
+.btnAceptar:active {
+  opacity: 0.8;
+}
+
+.btnEditar {
+  background-color: transparent;
+  color: var(--color-primario);
+  border: 1px solid var(--color-primario);
+}
+
+.btnEditar:hover {
+  background-color: rgba(27, 58, 92, 0.06);
+}
+
+.btnEditar:active {
+  background-color: rgba(27, 58, 92, 0.12);
+}
+
+.btnIgnorar {
+  background-color: transparent;
+  color: var(--color-texto-secundario);
+}
+
+.btnIgnorar:hover {
+  background-color: rgba(0, 0, 0, 0.04);
+}
+
+.btnIgnorar:active {
+  background-color: rgba(0, 0, 0, 0.08);
+}
+
+@media (max-width: 768px) {
+  .card {
+    padding: var(--spacing-md);
+  }
+
+  .acciones {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btnAceptar,
+  .btnEditar,
+  .btnIgnorar {
+    justify-content: center;
+    width: 100%;
+  }
+}

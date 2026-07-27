@@ -1,14 +1,14 @@
 import { db } from '../data/db.js';
-import { getUmbrales } from './ponderacionService.js';
+import { getUmbralesColor } from './calificacionesSpreadsheetService.js';
 
 /**
  * Clasifica un promedio según los umbrales configurados.
  * @param {number|null|undefined} promedio - Valor entre 0 y 10
  * @param {{ verde: number, amarillo: number }} umbrales
- * @returns {'verde'|'amarillo'|'rojo'|'gris'}
+ * @returns {'verde'|'amarillo'|'rojo'|'neutro'}
  */
 export function clasificarSemaforo(promedio, umbrales) {
-  if (promedio === null || promedio === undefined) return 'gris';
+  if (promedio === null || promedio === undefined) return 'neutro';
   if (promedio >= umbrales.verde) return 'verde';
   if (promedio >= umbrales.amarillo) return 'amarillo';
   return 'rojo';
@@ -27,11 +27,11 @@ function getApellido(nombreCompleto) {
 /**
  * Genera la matriz de datos del mapa de calor.
  * @param {string} grupoId
- * @param {number} bimestre - 1 a 5
- * @param {string} materiaId - ID del tema/materia
+ * @param {number} bimestre - ID del periodo
+ * @param {string} asignaturaId - ID de la asignatura
  * @returns {Promise<{ alumnos: Array, conceptos: Array, matriz: Array<Array<{valor: number|null, color: string}>> }>}
  */
-export async function getHeatmapData(grupoId, bimestre, materiaId) {
+export async function getHeatmapData(grupoId, bimestre, asignaturaId) {
   // 1. Obtener alumnos activos del grupo, ordenados alfabéticamente por apellido
   const estudiantes = await db.estudiantes
     .where('grupoId')
@@ -46,19 +46,31 @@ export async function getHeatmapData(grupoId, bimestre, materiaId) {
       return apellidoA.localeCompare(apellidoB, 'es');
     });
 
-  // 2. Obtener evaluaciones (conceptos) de la materia para el bimestre
-  const evaluaciones = await db.evaluaciones
-    .where('temaId')
-    .equals(materiaId)
+  // 2. Obtener todos los temas de esta asignatura en el grupo
+  const temas = await db.temas
+    .where('grupoId')
+    .equals(grupoId)
     .toArray();
 
-  // Filtrar por bimestre (periodoId)
-  const evaluacionesBimestre = evaluaciones.filter(
-    e => e.periodoId === bimestre || e.periodoId === String(bimestre)
-  );
+  const temasDeAsignatura = temas.filter(t => String(t.asignaturaId) === String(asignaturaId));
+  const temaIds = temasDeAsignatura.map(t => t.id);
 
-  // 3. Obtener calificaciones para las evaluaciones del bimestre
-  const evaluacionIds = evaluacionesBimestre.map(e => e.id);
+  // 3. Obtener evaluaciones de TODOS los temas de esta asignatura para el periodo
+  let evaluacionesAsignatura = [];
+  if (temaIds.length > 0) {
+    const todasEvaluaciones = await db.evaluaciones
+      .where('temaId')
+      .anyOf(temaIds)
+      .toArray();
+
+    // Filtrar por periodo
+    evaluacionesAsignatura = todasEvaluaciones.filter(
+      e => e.periodoId === bimestre || e.periodoId === String(bimestre)
+    );
+  }
+
+  // 4. Obtener calificaciones para las evaluaciones del periodo
+  const evaluacionIds = evaluacionesAsignatura.map(e => e.id);
 
   let calificaciones = [];
   if (evaluacionIds.length > 0) {
@@ -68,10 +80,10 @@ export async function getHeatmapData(grupoId, bimestre, materiaId) {
       .toArray();
   }
 
-  // 4. Obtener umbrales configurados
-  const umbrales = await getUmbrales();
+  // 5. Obtener umbrales configurados
+  const umbrales = await getUmbralesColor();
 
-  // 5. Construir mapa de calificaciones: { estudianteId -> { evaluacionId -> [valores] } }
+  // 6. Construir mapa de calificaciones: { estudianteId -> { evaluacionId -> [valores] } }
   const calificacionesMap = {};
   for (const cal of calificaciones) {
     if (!calificacionesMap[cal.estudianteId]) {
@@ -85,23 +97,23 @@ export async function getHeatmapData(grupoId, bimestre, materiaId) {
     }
   }
 
-  // 6. Construir la matriz
+  // 7. Construir la matriz — conceptos son las evaluaciones con su concepto/nombre
   const alumnos = alumnosActivos.map(e => ({
     id: e.id,
     nombre: e.nombreCompleto
   }));
 
-  const conceptos = evaluacionesBimestre.map(e => ({
+  const conceptos = evaluacionesAsignatura.map(e => ({
     id: e.id,
-    nombre: e.nombre
+    nombre: e.concepto || e.nombre
   }));
 
   const matriz = alumnosActivos.map(alumno => {
-    return evaluacionesBimestre.map(evaluacion => {
+    return evaluacionesAsignatura.map(evaluacion => {
       const valores = calificacionesMap[alumno.id]?.[evaluacion.id] || [];
 
       if (valores.length === 0) {
-        return { valor: null, color: 'gris' };
+        return { valor: null, color: 'neutro' };
       }
 
       const promedio = valores.reduce((sum, v) => sum + v, 0) / valores.length;

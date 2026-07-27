@@ -1,224 +1,193 @@
-import { useState, useEffect, useCallback } from 'react';
-import { Plus, BookOpen } from '@phosphor-icons/react';
+import { useState, useMemo, useCallback } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { Plus, BookOpen, PencilSimple, Trash } from '@phosphor-icons/react';
 import {
   Button,
   Modal,
   ConfirmDialog,
   EmptyState,
-  LoadingSpinner,
   Toast,
 } from '../components/common';
-import { TopicList, TopicForm, EvaluationForm } from '../components/topics';
+import { EvaluationForm } from '../components/topics';
 import { useAppContext } from '../context';
 import { useGroupContext } from '../context/GroupContext.jsx';
 import {
-  getTopicsByGroup,
   createTopic,
-  updateTopic,
-  deleteTopic,
   createEvaluation,
   updateEvaluation,
   deleteEvaluation,
-  getWeightSum,
   createEventFromEvaluation,
 } from '../services';
+import { db } from '../data/db.js';
 import styles from './TopicManagementScreen.module.css';
 
 /**
- * Pantalla de gestión de temas y evaluaciones.
- * CRUD de temas (max 50 por grupo) y evaluaciones (con ponderación opcional 1-100%).
- * Indicador visual de suma de ponderaciones.
- * Confirmación al eliminar tema/evaluación con calificaciones asociadas.
+ * Pantalla de Evaluaciones — lista plana.
+ * El maestro ve todas sus actividades/evaluaciones en una lista filtrable por asignatura.
+ * Al crear una nueva, selecciona asignatura + llena datos y se crea automáticamente.
+ * El "tema" intermedio se crea en segundo plano si no existe.
  */
 export default function TopicManagementScreen() {
   const { activeGroupId } = useAppContext();
   const { group } = useGroupContext();
 
-  const [topics, setTopics] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [formLoading, setFormLoading] = useState(false);
+  const [toast, setToast] = useState(null);
+  const [filterAsignatura, setFilterAsignatura] = useState('');
 
-  // Topic form state
-  const [showTopicModal, setShowTopicModal] = useState(false);
-  const [editingTopic, setEditingTopic] = useState(null);
-
-  // Evaluation form state
+  // Evaluation form
   const [showEvalModal, setShowEvalModal] = useState(false);
   const [editingEvaluation, setEditingEvaluation] = useState(null);
-  const [evalTargetTopic, setEvalTargetTopic] = useState(null);
 
-  // Delete confirmation state
+  // Delete
   const [deleteTarget, setDeleteTarget] = useState(null);
-  const [deleteType, setDeleteType] = useState(null); // 'topic' | 'evaluation'
-  const [deleteInfo, setDeleteInfo] = useState('');
 
-  // Weight sum warning
-  const [weightWarning, setWeightWarning] = useState(null);
+  // Reactive data
+  const asignaturas = useLiveQuery(
+    () => db.asignaturas?.toArray().catch(() => []) ?? Promise.resolve([]),
+    [],
+    []
+  );
 
-  // Toast
-  const [toast, setToast] = useState(null);
+  const topics = useLiveQuery(
+    () => activeGroupId
+      ? db.temas.where('grupoId').equals(activeGroupId).toArray()
+      : Promise.resolve([]),
+    [activeGroupId],
+    []
+  );
 
-  const loadTopics = useCallback(async () => {
-    if (!activeGroupId) {
-      setTopics([]);
-      setLoading(false);
-      return;
+  // Todas las evaluaciones del grupo (de todos sus temas)
+  const evaluaciones = useLiveQuery(
+    async () => {
+      if (!topics || topics.length === 0) return [];
+      const temaIds = topics.map(t => t.id);
+      return await db.evaluaciones.where('temaId').anyOf(temaIds).toArray();
+    },
+    [topics?.length],
+    []
+  );
+
+  // Mapa tema → asignatura para mostrar badges
+  const temaAsignaturaMap = useMemo(() => {
+    const map = {};
+    (topics || []).forEach(t => { map[t.id] = t.asignaturaId; });
+    return map;
+  }, [topics]);
+
+  const asignaturaMap = useMemo(() => {
+    const map = {};
+    (asignaturas || []).forEach(a => { map[String(a.id)] = a.nombre; });
+    return map;
+  }, [asignaturas]);
+
+  // Filtrar evaluaciones por asignatura seleccionada
+  const filteredEvaluaciones = useMemo(() => {
+    let evals = evaluaciones || [];
+    if (filterAsignatura) {
+      const temasDeAsignatura = (topics || [])
+        .filter(t => String(t.asignaturaId) === filterAsignatura)
+        .map(t => t.id);
+      evals = evals.filter(e => temasDeAsignatura.includes(e.temaId));
     }
+    // Ordenar por fecha descendente
+    return [...evals].sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+  }, [evaluaciones, filterAsignatura, topics]);
 
-    try {
-      setLoading(true);
-      const data = await getTopicsByGroup(activeGroupId);
-      setTopics(data);
-    } catch (error) {
-      setToast({ message: 'Error al cargar los temas', variant: 'error' });
-    } finally {
-      setLoading(false);
-    }
-  }, [activeGroupId]);
-
-  useEffect(() => {
-    loadTopics();
-  }, [loadTopics]);
-
-  // --- Topic CRUD ---
-
-  function handleAddTopic() {
-    setEditingTopic(null);
-    setShowTopicModal(true);
-  }
-
-  function handleEditTopic(topic) {
-    setEditingTopic(topic);
-    setShowTopicModal(true);
-  }
-
-  function handleDeleteTopicRequest(topic, evaluationCount) {
-    setDeleteTarget(topic);
-    setDeleteType('topic');
-    setDeleteInfo(
-      evaluationCount > 0
-        ? `Este tema tiene ${evaluationCount} ${evaluationCount === 1 ? 'evaluación asociada' : 'evaluaciones asociadas'}. Se eliminarán todas las evaluaciones y calificaciones vinculadas.`
-        : ''
-    );
-  }
-
-  async function handleTopicSubmit(data) {
-    try {
-      setFormLoading(true);
-
-      if (editingTopic) {
-        await updateTopic(editingTopic.id, data);
-        setToast({ message: 'Tema actualizado correctamente', variant: 'success' });
-      } else {
-        await createTopic({ ...data, grupoId: activeGroupId });
-        setToast({ message: 'Tema creado correctamente', variant: 'success' });
-      }
-
-      setShowTopicModal(false);
-      setEditingTopic(null);
-      await loadTopics();
-    } catch (error) {
-      setToast({ message: error.message || 'Error al guardar el tema', variant: 'error' });
-    } finally {
-      setFormLoading(false);
-    }
-  }
-
-  // --- Evaluation CRUD ---
-
-  function handleAddEvaluation(topic) {
-    setEditingEvaluation(null);
-    setEvalTargetTopic(topic);
-    setShowEvalModal(true);
-  }
-
-  function handleEditEvaluation(evaluation, topic) {
-    setEditingEvaluation(evaluation);
-    setEvalTargetTopic(topic);
-    setShowEvalModal(true);
-  }
-
-  function handleDeleteEvaluationRequest(evaluation, topic) {
-    setDeleteTarget(evaluation);
-    setDeleteType('evaluation');
-    setEvalTargetTopic(topic);
-    setDeleteInfo(
-      'Se eliminarán todas las calificaciones asociadas a esta evaluación.'
-    );
-  }
-
+  // --- Crear evaluación (con auto-creación de tema si no existe) ---
   async function handleEvalSubmit(data) {
     try {
       setFormLoading(true);
 
       if (editingEvaluation) {
+        // Editar evaluación existente
         await updateEvaluation(editingEvaluation.id, data);
-        setToast({ message: 'Evaluación actualizada correctamente', variant: 'success' });
+        setToast({ message: 'Actividad actualizada', variant: 'success' });
       } else {
-        // Verificar que la suma de ponderaciones no exceda 100%
-        if (data.ponderacion != null && evalTargetTopic) {
-          const currentSum = await getWeightSum(evalTargetTopic.id);
-          const newSum = currentSum + data.ponderacion;
-          if (newSum > 100) {
-            setWeightWarning(
-              `No se puede guardar: la suma de ponderaciones sería ${newSum}% (excede 100% por ${newSum - 100}%).`
-            );
-            setFormLoading(false);
-            return;
+        // Crear nueva: necesitamos un temaId
+        // Usar la asignatura seleccionada en el formulario
+        const selectedAsignaturaId = data.asignaturaId || filterAsignatura || null;
+        let temaId = null;
+
+        if (activeGroupId && selectedAsignaturaId) {
+          // Buscar tema existente para esta asignatura en el grupo
+          const existingTema = (topics || []).find(
+            t => String(t.asignaturaId) === String(selectedAsignaturaId)
+          );
+          if (existingTema) {
+            temaId = existingTema.id;
+          } else {
+            // Crear tema implícito con el nombre de la asignatura
+            const asigNombre = asignaturaMap[String(selectedAsignaturaId)] || 'General';
+            temaId = await createTopic({
+              grupoId: activeGroupId,
+              nombre: asigNombre,
+              asignaturaId: Number(selectedAsignaturaId),
+            });
+          }
+        } else if (activeGroupId) {
+          // Sin asignatura: buscar o crear tema "General"
+          const existingGeneral = (topics || []).find(t => !t.asignaturaId);
+          if (existingGeneral) {
+            temaId = existingGeneral.id;
+          } else {
+            temaId = await createTopic({
+              grupoId: activeGroupId,
+              nombre: 'General',
+              asignaturaId: null,
+            });
           }
         }
 
-        const evaluationId = await createEvaluation({ ...data, temaId: evalTargetTopic.id });
+        if (!temaId) {
+          setToast({ message: 'Selecciona un grupo primero', variant: 'error' });
+          setFormLoading(false);
+          return;
+        }
 
-        // Auto-create calendar event when evaluation has a date (Requirement 13.7)
+        const evalId = await createEvaluation({ ...data, temaId });
+
+        // Crear evento en calendario si tiene fecha
         if (data.fecha) {
           try {
             await createEventFromEvaluation(
-              { id: evaluationId, nombre: data.nombre, fecha: data.fecha },
+              { id: evalId, nombre: data.nombre, fecha: data.fecha },
               activeGroupId,
-              evalTargetTopic.id
+              temaId
             );
-          } catch {
-            // Calendar event creation is non-blocking
-          }
+          } catch { /* non-blocking */ }
         }
 
-        setToast({ message: 'Evaluación creada correctamente', variant: 'success' });
+        setToast({ message: 'Actividad creada', variant: 'success' });
       }
 
       setShowEvalModal(false);
       setEditingEvaluation(null);
-      setEvalTargetTopic(null);
-      setWeightWarning(null);
-      await loadTopics();
     } catch (error) {
-      setToast({ message: error.message || 'Error al guardar la evaluación', variant: 'error' });
+      setToast({ message: error.message || 'Error al guardar', variant: 'error' });
     } finally {
       setFormLoading(false);
     }
   }
 
-  // --- Delete confirmation ---
+  function handleEditEvaluation(evaluation) {
+    // Enrich with asignaturaId from the tema for form pre-fill
+    const asigId = temaAsignaturaMap[evaluation.temaId];
+    setEditingEvaluation({ ...evaluation, asignaturaId: asigId ? String(asigId) : '' });
+    setShowEvalModal(true);
+  }
+
+  function handleDeleteRequest(evaluation) {
+    setDeleteTarget(evaluation);
+  }
 
   async function handleDeleteConfirm() {
     if (!deleteTarget) return;
-
     try {
       setFormLoading(true);
-
-      if (deleteType === 'topic') {
-        await deleteTopic(deleteTarget.id);
-        setToast({ message: 'Tema eliminado correctamente', variant: 'success' });
-      } else if (deleteType === 'evaluation') {
-        await deleteEvaluation(deleteTarget.id);
-        setToast({ message: 'Evaluación eliminada correctamente', variant: 'success' });
-      }
-
+      await deleteEvaluation(deleteTarget.id);
+      setToast({ message: 'Actividad eliminada', variant: 'success' });
       setDeleteTarget(null);
-      setDeleteType(null);
-      setDeleteInfo('');
-      setEvalTargetTopic(null);
-      await loadTopics();
     } catch (error) {
       setToast({ message: error.message || 'Error al eliminar', variant: 'error' });
     } finally {
@@ -226,42 +195,16 @@ export default function TopicManagementScreen() {
     }
   }
 
-  function handleCloseDeleteDialog() {
-    setDeleteTarget(null);
-    setDeleteType(null);
-    setDeleteInfo('');
-  }
-
-  function handleCloseTopicForm() {
-    setShowTopicModal(false);
-    setEditingTopic(null);
-  }
-
-  function handleCloseEvalForm() {
+  const handleCloseModal = useCallback(() => {
     setShowEvalModal(false);
     setEditingEvaluation(null);
-    setEvalTargetTopic(null);
-    setWeightWarning(null);
-  }
+  }, []);
 
-  // --- No active group ---
-
+  // --- No group ---
   if (!activeGroupId) {
     return (
       <div className={styles.screen}>
-        <EmptyState
-          icon={BookOpen}
-          title="Sin grupo activo"
-          message="Selecciona un grupo para gestionar sus temas y evaluaciones."
-        />
-      </div>
-    );
-  }
-
-  if (loading) {
-    return (
-      <div className={styles.screen}>
-        <LoadingSpinner label="Cargando temas..." />
+        <EmptyState icon={BookOpen} title="Sin grupo activo" message="Selecciona un grupo para gestionar evaluaciones." />
       </div>
     );
   }
@@ -269,107 +212,116 @@ export default function TopicManagementScreen() {
   return (
     <div className={styles.screen}>
       <header className={styles.header}>
-        <h1 className={styles.title}>Temas y Evaluaciones</h1>
-        <Button variant="primary" icon={Plus} onClick={handleAddTopic}>
-          Nuevo tema
+        <h1 className={styles.title}>Mis Actividades</h1>
+        <Button variant="primary" icon={Plus} onClick={() => { setEditingEvaluation(null); setShowEvalModal(true); }}>
+          Nueva actividad
         </Button>
       </header>
 
-      {topics.length === 0 ? (
+      {/* Filtro por asignatura */}
+      {asignaturas.length > 0 && (
+        <div className={styles.filterBar}>
+          <button
+            type="button"
+            className={`${styles.filterPill} ${!filterAsignatura ? styles.filterPillActive : ''}`}
+            onClick={() => setFilterAsignatura('')}
+          >
+            Todas
+          </button>
+          {asignaturas.map(asig => (
+            <button
+              key={asig.id}
+              type="button"
+              className={`${styles.filterPill} ${filterAsignatura === String(asig.id) ? styles.filterPillActive : ''}`}
+              onClick={() => setFilterAsignatura(String(asig.id))}
+            >
+              {asig.nombre}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Lista plana de evaluaciones */}
+      {filteredEvaluaciones.length === 0 ? (
         <EmptyState
           icon={BookOpen}
-          title="Sin temas"
-          message="Aún no tienes temas creados para este grupo. Crea tu primer tema para organizar las evaluaciones."
+          title="Sin actividades"
+          message="Agrega tu primera actividad evaluable. Puede ser un examen, tarea, dictado, proyecto..."
           action={
-            <Button variant="primary" icon={Plus} onClick={handleAddTopic}>
-              Crear primer tema
+            <Button variant="primary" icon={Plus} onClick={() => { setEditingEvaluation(null); setShowEvalModal(true); }}>
+              Crear primera actividad
             </Button>
           }
         />
       ) : (
-        <TopicList
-          topics={topics}
-          onEditTopic={handleEditTopic}
-          onDeleteTopic={handleDeleteTopicRequest}
-          onAddEvaluation={handleAddEvaluation}
-          onEditEvaluation={handleEditEvaluation}
-          onDeleteEvaluation={handleDeleteEvaluationRequest}
-        />
+        <ul className={styles.evalsList}>
+          {filteredEvaluaciones.map(ev => {
+            const asigId = temaAsignaturaMap[ev.temaId];
+            const asigNombre = asigId ? asignaturaMap[String(asigId)] : null;
+
+            return (
+              <li key={ev.id} className={styles.evalItem}>
+                <div className={styles.evalMainInfo}>
+                  <span className={styles.evalName}>{ev.nombre}</span>
+                  <div className={styles.evalTags}>
+                    {asigNombre && <span className={styles.evalAsignatura}>{asigNombre}</span>}
+                    {ev.concepto && <span className={styles.evalConcepto}>{ev.concepto}</span>}
+                  </div>
+                </div>
+                {ev.fecha && <span className={styles.evalDate}>{ev.fecha}</span>}
+                <div className={styles.evalActions}>
+                  <button
+                    className={styles.iconBtnSm}
+                    onClick={() => handleEditEvaluation(ev)}
+                    type="button"
+                    aria-label="Editar actividad"
+                  >
+                    <PencilSimple size={16} />
+                  </button>
+                  <button
+                    className={`${styles.iconBtnSm} ${styles.iconBtnDanger}`}
+                    onClick={() => handleDeleteRequest(ev)}
+                    type="button"
+                    aria-label="Eliminar actividad"
+                  >
+                    <Trash size={16} />
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       )}
 
-      {/* Modal para crear/editar tema */}
+      {/* Modal de evaluación */}
       <Modal
-        isOpen={showTopicModal}
-        onClose={handleCloseTopicForm}
-        title={editingTopic ? 'Editar tema' : 'Nuevo tema'}
+        isOpen={showEvalModal}
+        onClose={handleCloseModal}
+        title={editingEvaluation ? 'Editar actividad' : 'Nueva actividad'}
       >
-        <TopicForm
-          initialData={editingTopic}
-          onSubmit={handleTopicSubmit}
-          onCancel={handleCloseTopicForm}
+        <EvaluationForm
+          initialData={editingEvaluation}
+          onSubmit={handleEvalSubmit}
+          onCancel={handleCloseModal}
           loading={formLoading}
+          groupGrado={group?.grado || ''}
         />
       </Modal>
 
-      {/* Modal para crear/editar evaluación */}
-      <Modal
-        isOpen={showEvalModal}
-        onClose={handleCloseEvalForm}
-        title={
-          editingEvaluation
-            ? 'Editar evaluación'
-            : `Nueva evaluación${evalTargetTopic ? ` - ${evalTargetTopic.nombre}` : ''}`
-        }
-      >
-        <>
-          {weightWarning && (
-            <div className={styles.weightWarning} role="alert">
-              {weightWarning}
-            </div>
-          )}
-          <EvaluationForm
-            initialData={editingEvaluation}
-            onSubmit={handleEvalSubmit}
-            onCancel={handleCloseEvalForm}
-            loading={formLoading}
-            groupGrado={group?.grado || ''}
-          />
-        </>
-      </Modal>
-
-      {/* Diálogo de confirmación para eliminar */}
+      {/* Delete dialog */}
       <ConfirmDialog
         isOpen={!!deleteTarget}
-        onClose={handleCloseDeleteDialog}
+        onClose={() => setDeleteTarget(null)}
         onConfirm={handleDeleteConfirm}
-        title={deleteType === 'topic' ? 'Eliminar tema' : 'Eliminar evaluación'}
-        message={
-          <span>
-            ¿Estás seguro de eliminar{' '}
-            <strong>{deleteTarget?.nombre}</strong>?
-            {deleteInfo && (
-              <>
-                <br />
-                <br />
-                {deleteInfo}
-              </>
-            )}
-          </span>
-        }
+        title="Eliminar actividad"
+        message={<span>¿Eliminar <strong>{deleteTarget?.nombre}</strong>? Se eliminarán las calificaciones asociadas.</span>}
         confirmText="Eliminar"
         cancelText="Cancelar"
         variant="danger"
         loading={formLoading}
       />
 
-      {/* Toast de notificación */}
-      {toast && (
-        <Toast
-          message={toast.message}
-          variant={toast.variant}
-          onDismiss={() => setToast(null)}
-        />
-      )}
+      {toast && <Toast message={toast.message} variant={toast.variant} onDismiss={() => setToast(null)} />}
     </div>
   );
 }

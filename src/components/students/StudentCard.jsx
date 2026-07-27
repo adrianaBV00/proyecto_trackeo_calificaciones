@@ -2,7 +2,7 @@ import { useState } from 'react';
 import PropTypes from 'prop-types';
 import { PencilSimple, Trash, User, Notebook } from '@phosphor-icons/react';
 import { Button, Modal } from '../common';
-import { BAPIndicator } from '../bap';
+// import { BAPIndicator } from '../bap';
 import BoletaRapida from './BoletaRapida';
 import styles from './StudentCard.module.css';
 
@@ -15,8 +15,8 @@ export default function StudentCard({
   groupId,
   onEdit,
   onDelete,
-  bapActivas = 0,
-  onBAPClick,
+  // bapActivas = 0,
+  // onBAPClick,
 }) {
   const [showBoleta, setShowBoleta] = useState(false);
 
@@ -29,11 +29,11 @@ export default function StudentCard({
         <div className={styles.details}>
           <span className={styles.name}>
             {student.nombreCompleto}
-            <BAPIndicator
+            {/* <BAPIndicator
               tieneBAP={bapActivas > 0}
               totalActivas={bapActivas}
               onClick={onBAPClick}
-            />
+            /> */}
           </span>
           <span className={styles.listNumber}>
             #{student.numeroDeLista}
@@ -107,7 +107,7 @@ StudentCard.propTypes = {
   onEdit: PropTypes.func.isRequired,
   onDelete: PropTypes.func.isRequired,
   /** Cantidad de etiquetas BAP activas del estudiante */
-  bapActivas: PropTypes.number,
+  // bapActivas: PropTypes.number,
   /** Callback al hacer clic en el indicador BAP */
-  onBAPClick: PropTypes.func,
+  // onBAPClick: PropTypes.func,
 };

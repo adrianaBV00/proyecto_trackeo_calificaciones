@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAppContext } from '../context/AppContext.jsx';
 import { db } from '../data/db.js';
 import {
@@ -7,8 +8,12 @@ import {
   saveOrUpdateGrade,
   sortEvaluationsByFecha,
   sortStudentsByNombre,
-  sortEvaluationsByCompleteness
+  sortStudentsByNumLista,
+  sortEvaluationsByCompleteness,
+  filterEvaluationsByPeriodo
 } from '../services/calificacionesSpreadsheetService.js';
+import { getPeriodosGlobales } from '../services/periodosGlobalesService.js';
+import { parseSpreadsheetParams } from '../services/deepLinkService.js';
 
 /**
  * Hook principal para la pantalla de calificaciones tipo spreadsheet.
@@ -22,7 +27,7 @@ import {
  *   filters: { grupoId: string, asignaturaId: string, areaId: string, temaId: string },
  *   setFilter: (filterName: string, value: string) => void,
  *   clearFilter: (filterName: string) => void,
- *   sortConfig: { field: 'fecha'|'nombre'|'tareaFinalizada', direction: 'asc'|'desc' },
+ *   sortConfig: { field: 'numLista'|'fecha'|'nombre'|'tareaFinalizada', direction: 'asc'|'desc' },
  *   setSortConfig: (config: { field: string, direction: string }) => void,
  *   umbrales: { verde: number, amarillo: number },
  *   saveGrade: (studentId: string, evaluationId: string, temaId: string, valor: number) => Promise<void>,
@@ -35,19 +40,24 @@ import {
  */
 export function useCalificacionesSpreadsheet() {
   const { activeGroupId } = useAppContext();
+  const [searchParams] = useSearchParams();
 
-  // ─── Estado de filtros ──────────────────────────────────────────────────────
-  const [filters, setFilters] = useState(() => ({
-    grupoId: activeGroupId || '',
-    asignaturaId: '',
-    areaId: '',
-    temaId: ''
-  }));
+  // ─── Estado de filtros (inicializado con deep-link params si existen) ───────
+  const [filters, setFilters] = useState(() => {
+    const deepLinkFilters = parseSpreadsheetParams(searchParams);
+    return {
+      grupoId: deepLinkFilters.grupoId || activeGroupId || '',
+      periodoId: deepLinkFilters.periodoId || '',
+      asignaturaId: deepLinkFilters.asignaturaId || '',
+      areaId: '',
+      temaId: ''
+    };
+  });
 
   // ─── Estado de ordenamiento ─────────────────────────────────────────────────
   const [sortConfig, setSortConfig] = useState({
-    field: 'fecha',
-    direction: 'desc'
+    field: 'numLista',
+    direction: 'asc'
   });
 
   // ─── Estado de datos ────────────────────────────────────────────────────────
@@ -60,6 +70,7 @@ export function useCalificacionesSpreadsheet() {
 
   // ─── Opciones de filtros ────────────────────────────────────────────────────
   const [gruposOptions, setGruposOptions] = useState([]);
+  const [periodosOptions, setPeriodosOptions] = useState([]);
   const [asignaturasOptions, setAsignaturasOptions] = useState([]);
   const [areasOptions, setAreasOptions] = useState([]);
   const [temasOptions, setTemasOptions] = useState([]);
@@ -88,14 +99,48 @@ export function useCalificacionesSpreadsheet() {
         ]);
 
         setGruposOptions(grupos.map(g => ({ id: g.id, nombre: g.nombre })));
-        setAsignaturasOptions(asignaturas.map(a => ({ id: String(a.id), nombre: a.nombre })));
         setAreasOptions(areas.map(a => ({ id: String(a.id), nombre: a.nombre })));
+
+        // Si hay asignaturas configuradas en el Centro de Configuración, usarlas
+        if (asignaturas.length > 0) {
+          setAsignaturasOptions(asignaturas.map(a => ({ id: String(a.id), nombre: a.nombre })));
+        } else {
+          // Fallback: extraer nombres únicos de temas del grupo activo como "asignaturas"
+          // Esto ocurre cuando el maestro aún no ha configurado asignaturas formales
+          const grupoId = activeGroupId || null;
+          if (grupoId) {
+            const temas = await db.temas.where('grupoId').equals(grupoId).toArray();
+            const nombresUnicos = [...new Set(temas.map(t => t.nombre))];
+            setAsignaturasOptions(nombresUnicos.map((nombre, idx) => ({
+              id: `tema_${idx}`,
+              nombre,
+              esTemaFallback: true
+            })));
+          } else {
+            setAsignaturasOptions([]);
+          }
+        }
       } catch (error) {
         console.error('Error al cargar opciones de filtros:', error);
       }
     }
 
     loadFilterOptions();
+  }, [activeGroupId]);
+
+  // ─── Cargar periodos del ciclo escolar activo ───────────────────────────────
+  useEffect(() => {
+    async function loadPeriodos() {
+      try {
+        const periodos = await getPeriodosGlobales();
+        setPeriodosOptions(periodos.map(p => ({ id: String(p.id), nombre: p.nombre })));
+      } catch (error) {
+        console.error('Error al cargar periodos:', error);
+        setPeriodosOptions([]);
+      }
+    }
+
+    loadPeriodos();
   }, []);
 
   // ─── Cargar temas (filtrados por grupoId y asignaturaId) ────────────────────
@@ -110,7 +155,7 @@ export function useCalificacionesSpreadsheet() {
         const temas = await db.temas
           .where('grupoId')
           .equals(filters.grupoId)
-          .and(t => t.asignaturaId === filters.asignaturaId)
+          .and(t => String(t.asignaturaId) === filters.asignaturaId)
           .toArray();
 
         setTemasOptions(temas.map(t => ({ id: t.id, nombre: t.nombre })));
@@ -167,10 +212,18 @@ export function useCalificacionesSpreadsheet() {
     loadSpreadsheetData();
   }, [filters.grupoId, filters.asignaturaId, filters.areaId, filters.temaId]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // ─── Filtrar evaluaciones por periodo ─────────────────────────────────────
+  const filteredEvaluations = useMemo(() => {
+    return filterEvaluationsByPeriodo(evaluations, filters.periodoId);
+  }, [evaluations, filters.periodoId]);
+
   // ─── Aplicar ordenamiento a estudiantes ─────────────────────────────────────
   const sortedStudents = useMemo(() => {
     if (sortConfig.field === 'nombre') {
       return sortStudentsByNombre(students, sortConfig.direction);
+    }
+    if (sortConfig.field === 'numLista') {
+      return sortStudentsByNumLista(students, sortConfig.direction);
     }
     return students;
   }, [students, sortConfig.field, sortConfig.direction]);
@@ -178,12 +231,12 @@ export function useCalificacionesSpreadsheet() {
   // ─── Aplicar ordenamiento a evaluaciones ────────────────────────────────────
   const sortedEvaluations = useMemo(() => {
     if (sortConfig.field === 'fecha') {
-      return sortEvaluationsByFecha(evaluations, sortConfig.direction);
+      return sortEvaluationsByFecha(filteredEvaluations, sortConfig.direction);
     }
     if (sortConfig.field === 'tareaFinalizada') {
       // Construir mapa de conteos de calificaciones por evaluación
       const gradesCountMap = {};
-      for (const evaluation of evaluations) {
+      for (const evaluation of filteredEvaluations) {
         gradesCountMap[evaluation.id] = 0;
       }
       for (const key of Object.keys(gradesMap)) {
@@ -193,14 +246,14 @@ export function useCalificacionesSpreadsheet() {
         }
       }
       return sortEvaluationsByCompleteness(
-        evaluations,
+        filteredEvaluations,
         gradesCountMap,
         sortedStudents.length,
         sortConfig.direction
       );
     }
-    return evaluations;
-  }, [evaluations, gradesMap, sortedStudents.length, sortConfig.field, sortConfig.direction]);
+    return filteredEvaluations;
+  }, [filteredEvaluations, gradesMap, sortedStudents.length, sortConfig.field, sortConfig.direction]);
 
   // ─── setFilter con lógica de encadenamiento ────────────────────────────────
   const setFilter = useCallback((filterName, value) => {
@@ -274,6 +327,7 @@ export function useCalificacionesSpreadsheet() {
     saveGrade,
     savingCellKey,
     gruposOptions,
+    periodosOptions,
     asignaturasOptions,
     areasOptions,
     temasOptions

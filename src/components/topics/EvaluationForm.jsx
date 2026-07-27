@@ -1,26 +1,27 @@
 import { useState, useEffect, useCallback } from 'react';
 import PropTypes from 'prop-types';
-import { FloppyDisk, X } from '@phosphor-icons/react';
+import { FloppyDisk, X, CaretDown, CaretRight } from '@phosphor-icons/react';
 import { Button, Input } from '../common';
-import { LIMITS, PERIODOS_LIST } from '../../data';
+import { LIMITS } from '../../data';
 import { obtenerRubricasCatalogo } from '../../services/rubricaService.js';
+import { db } from '../../data/db.js';
 import styles from './EvaluationForm.module.css';
 
-const ASIGNATURAS = [
-  'Español',
-  'Matemáticas',
-  'Ciencias Naturales',
-  'Historia',
-  'Geografía',
-  'Formación Cívica y Ética',
-  'Educación Artística',
-  'Educación Física',
-];
-
 /**
- * Formulario para crear/editar una evaluación.
- * Campos: nombre (max 100 chars), fecha, ponderación opcional (1-100%), periodo/trimestre,
- * tipo de evaluación (numérica/rúbrica), y selector de rúbrica cuando aplica.
+ * Formulario simplificado para crear/editar una evaluación.
+ * 
+ * Campos esenciales (siempre visibles):
+ * - Nombre de la evaluación
+ * - Asignatura (a qué materia pertenece)
+ * - Fecha (default: hoy)
+ * - Tipo de actividad (Examen, Tarea, etc.)
+ * - Concepto (tag: Sumas, Restas, Verbos...)
+ * 
+ * Campos avanzados (colapsables):
+ * - Periodo (auto-detectado por fecha si no se selecciona)
+ * - Tipo de evaluación (numérica/rúbrica)
+ * 
+ * Las ponderaciones se manejan globalmente en Configuración, no por evaluación.
  */
 export default function EvaluationForm({
   initialData = null,
@@ -29,43 +30,92 @@ export default function EvaluationForm({
   loading = false,
   groupGrado = '',
 }) {
-  const [nombre, setNombre] = useState('');
-  const [fecha, setFecha] = useState('');
-  const [ponderacion, setPonderacion] = useState('');
-  const [periodoId, setPeriodoId] = useState('');
-  const [tipoEvaluacion, setTipoEvaluacion] = useState('numerica');
-  const [rubricaId, setRubricaId] = useState('');
+  // ─── Campos esenciales ──────────────────────────────────────────────────────
+  const [nombre, setNombre] = useState(initialData?.nombre || '');
+  const [fecha, setFecha] = useState(initialData?.fecha || new Date().toISOString().split('T')[0]);
+  const [asignaturaId, setAsignaturaId] = useState(initialData?.asignaturaId ? String(initialData.asignaturaId) : '');
+  const [areaEvaluacionId, setAreaEvaluacionId] = useState(initialData?.areaEvaluacionId ? String(initialData.areaEvaluacionId) : '');
+  const [concepto, setConcepto] = useState(initialData?.concepto || '');
+
+  // ─── Campos avanzados ───────────────────────────────────────────────────────
+  const [showAdvanced, setShowAdvanced] = useState(() => {
+    if (!initialData) return false;
+    return !!(initialData.periodoId || initialData.tipoEvaluacion === 'rubrica');
+  });
+  const [periodoId, setPeriodoId] = useState(initialData?.periodoId ? String(initialData.periodoId) : '');
+  const [tipoEvaluacion, setTipoEvaluacion] = useState(initialData?.tipoEvaluacion || 'numerica');
+  const [rubricaId, setRubricaId] = useState(initialData?.rubricaId || '');
   const [asignaturaFiltro, setAsignaturaFiltro] = useState('');
   const [rubricasDisponibles, setRubricasDisponibles] = useState([]);
   const [loadingRubricas, setLoadingRubricas] = useState(false);
+
+  // ─── Datos de configuración ─────────────────────────────────────────────────
+  const [areasEvaluacion, setAreasEvaluacion] = useState([]);
+  const [asignaturasList, setAsignaturasList] = useState([]);
+  const [periodosGlobales, setPeriodosGlobales] = useState([]);
+  const [conceptosSugeridos, setConceptosSugeridos] = useState([]);
   const [errors, setErrors] = useState({});
 
   const isEditing = !!initialData;
 
+  // Cargar opciones desde BD
   useEffect(() => {
+    async function loadOptions() {
+      try {
+        const [areas, periodos, evaluaciones, asignaturas] = await Promise.all([
+          db.areasEvaluacion.toArray(),
+          db.periodosGlobales.toArray(),
+          db.evaluaciones.toArray(),
+          db.asignaturas.toArray(),
+        ]);
+        setAreasEvaluacion(areas);
+        setAsignaturasList(asignaturas);
+        setPeriodosGlobales(periodos.sort((a, b) => (a.fechaInicio || '').localeCompare(b.fechaInicio || '')));
+        const conceptosUnicos = [...new Set(
+          evaluaciones.map(e => e.concepto).filter(c => c && c.trim())
+        )].sort();
+        setConceptosSugeridos(conceptosUnicos);
+      } catch {
+        setAreasEvaluacion([]);
+        setAsignaturasList([]);
+        setPeriodosGlobales([]);
+        setConceptosSugeridos([]);
+      }
+    }
+    loadOptions();
+  }, []);
+
+  // Sincronizar campos cuando cambia initialData (al abrir edición de otra evaluación)
+  const [prevInitialData, setPrevInitialData] = useState(initialData);
+  if (initialData !== prevInitialData) {
+    setPrevInitialData(initialData);
     if (initialData) {
       setNombre(initialData.nombre || '');
-      setFecha(initialData.fecha || '');
-      setPonderacion(
-        initialData.ponderacion != null ? String(initialData.ponderacion) : ''
-      );
-      setPeriodoId(initialData.periodoId || '');
+      setFecha(initialData.fecha || new Date().toISOString().split('T')[0]);
+      setAsignaturaId(initialData.asignaturaId ? String(initialData.asignaturaId) : '');
+      setAreaEvaluacionId(initialData.areaEvaluacionId ? String(initialData.areaEvaluacionId) : '');
+      setConcepto(initialData.concepto || '');
+      setPeriodoId(initialData.periodoId ? String(initialData.periodoId) : '');
       setTipoEvaluacion(initialData.tipoEvaluacion || 'numerica');
       setRubricaId(initialData.rubricaId || '');
+      setShowAdvanced(!!(initialData.periodoId || initialData.tipoEvaluacion === 'rubrica'));
     } else {
       setNombre('');
-      setFecha('');
-      setPonderacion('');
+      setFecha(new Date().toISOString().split('T')[0]);
+      setAsignaturaId('');
+      setAreaEvaluacionId('');
+      setConcepto('');
       setPeriodoId('');
       setTipoEvaluacion('numerica');
       setRubricaId('');
       setAsignaturaFiltro('');
       setRubricasDisponibles([]);
+      setShowAdvanced(false);
     }
     setErrors({});
-  }, [initialData]);
+  }
 
-  // Cargar rúbricas cuando se selecciona asignatura y tipo es 'rubrica'
+  // Cargar rúbricas
   const cargarRubricas = useCallback(async (asignatura) => {
     if (!groupGrado || !asignatura) {
       setRubricasDisponibles([]);
@@ -89,35 +139,17 @@ export default function EvaluationForm({
     cargarRubricas(value);
   }
 
-  function handleTipoEvaluacionChange(tipo) {
-    setTipoEvaluacion(tipo);
-    if (tipo === 'numerica') {
-      setRubricaId('');
-      setAsignaturaFiltro('');
-      setRubricasDisponibles([]);
-    }
-  }
-
+  // ─── Validación ─────────────────────────────────────────────────────────────
   function validate() {
     const newErrors = {};
-
     if (!nombre.trim()) {
-      newErrors.nombre = 'El nombre de la evaluación es requerido';
+      newErrors.nombre = 'El nombre es requerido';
     } else if (nombre.trim().length > LIMITS.MAX_EVALUATION_NAME_LENGTH) {
       newErrors.nombre = `Máximo ${LIMITS.MAX_EVALUATION_NAME_LENGTH} caracteres`;
     }
-
     if (!fecha) {
       newErrors.fecha = 'La fecha es requerida';
     }
-
-    if (ponderacion !== '') {
-      const peso = Number(ponderacion);
-      if (!Number.isInteger(peso) || peso < LIMITS.MIN_WEIGHT || peso > LIMITS.MAX_WEIGHT) {
-        newErrors.ponderacion = `La ponderación debe ser un número entero entre ${LIMITS.MIN_WEIGHT} y ${LIMITS.MAX_WEIGHT}`;
-      }
-    }
-
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   }
@@ -126,191 +158,229 @@ export default function EvaluationForm({
     e.preventDefault();
     if (!validate()) return;
 
-    const data = {
+    // Auto-asignar periodo basado en fecha si no se seleccionó manualmente
+    let finalPeriodoId = periodoId || null;
+    if (!finalPeriodoId && fecha && periodosGlobales.length > 0) {
+      const periodoDetectado = periodosGlobales.find(
+        p => fecha >= p.fechaInicio && fecha <= p.fechaFin
+      );
+      if (periodoDetectado) {
+        finalPeriodoId = String(periodoDetectado.id);
+      }
+    }
+
+    onSubmit({
       nombre: nombre.trim(),
       fecha,
-      ponderacion: ponderacion !== '' ? Number(ponderacion) : null,
-      periodoId: periodoId || null,
+      asignaturaId: asignaturaId || null,
+      concepto: concepto.trim() || null,
+      ponderacion: null,
+      periodoId: finalPeriodoId,
+      areaEvaluacionId: areaEvaluacionId || null,
       tipoEvaluacion,
       rubricaId: tipoEvaluacion === 'rubrica' ? (rubricaId || null) : null,
-    };
-
-    onSubmit(data);
+    });
   }
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
+      {/* ─── Campos esenciales ─────────────────────────────────────────── */}
       <Input
-        label="Nombre de la evaluación"
+        label="¿Cómo se llama esta evaluación?"
         value={nombre}
         onChange={(e) => setNombre(e.target.value)}
-        placeholder="Ej: Examen parcial 1, Tarea semana 3"
+        placeholder="Ej: Dictado semana 3, Examen de fracciones"
         maxLength={LIMITS.MAX_EVALUATION_NAME_LENGTH}
         error={errors.nombre}
         required
-        helperText={`${nombre.length}/${LIMITS.MAX_EVALUATION_NAME_LENGTH} caracteres`}
       />
 
-      <div className={styles.fieldGroup}>
-        <label className={styles.label} htmlFor="eval-fecha">
-          Fecha <span aria-hidden="true">*</span>
-        </label>
-        <input
-          id="eval-fecha"
-          type="date"
-          className={`${styles.dateInput} ${errors.fecha ? styles.inputError : ''}`}
-          value={fecha}
-          onChange={(e) => setFecha(e.target.value)}
-          required
-          aria-invalid={!!errors.fecha}
-        />
-        {errors.fecha && (
-          <span className={styles.errorMessage} role="alert">
-            {errors.fecha}
-          </span>
-        )}
-      </div>
-
-      <div className={styles.fieldGroup}>
-        <label className={styles.label} htmlFor="eval-ponderacion">
-          Ponderación (%) <span className={styles.optional}>(opcional)</span>
-        </label>
-        <input
-          id="eval-ponderacion"
-          type="number"
-          className={`${styles.numberInput} ${errors.ponderacion ? styles.inputError : ''}`}
-          value={ponderacion}
-          onChange={(e) => setPonderacion(e.target.value)}
-          placeholder="Ej: 25"
-          min={LIMITS.MIN_WEIGHT}
-          max={LIMITS.MAX_WEIGHT}
-          step="1"
-          aria-invalid={!!errors.ponderacion}
-          aria-describedby="ponderacion-help"
-        />
-        <span id="ponderacion-help" className={styles.helperText}>
-          Valor entre {LIMITS.MIN_WEIGHT}% y {LIMITS.MAX_WEIGHT}%. Dejar vacío para promedio simple.
-        </span>
-        {errors.ponderacion && (
-          <span className={styles.errorMessage} role="alert">
-            {errors.ponderacion}
-          </span>
-        )}
-      </div>
-
-      <div className={styles.fieldGroup}>
-        <label className={styles.label} htmlFor="eval-periodo">
-          Periodo / Trimestre <span className={styles.optional}>(opcional)</span>
-        </label>
-        <select
-          id="eval-periodo"
-          className={styles.dateInput}
-          value={periodoId}
-          onChange={(e) => setPeriodoId(e.target.value)}
-          aria-describedby="periodo-help"
-        >
-          <option value="">Sin periodo asignado</option>
-          {PERIODOS_LIST.map(p => (
-            <option key={p.id} value={p.id}>{p.nombre}</option>
-          ))}
-        </select>
-        <span id="periodo-help" className={styles.helperText}>
-          Asigna esta evaluación a un trimestre para filtrar por periodo.
-        </span>
-      </div>
-
-      <div className={styles.fieldGroup}>
-        <span className={styles.label}>Tipo de evaluación</span>
-        <div className={styles.tipoEvaluacionGroup} role="group" aria-label="Tipo de evaluación">
-          <button
-            type="button"
-            className={`${styles.tipoEvaluacionBtn} ${tipoEvaluacion === 'numerica' ? styles.tipoEvaluacionBtnActive : ''}`}
-            onClick={() => handleTipoEvaluacionChange('numerica')}
-            aria-pressed={tipoEvaluacion === 'numerica'}
+      <div className={styles.rowFields}>
+        <div className={styles.fieldGroup}>
+          <label className={styles.label} htmlFor="eval-asignatura-main">
+            Asignatura
+          </label>
+          <select
+            id="eval-asignatura-main"
+            className={styles.dateInput}
+            value={asignaturaId}
+            onChange={(e) => setAsignaturaId(e.target.value)}
           >
-            Numérica directa
-          </button>
-          <button
-            type="button"
-            className={`${styles.tipoEvaluacionBtn} ${tipoEvaluacion === 'rubrica' ? styles.tipoEvaluacionBtnActive : ''}`}
-            onClick={() => handleTipoEvaluacionChange('rubrica')}
-            aria-pressed={tipoEvaluacion === 'rubrica'}
-          >
-            Con rúbrica
-          </button>
+            <option value="">Seleccionar asignatura...</option>
+            {asignaturasList.map(asig => (
+              <option key={asig.id} value={String(asig.id)}>{asig.nombre}</option>
+            ))}
+          </select>
         </div>
+
+        <div className={styles.fieldGroup}>
+          <label className={styles.label} htmlFor="eval-fecha">
+            Fecha
+          </label>
+          <input
+            id="eval-fecha"
+            type="date"
+            className={`${styles.dateInput} ${errors.fecha ? styles.inputError : ''}`}
+            value={fecha}
+            onChange={(e) => setFecha(e.target.value)}
+            required
+            aria-invalid={!!errors.fecha}
+          />
+          {errors.fecha && (
+            <span className={styles.errorMessage} role="alert">{errors.fecha}</span>
+          )}
+        </div>
+
+        {areasEvaluacion.length > 0 && (
+          <div className={styles.fieldGroup}>
+            <label className={styles.label} htmlFor="eval-area">
+              Tipo de actividad
+            </label>
+            <select
+              id="eval-area"
+              className={styles.dateInput}
+              value={areaEvaluacionId}
+              onChange={(e) => setAreaEvaluacionId(e.target.value)}
+            >
+              <option value="">Seleccionar...</option>
+              {areasEvaluacion.map(area => (
+                <option key={area.id} value={String(area.id)}>{area.nombre}</option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
-      {tipoEvaluacion === 'rubrica' && (
-        <>
+      {/* ─── Concepto (tag para diagnóstico) ───────────────────────────── */}
+      <div className={styles.fieldGroup}>
+        <label className={styles.label} htmlFor="eval-concepto">
+          Concepto <span className={styles.optional}>(opcional — para diagnóstico)</span>
+        </label>
+        <input
+          id="eval-concepto"
+          type="text"
+          className={styles.conceptoInput}
+          value={concepto}
+          onChange={(e) => setConcepto(e.target.value)}
+          placeholder="Ej: Sumas, Restas, Verbos, Ortografía..."
+          maxLength={60}
+          list="conceptos-sugeridos"
+        />
+        <datalist id="conceptos-sugeridos">
+          {conceptosSugeridos.map(c => (
+            <option key={c} value={c} />
+          ))}
+        </datalist>
+        <span className={styles.helperText}>
+          Si un alumno va mal, esta etiqueta te ayuda a ver en qué concepto específico tiene dificultad
+        </span>
+      </div>
+
+      {/* ─── Sección avanzada colapsable ───────────────────────────────── */}
+      <button
+        type="button"
+        className={styles.advancedToggle}
+        onClick={() => setShowAdvanced(!showAdvanced)}
+        aria-expanded={showAdvanced}
+      >
+        {showAdvanced ? <CaretDown size={16} weight="bold" /> : <CaretRight size={16} weight="bold" />}
+        <span>Opciones avanzadas</span>
+        {(periodoId || tipoEvaluacion === 'rubrica') && (
+          <span className={styles.advancedBadge}>•</span>
+        )}
+      </button>
+
+      {showAdvanced && (
+        <div className={styles.advancedSection}>
           <div className={styles.fieldGroup}>
-            <label className={styles.label} htmlFor="eval-asignatura">
-              Asignatura
+            <label className={styles.label} htmlFor="eval-periodo">
+              Periodo
             </label>
             <select
-              id="eval-asignatura"
+              id="eval-periodo"
               className={styles.dateInput}
-              value={asignaturaFiltro}
-              onChange={handleAsignaturaChange}
-              aria-describedby="asignatura-help"
+              value={periodoId}
+              onChange={(e) => setPeriodoId(e.target.value)}
             >
-              <option value="">Seleccionar asignatura</option>
-              {ASIGNATURAS.map(a => (
-                <option key={a} value={a}>{a}</option>
+              <option value="">Automático (según fecha)</option>
+              {periodosGlobales.map(p => (
+                <option key={p.id} value={String(p.id)}>{p.nombre}</option>
               ))}
             </select>
-            <span id="asignatura-help" className={styles.helperText}>
-              Selecciona la asignatura para filtrar las rúbricas disponibles.
+            <span className={styles.helperText}>
+              Si no seleccionas periodo, se asigna automáticamente según la fecha
             </span>
           </div>
 
+          {/* Tipo de evaluación */}
           <div className={styles.fieldGroup}>
-            <label className={styles.label} htmlFor="eval-rubrica">
-              Rúbrica
-            </label>
-            <select
-              id="eval-rubrica"
-              className={styles.dateInput}
-              value={rubricaId}
-              onChange={(e) => setRubricaId(e.target.value)}
-              disabled={!asignaturaFiltro || loadingRubricas}
-              aria-describedby="rubrica-help"
-            >
-              <option value="">
-                {loadingRubricas
-                  ? 'Cargando rúbricas...'
-                  : rubricasDisponibles.length === 0 && asignaturaFiltro
-                    ? 'No hay rúbricas disponibles'
-                    : 'Seleccionar rúbrica'}
-              </option>
-              {rubricasDisponibles.map(r => (
-                <option key={r.id} value={r.id}>{r.nombre}</option>
-              ))}
-            </select>
-            <span id="rubrica-help" className={styles.helperText}>
-              Vincula una rúbrica para evaluar con criterios y niveles de desempeño.
-            </span>
+            <span className={styles.label}>Método de calificación</span>
+            <div className={styles.tipoEvaluacionGroup} role="group" aria-label="Tipo de evaluación">
+              <button
+                type="button"
+                className={`${styles.tipoEvaluacionBtn} ${tipoEvaluacion === 'numerica' ? styles.tipoEvaluacionBtnActive : ''}`}
+                onClick={() => { setTipoEvaluacion('numerica'); setRubricaId(''); }}
+                aria-pressed={tipoEvaluacion === 'numerica'}
+              >
+                Numérica (0-10)
+              </button>
+              <button
+                type="button"
+                className={`${styles.tipoEvaluacionBtn} ${tipoEvaluacion === 'rubrica' ? styles.tipoEvaluacionBtnActive : ''}`}
+                onClick={() => setTipoEvaluacion('rubrica')}
+                aria-pressed={tipoEvaluacion === 'rubrica'}
+              >
+                Con rúbrica
+              </button>
+            </div>
           </div>
-        </>
+
+          {tipoEvaluacion === 'rubrica' && (
+            <div className={styles.rowFields}>
+              <div className={styles.fieldGroup}>
+                <label className={styles.label} htmlFor="eval-asignatura">Asignatura</label>
+                <select
+                  id="eval-asignatura"
+                  className={styles.dateInput}
+                  value={asignaturaFiltro}
+                  onChange={handleAsignaturaChange}
+                >
+                  <option value="">Seleccionar</option>
+                  {['Español', 'Matemáticas', 'Ciencias Naturales', 'Historia', 'Geografía', 'Formación Cívica y Ética', 'Educación Artística', 'Educación Física'].map(a => (
+                    <option key={a} value={a}>{a}</option>
+                  ))}
+                </select>
+              </div>
+              <div className={styles.fieldGroup}>
+                <label className={styles.label} htmlFor="eval-rubrica">Rúbrica</label>
+                <select
+                  id="eval-rubrica"
+                  className={styles.dateInput}
+                  value={rubricaId}
+                  onChange={(e) => setRubricaId(e.target.value)}
+                  disabled={!asignaturaFiltro || loadingRubricas}
+                >
+                  <option value="">
+                    {loadingRubricas ? 'Cargando...' : 'Seleccionar rúbrica'}
+                  </option>
+                  {rubricasDisponibles.map(r => (
+                    <option key={r.id} value={r.id}>{r.nombre}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          )}
+        </div>
       )}
 
+      {/* ─── Acciones ──────────────────────────────────────────────────── */}
       <div className={styles.actions}>
         {onCancel && (
-          <Button
-            variant="secondary"
-            onClick={onCancel}
-            disabled={loading}
-            icon={X}
-          >
+          <Button variant="secondary" onClick={onCancel} disabled={loading} icon={X}>
             Cancelar
           </Button>
         )}
-        <Button
-          type="submit"
-          variant="primary"
-          loading={loading}
-          icon={FloppyDisk}
-        >
+        <Button type="submit" variant="primary" loading={loading} icon={FloppyDisk}>
           {isEditing ? 'Guardar cambios' : 'Agregar evaluación'}
         </Button>
       </div>
@@ -322,8 +392,9 @@ EvaluationForm.propTypes = {
   initialData: PropTypes.shape({
     nombre: PropTypes.string,
     fecha: PropTypes.string,
-    ponderacion: PropTypes.number,
-    periodoId: PropTypes.string,
+    concepto: PropTypes.string,
+    periodoId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    areaEvaluacionId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     tipoEvaluacion: PropTypes.string,
     rubricaId: PropTypes.string,
   }),

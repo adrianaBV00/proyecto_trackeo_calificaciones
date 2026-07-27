@@ -21,3 +21,5 @@ export { useHeatmap } from './useHeatmap.js';
 export { useEvidencia } from './useEvidencia.js';
 export { useMobileGrade } from './useMobileGrade.js';
 export { useCalificacionesSpreadsheet } from './useCalificacionesSpreadsheet.js';
+export { useKeyboardNavigation } from './useKeyboardNavigation.js';
+export { default as usePeriodosGlobales } from './usePeriodosGlobales.js';

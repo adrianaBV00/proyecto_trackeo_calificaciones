@@ -49,6 +49,11 @@
   color: #94A3B8;
 }
 
+.neutro {
+  background-color: #E2E8F0;
+  color: #94A3B8;
+}
+
 /* Estado seleccionado: borde/ring destacado */
 .selected {
   box-shadow: 0 0 0 3px var(--color-primario), 0 0 0 5px rgba(27, 58, 92, 0.2);

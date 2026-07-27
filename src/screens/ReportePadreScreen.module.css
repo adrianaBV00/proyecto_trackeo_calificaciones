@@ -206,6 +206,11 @@
   text-align: right;
 }
 
+/* Agrupación toggle section */
+.agrupacionSection {
+  margin-bottom: var(--spacing-md);
+}
+
 /* Generate button */
 .generateBtn {
   display: flex;

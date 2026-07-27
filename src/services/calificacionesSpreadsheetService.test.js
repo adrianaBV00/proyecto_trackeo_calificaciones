@@ -1,10 +1,14 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import * as fc from 'fast-check';
 import {
   getColorForValue,
   isValidGradeValue,
   sortEvaluationsByFecha,
   sortStudentsByNombre,
   sortEvaluationsByCompleteness,
+  filterEvaluationsByPeriodo,
+  sortStudentsByNumLista,
+  getAccessibilityIndicator,
   getFilteredSpreadsheetData,
   getUmbralesColor,
   saveOrUpdateGrade,
@@ -407,6 +411,239 @@ describe('calificacionesSpreadsheetService', () => {
       ];
       const result = await isEvaluationComplete('e1', 3);
       expect(result).toBe(false);
+    });
+  });
+
+  // ─── filterEvaluationsByPeriodo ─────────────────────────────────────────────────
+
+  describe('filterEvaluationsByPeriodo', () => {
+    const evaluations = [
+      { id: 'e1', nombre: 'Examen 1', periodoId: 'p1' },
+      { id: 'e2', nombre: 'Examen 2', periodoId: 'p2' },
+      { id: 'e3', nombre: 'Examen 3', periodoId: 'p1' },
+      { id: 'e4', nombre: 'Examen 4', periodoId: 'p3' }
+    ];
+
+    it('retorna solo evaluaciones del periodo seleccionado', () => {
+      const result = filterEvaluationsByPeriodo(evaluations, 'p1');
+      expect(result).toHaveLength(2);
+      expect(result.every(e => e.periodoId === 'p1')).toBe(true);
+    });
+
+    it('retorna todas las evaluaciones cuando periodoId es null', () => {
+      const result = filterEvaluationsByPeriodo(evaluations, null);
+      expect(result).toHaveLength(4);
+    });
+
+    it('retorna todas las evaluaciones cuando periodoId es undefined', () => {
+      const result = filterEvaluationsByPeriodo(evaluations, undefined);
+      expect(result).toHaveLength(4);
+    });
+
+    it('retorna todas las evaluaciones cuando periodoId es cadena vacía', () => {
+      const result = filterEvaluationsByPeriodo(evaluations, '');
+      expect(result).toHaveLength(4);
+    });
+
+    it('retorna array vacío si ninguna evaluación coincide', () => {
+      const result = filterEvaluationsByPeriodo(evaluations, 'inexistente');
+      expect(result).toHaveLength(0);
+    });
+
+    // Feature: integracion-modulos-ux, Property 1: Period filter correctness
+    it('Property 1: Period filter correctness', () => {
+      /** Validates: Requirements 1.2, 1.3 */
+      const evaluationArb = fc.record({
+        id: fc.uuid(),
+        nombre: fc.string({ minLength: 1, maxLength: 50 }),
+        periodoId: fc.oneof(
+          fc.constantFrom('p1', 'p2', 'p3', 'p4'),
+          fc.constant(null)
+        )
+      });
+
+      const periodoIdArb = fc.oneof(
+        fc.constantFrom('p1', 'p2', 'p3', 'p4'),
+        fc.constant(null),
+        fc.constant(undefined),
+        fc.constant('')
+      );
+
+      fc.assert(
+        fc.property(
+          fc.array(evaluationArb, { minLength: 0, maxLength: 30 }),
+          periodoIdArb,
+          (evaluations, periodoId) => {
+            const result = filterEvaluationsByPeriodo(evaluations, periodoId);
+
+            if (!periodoId) {
+              // Cuando periodoId es vacío/null/undefined, retorna todas sin filtrar
+              expect(result).toEqual(evaluations);
+            } else {
+              // Todas las evaluaciones retornadas deben tener el periodoId seleccionado
+              expect(result.every(e => e.periodoId === periodoId)).toBe(true);
+              // El resultado debe contener exactamente las evaluaciones con ese periodoId
+              const expected = evaluations.filter(e => e.periodoId === periodoId);
+              expect(result).toEqual(expected);
+            }
+          }
+        ),
+        { numRuns: 100 }
+      );
+    });
+  });
+
+  // ─── sortStudentsByNumLista ─────────────────────────────────────────────────────
+
+  describe('sortStudentsByNumLista', () => {
+    const students = [
+      { id: 's1', nombreCompleto: 'Ana', numLista: 3 },
+      { id: 's2', nombreCompleto: 'Carlos', numLista: 1 },
+      { id: 's3', nombreCompleto: 'Beto', numLista: null },
+      { id: 's4', nombreCompleto: 'Diana', numLista: 2 }
+    ];
+
+    it('ordena ascendente con nulls al final', () => {
+      const sorted = sortStudentsByNumLista(students, 'asc');
+      expect(sorted[0].numLista).toBe(1);
+      expect(sorted[1].numLista).toBe(2);
+      expect(sorted[2].numLista).toBe(3);
+      expect(sorted[3].numLista).toBe(null);
+    });
+
+    it('ordena descendente con nulls al final', () => {
+      const sorted = sortStudentsByNumLista(students, 'desc');
+      expect(sorted[0].numLista).toBe(3);
+      expect(sorted[1].numLista).toBe(2);
+      expect(sorted[2].numLista).toBe(1);
+      expect(sorted[3].numLista).toBe(null);
+    });
+
+    it('no muta el array original', () => {
+      const original = [...students];
+      sortStudentsByNumLista(students, 'asc');
+      expect(students).toEqual(original);
+    });
+
+    it('maneja array con todos los numLista nulos', () => {
+      const allNull = [
+        { id: 's1', numLista: null },
+        { id: 's2', numLista: null }
+      ];
+      const sorted = sortStudentsByNumLista(allNull, 'asc');
+      expect(sorted).toHaveLength(2);
+    });
+
+    // Feature: integracion-modulos-ux, Property 5: Sort by numLista with nulls-last
+    it('Property 5: Sort by numLista with nulls-last', () => {
+      /** Validates: Requirements 5.3, 5.4 */
+      const studentArb = fc.record({
+        id: fc.uuid(),
+        nombreCompleto: fc.string({ minLength: 2, maxLength: 80 }),
+        numLista: fc.oneof(fc.integer({ min: 1, max: 60 }), fc.constant(null))
+      });
+
+      fc.assert(
+        fc.property(
+          fc.array(studentArb, { minLength: 0, maxLength: 30 }),
+          (students) => {
+            const sorted = sortStudentsByNumLista(students, 'asc');
+
+            // (a) Todos los estudiantes con numLista no-null deben aparecer antes que los null
+            const withNumLista = sorted.filter(s => s.numLista !== null);
+            const withoutNumLista = sorted.filter(s => s.numLista === null);
+
+            // Los que tienen numLista deben estar todos al inicio
+            const firstNullIndex = sorted.findIndex(s => s.numLista === null);
+            if (firstNullIndex !== -1) {
+              // Ningún estudiante con numLista después del primer null
+              for (let i = firstNullIndex; i < sorted.length; i++) {
+                expect(sorted[i].numLista).toBe(null);
+              }
+            }
+
+            // (b) Estudiantes con numLista no-null están en orden ascendente
+            for (let i = 1; i < withNumLista.length; i++) {
+              expect(withNumLista[i].numLista).toBeGreaterThanOrEqual(withNumLista[i - 1].numLista);
+            }
+
+            // La longitud se preserva
+            expect(sorted.length).toBe(students.length);
+          }
+        ),
+        { numRuns: 100 }
+      );
+    });
+  });
+
+  // ─── getAccessibilityIndicator ──────────────────────────────────────────────────
+
+  describe('getAccessibilityIndicator', () => {
+    it('retorna icono ✓ y label dominio para verde', () => {
+      const result = getAccessibilityIndicator('verde');
+      expect(result).toEqual({ icon: '✓', label: 'dominio' });
+    });
+
+    it('retorna icono — y label en desarrollo para amarillo', () => {
+      const result = getAccessibilityIndicator('amarillo');
+      expect(result).toEqual({ icon: '—', label: 'en desarrollo' });
+    });
+
+    it('retorna icono ▼ y label requiere apoyo para rojo', () => {
+      const result = getAccessibilityIndicator('rojo');
+      expect(result).toEqual({ icon: '▼', label: 'requiere apoyo' });
+    });
+
+    it('retorna icon null y label vacío para neutro', () => {
+      const result = getAccessibilityIndicator('neutro');
+      expect(result).toEqual({ icon: null, label: '' });
+    });
+
+    it('retorna icon null y label vacío para valores desconocidos', () => {
+      const result = getAccessibilityIndicator('morado');
+      expect(result).toEqual({ icon: null, label: '' });
+    });
+
+    // Feature: integracion-modulos-ux, Property 8: Accessibility icon and aria-label consistency
+    it('Property 8: Accessibility icon and aria-label consistency', () => {
+      /** Validates: Requirements 9.1, 9.4 */
+      const umbralesArb = fc.tuple(
+        fc.integer({ min: 1, max: 10 }),
+        fc.integer({ min: 0, max: 9 })
+      ).filter(([v, a]) => v > a)
+       .map(([v, a]) => ({ verde: v, amarillo: a }));
+
+      const gradeValueArb = fc.oneof(
+        fc.integer({ min: 0, max: 10 }),
+        fc.constant(null)
+      );
+
+      fc.assert(
+        fc.property(
+          gradeValueArb,
+          umbralesArb,
+          (value, umbrales) => {
+            const color = getColorForValue(value, umbrales);
+            const indicator = getAccessibilityIndicator(color);
+
+            if (color === 'verde') {
+              expect(indicator.icon).toBe('✓');
+              expect(indicator.label).toBe('dominio');
+            } else if (color === 'amarillo') {
+              expect(indicator.icon).toBe('—');
+              expect(indicator.label).toBe('en desarrollo');
+            } else if (color === 'rojo') {
+              expect(indicator.icon).toBe('▼');
+              expect(indicator.label).toBe('requiere apoyo');
+            } else {
+              // neutro (null values)
+              expect(indicator.icon).toBe(null);
+              expect(indicator.label).toBe('');
+            }
+          }
+        ),
+        { numRuns: 100 }
+      );
     });
   });
 });

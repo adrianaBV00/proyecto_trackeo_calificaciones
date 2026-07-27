@@ -1,334 +1,270 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useMemo, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
+import {
+  CalendarCheck,
+  PencilSimple,
+  CalendarBlank,
+  Calendar,
+  BookOpen,
+  Gear,
+  Check,
+  Hourglass,
+  CalendarDots,
+  Users,
+} from '@phosphor-icons/react';
 import { useAppContext } from '../context/AppContext.jsx';
+import { useGroupContext } from '../context/GroupContext.jsx';
 import { db } from '../data/db.js';
-import { getGroups } from '../services/index.js';
-import { DOMAIN_THRESHOLDS } from '../data/constants.js';
-import { PendientesPanel, GroupCard, QuickNav, QuickAccess, ContextualBanner, RiskAlertsBanner, MiDiaTimeline, LogrosWidget } from '../components/home';
-import { useContextualSuggestions } from '../hooks/useContextualSuggestions.js';
-import { useStudentAlerts } from '../hooks/useStudentAlerts.js';
-import { useMiDia } from '../hooks/useMiDia.js';
-import { useLogros } from '../hooks/useLogros.js';
 import styles from './HomeScreen.module.css';
 
 /**
- * Calcula el bimestre actual según el ciclo escolar mexicano.
- */
-function getCurrentBimestre() {
-  const month = new Date().getMonth() + 1;
-  if (month >= 8 && month <= 9) return 1;
-  if (month >= 10 && month <= 11) return 2;
-  if (month === 12 || month === 1) return 3;
-  if (month >= 2 && month <= 3) return 4;
-  return 5;
-}
-
-/**
- * Calcula el progreso del ciclo escolar (agosto a julio).
- * @returns {number} Porcentaje de avance (0-100)
- */
-function getCourseProgress() {
-  const month = new Date().getMonth() + 1;
-  const monthsInCycle = [8, 9, 10, 11, 12, 1, 2, 3, 4, 5, 6, 7];
-  const currentIndex = monthsInCycle.indexOf(month);
-  if (currentIndex === -1) return 100;
-  return Math.round(((currentIndex + 1) / monthsInCycle.length) * 100);
-}
-
-/**
- * Pantalla de inicio - Punto de entrada principal de la aplicación.
- * Layout de dos columnas: Mis Grupos + Funcionalidades a la izquierda,
- * panel de pendientes/calendario/eventos a la derecha.
+ * Pantalla de Inicio simplificada — "Tu Día".
+ * Muestra: saludo, acciones del día, acceso rápido y resumen del grupo activo.
+ * Auto-selecciona el primer grupo si no hay ninguno activo.
  */
 export default function HomeScreen() {
   const { activeGroupId, setActiveGroupId } = useAppContext();
-  const [groups, setGroups] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const { suggestions: contextualSuggestions } = useContextualSuggestions(activeGroupId);
-  const { alerts: studentAlerts, dismissAlert } = useStudentAlerts(activeGroupId);
-  const { items: miDiaItems, pendientes: miDiaPendientes, loading: miDiaLoading } = useMiDia(activeGroupId);
-  const { logros, rachaActual, visible: logrosVisible } = useLogros();
+  const { group, students, topics } = useGroupContext();
+  const navigate = useNavigate();
 
-  useEffect(() => {
-    let mounted = true;
-    async function loadGroups() {
-      try {
-        const data = await getGroups();
-        if (mounted) setGroups(data);
-      } catch (err) {
-        console.warn('Error al cargar grupos:', err);
-      } finally {
-        if (mounted) setLoading(false);
-      }
-    }
-    loadGroups();
-    return () => { mounted = false; };
-  }, []);
-
-  // Stable dependency for group IDs (avoids re-query when groups array ref changes)
-  const groupIds = useMemo(() => groups.map(g => g.id).join(','), [groups]);
-
-  // Memoize values that only depend on the current date
-  const bimestre = useMemo(() => getCurrentBimestre(), []);
-  const courseProgress = useMemo(() => getCourseProgress(), []);
   const today = useMemo(() => new Date().toISOString().split('T')[0], []);
 
-  // Estadísticas de cada grupo — bulk query pattern (1 query per group instead of N×M)
-  const groupStats = useLiveQuery(
-    async () => {
-      if (!groups || groups.length === 0) return [];
+  // Obtener todos los grupos para auto-selección
+  const allGroups = useLiveQuery(async () => {
+    try {
+      return await db.grupos.toArray();
+    } catch { return []; }
+  }, []) ?? [];
 
-      const stats = [];
-      for (const group of groups) {
-        const students = await db.estudiantes
-          .where('grupoId')
-          .equals(group.id)
-          .and(s => s.activo === true)
-          .toArray();
+  // Auto-seleccionar primer grupo si no hay activo y hay grupos disponibles
+  const firstGroupId = allGroups.length > 0 ? allGroups[0].id : null;
+  useEffect(() => {
+    if (!activeGroupId && firstGroupId) {
+      setActiveGroupId(firstGroupId);
+    }
+  }, [activeGroupId, firstGroupId, setActiveGroupId]);
 
-        const topics = await db.temas
-          .where('grupoId')
-          .equals(group.id)
-          .toArray();
+  const greeting = useMemo(() => {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Buenos días';
+    if (hour < 18) return 'Buenas tardes';
+    return 'Buenas noches';
+  }, []);
 
-        if (students.length === 0 || topics.length === 0) {
-          stats.push({
-            id: group.id,
-            nombre: group.nombre,
-            grado: group.grado,
-            alumnos: students.length,
-            temas: topics.length,
-            promedio: null,
-            destacado: 0,
-            enDesarrollo: 0,
-            requiereApoyo: 0,
-          });
-          continue;
-        }
+  const todayFormatted = useMemo(() => {
+    return new Date().toLocaleDateString('es-MX', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+    });
+  }, []);
 
-        // Bulk: fetch ALL grades for students in this group at once
-        const studentIds = students.map(s => s.id);
-        const allGrades = await db.calificaciones
-          .where('estudianteId')
-          .anyOf(studentIds)
-          .toArray();
+  // User name from session
+  const userName = useLiveQuery(async () => {
+    try {
+      const session = await db.sesionUsuario.toCollection().first();
+      return session?.nombre || null;
+    } catch { return null; }
+  }, []);
 
-        // Aggregate per student
-        let totalSum = 0;
-        let totalCount = 0;
-        let destacado = 0;
-        let enDesarrollo = 0;
-        let requiereApoyo = 0;
+  const displayName = userName
+    ? userName.split(' ')[0]
+    : 'Profe';
 
-        const gradesByStudent = new Map();
-        for (const grade of allGrades) {
-          if (!gradesByStudent.has(grade.estudianteId)) {
-            gradesByStudent.set(grade.estudianteId, []);
-          }
-          gradesByStudent.get(grade.estudianteId).push(grade);
-        }
+  // ¿Ya se pasó lista hoy?
+  const attendanceDone = useLiveQuery(async () => {
+    if (!activeGroupId) return false;
+    const records = await db.asistencias
+      .where('[grupoId+fecha]')
+      .equals([activeGroupId, today])
+      .count();
+    return records > 0;
+  }, [activeGroupId, today], false);
 
-        for (const student of students) {
-          const studentGrades = gradesByStudent.get(student.id) || [];
-          if (studentGrades.length === 0) continue;
+  // Eventos de hoy
+  const todayEventsCount = useLiveQuery(async () => {
+    if (!activeGroupId) return 0;
+    const groupEvents = await db.eventosCalendario
+      .where('[grupoId+fecha]')
+      .equals([activeGroupId, today])
+      .count();
+    const globalEvents = await db.eventosCalendario
+      .where('fecha')
+      .equals(today)
+      .and(e => e.grupoId === null || e.grupoId === undefined)
+      .count();
+    return groupEvents + globalEvents;
+  }, [activeGroupId, today], 0);
 
-          const avg = studentGrades.reduce((sum, g) => sum + g.valor, 0) / studentGrades.length;
-          totalSum += avg;
-          totalCount++;
-
-          if (avg >= DOMAIN_THRESHOLDS.DESTACADO) destacado++;
-          else if (avg >= DOMAIN_THRESHOLDS.EN_DESARROLLO) enDesarrollo++;
-          else requiereApoyo++;
-        }
-
-        stats.push({
-          id: group.id,
-          nombre: group.nombre,
-          grado: group.grado,
-          alumnos: students.length,
-          temas: topics.length,
-          promedio: totalCount > 0 ? Math.round((totalSum / totalCount) * 10) / 10 : null,
-          destacado,
-          enDesarrollo,
-          requiereApoyo,
-        });
-      }
-      return stats;
-    },
-    [groupIds],
-    []
-  );
-
-  // Pendientes por calificar — bulk query pattern
-  const pendingEvaluations = useLiveQuery(
-    async () => {
-      if (!activeGroupId) return [];
-
-      const topics = await db.temas.where('grupoId').equals(activeGroupId).toArray();
-      if (topics.length === 0) return [];
-
+  // Evaluaciones pendientes por calificar
+  const pendingCount = useLiveQuery(async () => {
+    if (!activeGroupId || !topics || topics.length === 0 || !students || students.length === 0) return 0;
+    try {
       const topicIds = topics.map(t => t.id);
       const evaluations = await db.evaluaciones.toArray();
-      const groupEvals = evaluations.filter(e => topicIds.includes(e.temaId));
+      const dueEvals = evaluations.filter(e => topicIds.includes(e.temaId) && e.fecha && e.fecha <= today);
+      if (dueEvals.length === 0) return 0;
 
-      if (groupEvals.length === 0) return [];
-
-      const students = await db.estudiantes
-        .where('grupoId')
-        .equals(activeGroupId)
-        .and(s => s.activo === true)
-        .toArray();
-
-      const totalStudents = students.length;
-      if (totalStudents === 0) return [];
-
-      // Bulk: fetch grade counts for all relevant evaluations at once
-      const evalIds = groupEvals.map(e => e.id);
+      const evalIds = dueEvals.map(e => e.id);
       const allGrades = await db.calificaciones
         .where('evaluacionId')
         .anyOf(evalIds)
         .toArray();
 
-      // Count grades per evaluation
       const gradeCountByEval = new Map();
-      for (const grade of allGrades) {
-        gradeCountByEval.set(grade.evaluacionId, (gradeCountByEval.get(grade.evaluacionId) || 0) + 1);
+      allGrades.forEach(g => {
+        gradeCountByEval.set(g.evaluacionId, (gradeCountByEval.get(g.evaluacionId) || 0) + 1);
+      });
+
+      let count = 0;
+      for (const ev of dueEvals) {
+        const graded = gradeCountByEval.get(ev.id) || 0;
+        if (graded < students.length) count++;
       }
+      return count;
+    } catch { return 0; }
+  }, [activeGroupId, topics?.length, students?.length, today], 0);
 
-      const pending = [];
-      for (const ev of groupEvals) {
-        const gradedCount = gradeCountByEval.get(ev.id) || 0;
-        if (gradedCount < totalStudents) {
-          const topic = topics.find(t => t.id === ev.temaId);
-          pending.push({
-            id: ev.id,
-            nombre: ev.nombre,
-            tema: topic?.nombre || 'Sin tema',
-            temaId: ev.temaId,
-            fecha: ev.fecha || '',
-            pendientes: totalStudents - gradedCount,
-            total: totalStudents,
-          });
-        }
-      }
-
-      return pending
-        .sort((a, b) => {
-          if (!a.fecha && !b.fecha) return 0;
-          if (!a.fecha) return 1;
-          if (!b.fecha) return -1;
-          return a.fecha.localeCompare(b.fecha);
-        })
-        .slice(0, 8);
-    },
-    [activeGroupId],
-    []
-  );
-
-  // Próximos eventos (desde hoy en adelante)
-  const upcomingEvents = useLiveQuery(
-    async () => {
-      if (!activeGroupId) {
-        return await db.eventosCalendario
-          .where('fecha')
-          .aboveOrEqual(today)
-          .limit(5)
-          .toArray();
-      }
-      return await db.eventosCalendario
-        .where('[grupoId+fecha]')
-        .between([activeGroupId, today], [activeGroupId, '9999-12-31'], true, true)
-        .limit(5)
-        .toArray();
-    },
-    [activeGroupId, today],
-    []
-  );
-
-  // Event dates for the mini calendar
-  const allEventDates = useLiveQuery(
-    async () => {
-      if (!activeGroupId) return [];
-      const events = await db.eventosCalendario
-        .where('grupoId')
-        .equals(activeGroupId)
-        .toArray();
-      return events.map(e => e.fecha);
-    },
-    [activeGroupId],
-    []
-  );
+  // Quick access items
+  const quickItems = [
+    { path: '/asistencia', label: 'Asistencia', Icon: CalendarCheck, color: '#16A34A' },
+    { path: '/calificaciones', label: 'Calificaciones', Icon: PencilSimple, color: '#1B3A5C' },
+    { path: '/planeacion', label: 'Planeación', Icon: CalendarBlank, color: '#F5A623' },
+    { path: '/calendario', label: 'Calendario', Icon: Calendar, color: '#E99A1E' },
+    { path: '/temas', label: 'Temas', Icon: BookOpen, color: '#7C3AED' },
+    { path: '/configuracion', label: 'Configuración', Icon: Gear, color: '#6B7280' },
+  ];
 
   return (
     <div className={styles.screen}>
+      {/* Saludo */}
       <header className={styles.header}>
-        <h1 className={styles.title}>Inicio</h1>
-        <p className={styles.subtitle}>
-          Bienvenido al sistema de trackeo de calificaciones
-        </p>
+        <h1 className={styles.greeting}>{greeting}, {displayName} 👋</h1>
+        <p className={styles.dateText}>{todayFormatted}</p>
       </header>
 
-      <section className={styles.groupSection} aria-label="Selector de grupo">
-        <div className={styles.groupPills}>
-          {groups.map((group) => (
+      {/* Tu Día — 3 acciones principales */}
+      <section className={styles.tuDia} aria-label="Tu día">
+        <h2 className={styles.sectionTitle}>Tu día</h2>
+        <div className={styles.tuDiaCards}>
+          {/* Asistencia */}
+          <button
+            className={`${styles.dayCard} ${attendanceDone ? styles.dayCardDone : ''}`}
+            onClick={() => navigate('/asistencia')}
+            type="button"
+          >
+            <div className={`${styles.dayCardIcon} ${attendanceDone ? styles.iconDone : styles.iconPending}`}>
+              {attendanceDone ? <Check size={20} weight="bold" /> : <CalendarCheck size={20} weight="bold" />}
+            </div>
+            <div className={styles.dayCardText}>
+              <span className={styles.dayCardTitle}>
+                {attendanceDone ? 'Lista pasada ✓' : 'Pasar lista'}
+              </span>
+              <span className={styles.dayCardSub}>
+                {attendanceDone ? 'Completada hoy' : 'Aún no registrada'}
+              </span>
+            </div>
+          </button>
+
+          {/* Eventos */}
+          <button
+            className={styles.dayCard}
+            onClick={() => navigate('/calendario')}
+            type="button"
+          >
+            <div className={`${styles.dayCardIcon} ${styles.iconEvents}`}>
+              <CalendarDots size={20} weight="bold" />
+            </div>
+            <div className={styles.dayCardText}>
+              <span className={styles.dayCardTitle}>
+                {todayEventsCount} {todayEventsCount === 1 ? 'evento' : 'eventos'} hoy
+              </span>
+              <span className={styles.dayCardSub}>Ver calendario</span>
+            </div>
+          </button>
+
+          {/* Pendientes */}
+          <button
+            className={`${styles.dayCard} ${pendingCount > 0 ? styles.dayCardAlert : ''}`}
+            onClick={() => navigate('/calificaciones')}
+            type="button"
+          >
+            <div className={`${styles.dayCardIcon} ${pendingCount > 0 ? styles.iconAlert : styles.iconNeutral}`}>
+              <Hourglass size={20} weight="bold" />
+            </div>
+            <div className={styles.dayCardText}>
+              <span className={styles.dayCardTitle}>
+                {pendingCount > 0 ? `${pendingCount} pendiente${pendingCount > 1 ? 's' : ''}` : 'Sin pendientes'}
+              </span>
+              <span className={styles.dayCardSub}>
+                {pendingCount > 0 ? 'Por calificar' : 'Todo al día'}
+              </span>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      {/* Acceso rápido */}
+      <section className={styles.quickAccess} aria-label="Acceso rápido">
+        <h2 className={styles.sectionTitle}>Acceso rápido</h2>
+        <div className={styles.quickGrid}>
+          {quickItems.map(({ path, label, Icon, color }) => (
             <button
-              key={group.id}
+              key={path}
+              className={styles.quickCard}
+              onClick={() => navigate(path)}
               type="button"
-              className={`${styles.groupPill} ${group.id === activeGroupId ? styles.groupPillActive : ''}`}
-              onClick={() => setActiveGroupId(group.id)}
-              disabled={loading}
-              aria-pressed={group.id === activeGroupId}
             >
-              {group.nombre} — {group.grado}
+              <div className={styles.quickIcon} style={{ backgroundColor: `${color}15`, color }}>
+                <Icon size={24} weight="regular" />
+              </div>
+              <span className={styles.quickLabel}>{label}</span>
             </button>
           ))}
         </div>
       </section>
 
-      {/* Banner contextual de sugerencias */}
-      <ContextualBanner suggestions={contextualSuggestions} />
+      {/* Resumen del grupo activo */}
+      {group && (
+        <section className={styles.groupSummary} aria-label="Resumen del grupo">
+          <div className={styles.groupSummaryHeader}>
+            <Users size={20} weight="regular" />
+            <h2 className={styles.groupSummaryTitle}>{group.grado} {group.nombre}</h2>
+          </div>
+          <div className={styles.groupStats}>
+            <div className={styles.stat}>
+              <span className={styles.statValue}>{students?.length || 0}</span>
+              <span className={styles.statLabel}>Alumnos</span>
+            </div>
+            <div className={styles.stat}>
+              <span className={styles.statValue}>{topics?.length || 0}</span>
+              <span className={styles.statLabel}>Temas</span>
+            </div>
+          </div>
+        </section>
+      )}
 
-      {/* Alertas de alumnos en riesgo */}
-      <RiskAlertsBanner alerts={studentAlerts} onDismiss={dismissAlert} />
-
-      <div className={styles.mainLayout}>
-        {/* Columna izquierda: Mis Grupos + Funcionalidades */}
-        <div className={styles.leftColumn}>
-          {groupStats && groupStats.length > 0 && (
-            <section className={styles.groupCardsSection} aria-label="Mis grupos">
-              <h2 className={styles.sectionTitle}>Mis Grupos</h2>
-              <div className={styles.groupCardsGrid}>
-                {groupStats.map((g) => (
-                  <GroupCard
-                    key={g.id}
-                    group={g}
-                    bimestre={bimestre}
-                    courseProgress={courseProgress}
-                    isActive={g.id === activeGroupId}
-                    onSelect={setActiveGroupId}
-                  />
-                ))}
-              </div>
-            </section>
+      {!activeGroupId && (
+        <section className={styles.noGroup}>
+          <Users size={40} weight="regular" className={styles.noGroupIcon} />
+          <p className={styles.noGroupTitle}>¡Bienvenido!</p>
+          <p className={styles.noGroupText}>
+            {allGroups.length === 0
+              ? 'Crea tu primer grupo para comenzar a usar la app.'
+              : 'Selecciona un grupo desde el header para comenzar.'}
+          </p>
+          {allGroups.length === 0 && (
+            <button
+              className={styles.noGroupBtn}
+              onClick={() => navigate('/configuracion')}
+              type="button"
+            >
+              Ir a Configuración
+            </button>
           )}
-
-          <QuickAccess />
-
-          <QuickNav />
-        </div>
-
-        {/* Columna derecha: Panel lateral */}
-        <aside className={styles.sidePanel} aria-label="Panel informativo">
-          <MiDiaTimeline items={miDiaItems} pendientes={miDiaPendientes} loading={miDiaLoading} />
-          <PendientesPanel
-            pendientes={pendingEvaluations || []}
-            eventDates={allEventDates || []}
-            events={upcomingEvents || []}
-            hasGroup={!!activeGroupId}
-          />
-          <LogrosWidget logros={logros} rachaActual={rachaActual} visible={logrosVisible} />
-        </aside>
-      </div>
+        </section>
+      )}
     </div>
   );
 }

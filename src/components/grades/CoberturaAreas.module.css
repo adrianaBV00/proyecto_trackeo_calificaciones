@@ -1,0 +1,81 @@
+/* CoberturaAreas — Indicador de cobertura de áreas de evaluación */
+
+.container {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--border-radius);
+  background: var(--color-fondo);
+}
+
+.warning {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-family);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-alerta);
+  margin: 0 0 var(--spacing-xs) 0;
+}
+
+.areasList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.areaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-family: var(--font-family);
+  font-size: 11px;
+  font-weight: 500;
+  border: 1px solid;
+}
+
+.areaComplete {
+  border-color: rgba(22, 163, 74, 0.3);
+  background: rgba(22, 163, 74, 0.06);
+  color: var(--color-exito);
+}
+
+.areaIncomplete {
+  border-color: rgba(233, 154, 30, 0.3);
+  background: rgba(233, 154, 30, 0.06);
+  color: var(--color-alerta);
+}
+
+.iconComplete {
+  color: var(--color-exito);
+}
+
+.iconIncomplete {
+  color: var(--color-alerta);
+}
+
+.areaName {
+  font-weight: 600;
+}
+
+.areaMeta {
+  opacity: 0.8;
+  font-weight: 400;
+}
+
+.areaPeso {
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: var(--spacing-xs) var(--spacing-sm);
+  }
+
+  .areaItem {
+    font-size: 10px;
+    padding: 2px 6px;
+  }
+}

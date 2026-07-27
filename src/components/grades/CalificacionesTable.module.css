@@ -3,10 +3,11 @@
 .tableWrapper {
   overflow-x: auto;
   border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
   background: var(--color-fondo-card, #fff);
   -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
+  border: 1px solid var(--color-borde, #E2E8F0);
 }
 
 .table {
@@ -26,7 +27,7 @@
 }
 
 .headerCell {
-  padding: 10px 8px;
+  padding: 12px 8px;
   font-weight: 600;
   font-size: 12px;
   text-align: center;
@@ -51,18 +52,18 @@ thead .stickyColumn {
 
 /* Name cell in tbody */
 .nameCell {
-  min-width: 150px;
-  max-width: 200px;
+  min-width: 160px;
+  max-width: 220px;
   text-align: left;
-  padding: 8px 12px;
+  padding: 10px 14px;
   font-weight: 500;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--color-texto, #1A2332);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   border-bottom: 1px solid var(--color-borde, #E2E8F0);
-  box-shadow: 2px 0 4px rgba(0, 0, 0, 0.05);
+  box-shadow: 2px 0 6px rgba(0, 0, 0, 0.04);
 }
 
 /* Evaluation header content */
@@ -70,15 +71,15 @@ thead .stickyColumn {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  min-width: 70px;
+  gap: 3px;
+  min-width: 80px;
 }
 
 .evalTopic {
   font-size: 10px;
   opacity: 0.7;
   font-weight: 400;
-  max-width: 70px;
+  max-width: 80px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -86,7 +87,20 @@ thead .stickyColumn {
 
 .evalName {
   font-size: 12px;
-  max-width: 70px;
+  max-width: 80px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.evalConcepto {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--color-acento, #F5A623);
+  background: rgba(245, 166, 35, 0.15);
+  padding: 1px 5px;
+  border-radius: 6px;
+  max-width: 80px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -94,20 +108,25 @@ thead .stickyColumn {
 
 /* Grade cells */
 .gradeCell {
-  padding: 2px;
+  padding: 4px;
   text-align: center;
   border-bottom: 1px solid var(--color-borde, #E2E8F0);
-  width: 70px;
-  min-width: 70px;
+  width: 76px;
+  min-width: 76px;
 }
 
-/* Table body row styling */
+/* Table body row styling — zebra stripes + active row highlight */
 .table tbody tr:nth-child(even) {
-  background: rgba(0, 0, 0, 0.02);
+  background: rgba(0, 0, 0, 0.015);
 }
 
 .table tbody tr:hover {
-  background: rgba(27, 58, 92, 0.04);
+  background: rgba(27, 58, 92, 0.06);
+}
+
+.table tbody tr:hover .nameCell {
+  color: var(--color-primario, #1B3A5C);
+  font-weight: 600;
 }
 
 /* Sticky column background for even rows and hover */
@@ -116,14 +135,14 @@ thead .stickyColumn {
 }
 
 .table tbody tr:hover .stickyColumn {
-  background: #f0f4f8;
+  background: #edf2f7;
 }
 
 /* Student name header cell */
 .studentHeader {
   text-align: left;
-  padding-left: 12px;
-  min-width: 150px;
+  padding-left: 14px;
+  min-width: 160px;
 }
 
 /* Empty state */
@@ -147,40 +166,52 @@ thead .stickyColumn {
 /* Responsive — mobile */
 @media (max-width: 768px) {
   .nameCell {
-    min-width: 100px;
-    max-width: 130px;
-    padding: 6px 8px;
-    font-size: 12px;
+    min-width: 110px;
+    max-width: 140px;
+    padding: 8px 10px;
+    font-size: 13px;
   }
 
   .gradeCell {
-    width: 60px;
-    min-width: 60px;
+    width: 64px;
+    min-width: 64px;
+    padding: 3px;
   }
 
   .evalHeader {
-    min-width: 60px;
+    min-width: 64px;
   }
 
   .evalTopic,
   .evalName {
-    max-width: 60px;
+    max-width: 64px;
   }
 }
 
 /* Tablet */
 @media (min-width: 768px) and (max-width: 1280px) {
   .nameCell {
-    min-width: 130px;
-    max-width: 180px;
+    min-width: 140px;
+    max-width: 190px;
   }
 
   .gradeCell {
-    width: 75px;
-    min-width: 75px;
+    width: 80px;
+    min-width: 80px;
   }
 
   .evalHeader {
-    min-width: 75px;
+    min-width: 80px;
   }
+}
+
+/* Flash visual de columna completa */
+@keyframes columnFlash {
+  0% { background: var(--color-primario, #1B3A5C); }
+  50% { background: var(--color-exito, #16A34A); }
+  100% { background: var(--color-primario, #1B3A5C); }
+}
+
+.columnCompleteFlash {
+  animation: columnFlash 1s ease-in-out;
 }

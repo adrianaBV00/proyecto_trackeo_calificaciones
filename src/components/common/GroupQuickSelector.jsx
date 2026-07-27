@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import PropTypes from 'prop-types';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { CaretDown, UsersThree } from '@phosphor-icons/react';
@@ -8,12 +8,13 @@ import styles from './GroupQuickSelector.module.css';
 
 /**
  * Selector rápido de grupo activo para el header.
- * Muestra el grupo actual y permite cambiar con un dropdown.
+ * Usa position:fixed para el dropdown, evitando problemas de stacking context.
  */
 export default function GroupQuickSelector({ compact = false }) {
   const { activeGroupId, setActiveGroupId } = useAppContext();
   const [open, setOpen] = useState(false);
-  const ref = useRef(null);
+  const [dropdownPos, setDropdownPos] = useState({ top: 0, left: 0 });
+  const triggerRef = useRef(null);
 
   const grupos = useLiveQuery(async () => {
     try {
@@ -28,18 +29,29 @@ export default function GroupQuickSelector({ compact = false }) {
     ? `${activeGroup.grado} ${activeGroup.nombre}`
     : 'Sin grupo';
 
-  // Close on outside click
-  useEffect(() => {
-    function handleClick(e) {
-      if (ref.current && !ref.current.contains(e.target)) {
-        setOpen(false);
+  // Calculate dropdown position based on trigger element
+  const updatePosition = useCallback(() => {
+    if (triggerRef.current) {
+      const rect = triggerRef.current.getBoundingClientRect();
+      const dropdownWidth = 200;
+      // Ensure dropdown doesn't overflow right edge
+      let left = rect.left;
+      if (left + dropdownWidth > window.innerWidth - 16) {
+        left = window.innerWidth - dropdownWidth - 16;
       }
+      setDropdownPos({
+        top: rect.bottom + 8,
+        left: Math.max(8, left),
+      });
     }
-    if (open) {
-      document.addEventListener('mousedown', handleClick);
-      return () => document.removeEventListener('mousedown', handleClick);
+  }, []);
+
+  function handleToggle() {
+    if (!open) {
+      updatePosition();
     }
-  }, [open]);
+    setOpen(!open);
+  }
 
   function handleSelect(groupId) {
     setActiveGroupId(groupId);
@@ -47,10 +59,11 @@ export default function GroupQuickSelector({ compact = false }) {
   }
 
   return (
-    <div className={styles.container} ref={ref}>
+    <div className={styles.container}>
       <button
+        ref={triggerRef}
         className={`${styles.trigger} ${compact ? styles.triggerCompact : ''}`}
-        onClick={() => setOpen(!open)}
+        onClick={handleToggle}
         type="button"
         aria-expanded={open}
         aria-haspopup="listbox"
@@ -62,25 +75,34 @@ export default function GroupQuickSelector({ compact = false }) {
       </button>
 
       {open && (
-        <div className={styles.dropdown} role="listbox" aria-label="Seleccionar grupo">
-          {grupos.length === 0 ? (
-            <p className={styles.empty}>No hay grupos configurados</p>
-          ) : (
-            grupos.map((grupo) => (
-              <button
-                key={grupo.id}
-                className={`${styles.option} ${grupo.id === activeGroupId ? styles.optionActive : ''}`}
-                onClick={() => handleSelect(grupo.id)}
-                type="button"
-                role="option"
-                aria-selected={grupo.id === activeGroupId}
-              >
-                <span className={styles.optionGrado}>{grupo.grado}</span>
-                <span className={styles.optionNombre}>{grupo.nombre}</span>
-              </button>
-            ))
-          )}
-        </div>
+        <>
+          <div className={styles.overlay} onClick={() => setOpen(false)} aria-hidden="true" />
+          <div
+            className={styles.dropdown}
+            role="listbox"
+            aria-label="Seleccionar grupo"
+            style={{ top: `${dropdownPos.top}px`, left: `${dropdownPos.left}px` }}
+          >
+            <p className={styles.dropdownTitle}>Cambiar grupo</p>
+            {grupos.length === 0 ? (
+              <p className={styles.empty}>No hay grupos configurados</p>
+            ) : (
+              grupos.map((grupo) => (
+                <button
+                  key={grupo.id}
+                  className={`${styles.option} ${grupo.id === activeGroupId ? styles.optionActive : ''}`}
+                  onClick={() => handleSelect(grupo.id)}
+                  type="button"
+                  role="option"
+                  aria-selected={grupo.id === activeGroupId}
+                >
+                  <span className={styles.optionGrado}>{grupo.grado}</span>
+                  <span className={styles.optionNombre}>{grupo.nombre}</span>
+                </button>
+              ))
+            )}
+          </div>
+        </>
       )}
     </div>
   );

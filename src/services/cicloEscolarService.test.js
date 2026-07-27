@@ -4,6 +4,7 @@ import {
   validarFechasCiclo,
   generarPeriodos,
   validarPeriodosNoSolapados,
+  generarPresetSEP,
 } from './cicloEscolarService';
 
 describe('cicloEscolarService - Funciones globales', () => {
@@ -123,5 +124,73 @@ describe('cicloEscolarService - Funciones globales', () => {
       expect(result.valido).toBe(false);
       expect(result.error).toContain('posterior a su fecha de fin');
     });
+  });
+});
+
+describe('generarPresetSEP', () => {
+  it('genera 3 trimestres para mes en segundo semestre (ago-dic)', () => {
+    const result = generarPresetSEP(10, 2024);
+    expect(result.cicloAnioInicio).toBe(2024);
+    expect(result.tipoDivision).toBe('trimestre');
+    expect(result.periodos).toHaveLength(3);
+    expect(result.periodos[0]).toEqual({
+      nombre: 'Trimestre 1',
+      fechaInicio: '2024-09-01',
+      fechaFin: '2024-11-30',
+    });
+    expect(result.periodos[1]).toEqual({
+      nombre: 'Trimestre 2',
+      fechaInicio: '2024-12-01',
+      fechaFin: '2025-03-31',
+    });
+    expect(result.periodos[2]).toEqual({
+      nombre: 'Trimestre 3',
+      fechaInicio: '2025-04-01',
+      fechaFin: '2025-07-15',
+    });
+  });
+
+  it('genera cicloAnioInicio = anio - 1 para mes en primer semestre (ene-jul)', () => {
+    const result = generarPresetSEP(3, 2025);
+    expect(result.cicloAnioInicio).toBe(2024);
+    expect(result.tipoDivision).toBe('trimestre');
+    expect(result.periodos).toHaveLength(3);
+    expect(result.periodos[0].fechaInicio).toBe('2024-09-01');
+    expect(result.periodos[0].fechaFin).toBe('2024-11-30');
+    expect(result.periodos[1].fechaInicio).toBe('2024-12-01');
+    expect(result.periodos[1].fechaFin).toBe('2025-03-31');
+    expect(result.periodos[2].fechaInicio).toBe('2025-04-01');
+    expect(result.periodos[2].fechaFin).toBe('2025-07-15');
+  });
+
+  it('mes = 8 (agosto) usa el año actual como cicloAnioInicio', () => {
+    const result = generarPresetSEP(8, 2023);
+    expect(result.cicloAnioInicio).toBe(2023);
+    expect(result.periodos[0].fechaInicio).toBe('2023-09-01');
+  });
+
+  it('mes = 7 (julio) usa año - 1 como cicloAnioInicio', () => {
+    const result = generarPresetSEP(7, 2023);
+    expect(result.cicloAnioInicio).toBe(2022);
+    expect(result.periodos[0].fechaInicio).toBe('2022-09-01');
+  });
+
+  it('mes = 12 (diciembre) usa el año actual como cicloAnioInicio', () => {
+    const result = generarPresetSEP(12, 2024);
+    expect(result.cicloAnioInicio).toBe(2024);
+  });
+
+  it('mes = 1 (enero) usa año - 1 como cicloAnioInicio', () => {
+    const result = generarPresetSEP(1, 2025);
+    expect(result.cicloAnioInicio).toBe(2024);
+  });
+
+  it('fechas son strings ISO válidos', () => {
+    const result = generarPresetSEP(9, 2024);
+    const isoDateRegex = /^\d{4}-\d{2}-\d{2}$/;
+    for (const periodo of result.periodos) {
+      expect(periodo.fechaInicio).toMatch(isoDateRegex);
+      expect(periodo.fechaFin).toMatch(isoDateRegex);
+    }
   });
 });

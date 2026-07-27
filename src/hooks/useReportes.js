@@ -2,25 +2,14 @@ import { useState, useEffect, useCallback } from 'react';
 import { useAppContext } from '../context/AppContext.jsx';
 import { getReporteData, exportToPDF } from '../services/reportesService.js';
 import { db } from '../data/db.js';
-
-/**
- * Determina el bimestre activo según el mes dentro del ciclo escolar.
- * Ciclo: agosto-julio. Bimestres: 1(ago-sep), 2(oct-nov), 3(dic-ene), 4(feb-mar), 5(abr-jul)
- * @returns {number} 1-5
- */
-function getBimestreActivo() {
-  const month = new Date().getMonth() + 1;
-  if (month >= 8 && month <= 9) return 1;
-  if (month >= 10 && month <= 11) return 2;
-  if (month === 12 || month === 1) return 3;
-  if (month >= 2 && month <= 3) return 4;
-  return 5;
-}
+import { getPeriodosYActivo, getBimestreActivoFallback } from '../services/periodosGlobalesService.js';
 
 /**
  * Hook para gestión de reportes de calificaciones.
  * Carga datos del reporte cuando grupo y bimestre están seleccionados,
  * gestiona observaciones con guardado al perder foco, y exportación a PDF.
+ * Usa periodos dinámicos desde periodosGlobales cuando están configurados,
+ * con fallback a 5 bimestres si no hay configuración.
  *
  * @returns {{
  *   reporteData: object | null,
@@ -35,7 +24,9 @@ function getBimestreActivo() {
  *   setObservaciones: Function,
  *   saveObservaciones: Function,
  *   exportPDF: Function,
- *   exporting: boolean
+ *   exporting: boolean,
+ *   periodosOptions: Array<{ id: number|string, nombre: string }>,
+ *   periodoActivo: object | null
  * }}
  */
 export function useReportes() {
@@ -44,10 +35,43 @@ export function useReportes() {
   const [reporteData, setReporteData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [grupo, setGrupo] = useState(activeGroupId || null);
-  const [bimestre, setBimestre] = useState(getBimestreActivo);
+  const [bimestre, setBimestre] = useState(getBimestreActivoFallback);
   const [alumno, setAlumno] = useState(null);
   const [observaciones, setObservaciones] = useState('');
   const [exporting, setExporting] = useState(false);
+  const [periodosOptions, setPeriodosOptions] = useState([]);
+  const [periodoActivo, setPeriodoActivo] = useState(null);
+
+  // Cargar periodos dinámicos al montar (o cuando cambia el ciclo escolar)
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadPeriodos() {
+      try {
+        const { periodos, periodoActivo: activo } = await getPeriodosYActivo();
+        if (!cancelled) {
+          setPeriodosOptions(periodos);
+          setPeriodoActivo(activo);
+          // Sincronizar bimestre con el periodo activo determinado
+          if (activo) {
+            setBimestre(activo.id);
+          }
+        }
+      } catch {
+        if (!cancelled) {
+          // Fallback: mantener comportamiento por defecto
+          setPeriodosOptions([]);
+          setPeriodoActivo(null);
+        }
+      }
+    }
+
+    loadPeriodos();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Sincronizar grupo cuando cambia el activeGroupId del contexto
   useEffect(() => {
@@ -207,7 +231,9 @@ export function useReportes() {
     setObservaciones,
     saveObservaciones,
     exportPDF: handleExportPDF,
-    exporting
+    exporting,
+    periodosOptions,
+    periodoActivo
   };
 }
 

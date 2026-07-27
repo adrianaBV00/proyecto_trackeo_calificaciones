@@ -25,7 +25,7 @@ export default function HeatmapCell({ valor, color, isSelected, onClick }) {
 
 HeatmapCell.propTypes = {
   valor: PropTypes.number,
-  color: PropTypes.oneOf(['verde', 'amarillo', 'rojo', 'gris']).isRequired,
+  color: PropTypes.oneOf(['verde', 'amarillo', 'rojo', 'gris', 'neutro']).isRequired,
   isSelected: PropTypes.bool,
   onClick: PropTypes.func,
 };

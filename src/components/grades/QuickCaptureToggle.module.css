@@ -1,0 +1,54 @@
+/* QuickCaptureToggle - CSS Module */
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--border-radius);
+  background: var(--color-fondo-card);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 500;
+  color: var(--color-texto);
+  cursor: pointer;
+  transition: background-color var(--transition-fast),
+              color var(--transition-fast),
+              border-color var(--transition-fast),
+              box-shadow var(--transition-fast);
+  user-select: none;
+}
+
+.toggle:hover:not(.active) {
+  background: var(--color-superficie-hover);
+  border-color: var(--color-borde-hover);
+}
+
+.toggle:focus-visible {
+  outline: 3px solid var(--color-acento);
+  outline-offset: 2px;
+}
+
+.active {
+  background: var(--color-acento);
+  color: #fff;
+  border-color: var(--color-acento);
+  box-shadow: var(--shadow);
+}
+
+.active:hover {
+  background: var(--color-acento-hover);
+  border-color: var(--color-acento-hover);
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+
+.label {
+  white-space: nowrap;
+}

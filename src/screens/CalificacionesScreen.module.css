@@ -6,7 +6,7 @@
   padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   font-family: 'Poppins', sans-serif;
 }
 
@@ -15,6 +15,23 @@
   font-weight: 700;
   color: var(--color-text, #1A2332);
   margin: 0;
+}
+
+.controlsBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.helpHint {
+  font-size: 13px;
+  color: var(--color-texto-secundario, #5A6A7E);
+  margin: 0;
+  padding: 8px 14px;
+  background: rgba(27, 58, 92, 0.04);
+  border-radius: 8px;
+  border-left: 3px solid var(--color-acento, #F5A623);
 }
 
 .loadingContainer {
@@ -31,11 +48,309 @@
   min-height: 300px;
 }
 
+/* ─── CTAs post-captura ─────────────────────────────────────────────── */
+.postCaptureLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 0;
+}
+
+.postCaptureLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-primario, #1B3A5C);
+  background: rgba(27, 58, 92, 0.04);
+  border: 1px solid var(--color-borde, #E2E8F0);
+  border-radius: 20px;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.postCaptureLink:hover {
+  background: rgba(27, 58, 92, 0.08);
+  border-color: var(--color-primario, #1B3A5C);
+}
+
+/* ─── Botones de captura alternativa ─────────────────────────────────── */
+.captureButtons {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.captureBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  min-height: 44px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-primario, #1B3A5C);
+  background: var(--color-fondo, #F8F9FC);
+  border: 1.5px solid var(--color-borde, #E2E8F0);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.captureBtn:hover {
+  border-color: var(--color-primario, #1B3A5C);
+  background: rgba(27, 58, 92, 0.05);
+}
+
+.captureBtnLabel {
+  display: none;
+}
+
+/* Botón agregar actividad (prominente) */
+.addActivityBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  min-height: 44px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--color-acento, #F5A623);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.addActivityBtn:hover {
+  background: #d4890e;
+  transform: translateY(-1px);
+}
+
+/* Panel inline para agregar actividad */
+.addActivityPanel {
+  margin: 0 0 var(--spacing-md, 16px) 0;
+  padding: 16px;
+  background: rgba(245, 166, 35, 0.04);
+  border: 1px solid rgba(245, 166, 35, 0.2);
+  border-radius: 12px;
+}
+
+.addActivityForm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.addActivityTitle {
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-texto, #1A2332);
+}
+
+.addActivityRow {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.addActivityInput {
+  flex: 1;
+  min-width: 180px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-borde, #E2E8F0);
+  border-radius: 10px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  color: var(--color-texto, #1A2332);
+  min-height: 44px;
+  background: #fff;
+}
+
+.addActivityInput:focus {
+  outline: none;
+  border-color: var(--color-primario, #1B3A5C);
+  box-shadow: 0 0 0 2px rgba(27, 58, 92, 0.12);
+}
+
+.addActivityDate {
+  width: 150px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-borde, #E2E8F0);
+  border-radius: 10px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  color: var(--color-texto, #1A2332);
+  min-height: 44px;
+  background: #fff;
+}
+
+.addActivityDate:focus {
+  outline: none;
+  border-color: var(--color-primario, #1B3A5C);
+  box-shadow: 0 0 0 2px rgba(27, 58, 92, 0.12);
+}
+
+.addActivitySelect {
+  min-width: 160px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-borde, #E2E8F0);
+  border-radius: 10px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  color: var(--color-texto, #1A2332);
+  min-height: 44px;
+  background: #fff;
+}
+
+.addActivityError {
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  color: var(--color-peligro, #DC2626);
+  margin: 0;
+}
+
+.addActivityActions {
+  display: flex;
+  gap: 10px;
+}
+
+.addActivitySubmit {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 10px;
+  background: var(--color-acento, #F5A623);
+  color: #fff;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 44px;
+  transition: background 0.15s ease;
+}
+
+.addActivitySubmit:hover:not(:disabled) {
+  background: #d4890e;
+}
+
+.addActivitySubmit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.addActivityCancel {
+  padding: 10px 20px;
+  border: 1px solid var(--color-borde, #E2E8F0);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--color-texto, #1A2332);
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.addActivityCancel:hover {
+  background: var(--color-fondo, #F8F9FC);
+}
+
+@media (max-width: 768px) {
+  .addActivityRow {
+    flex-direction: column;
+  }
+
+  .addActivityDate,
+  .addActivitySelect {
+    width: 100%;
+  }
+}
+
+/* ─── Selectores dentro de modal de captura ──────────────────────────── */
+.captureSelectors {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-borde, #E2E8F0);
+  margin-bottom: 16px;
+}
+
+.captureField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.captureLabel {
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-texto, #1A2332);
+  opacity: 0.7;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.captureSelect {
+  padding: 10px 12px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 15px;
+  color: var(--color-texto, #1A2332);
+  background: var(--color-fondo, #F8F9FC);
+  border: 1.5px solid var(--color-borde, #E2E8F0);
+  border-radius: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.captureSelect:focus {
+  outline: none;
+  border-color: var(--color-primario, #1B3A5C);
+}
+
+.captureLoading {
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  color: var(--color-texto-secundario, #5A6A7E);
+  padding: 10px 0;
+}
+
+.captureHint {
+  font-family: 'Poppins', sans-serif;
+  font-size: 15px;
+  color: var(--color-texto-secundario, #5A6A7E);
+  text-align: center;
+  padding: 32px 16px;
+  margin: 0;
+}
+
 /* Responsive: tablet (768px+) */
 @media (min-width: 768px) {
   .screenContainer {
     padding: 24px;
     gap: 20px;
+  }
+
+  .captureBtnLabel {
+    display: inline;
+  }
+
+  .captureSelectors {
+    flex-direction: row;
+    gap: 16px;
+  }
+
+  .captureField {
+    flex: 1;
   }
 }
 

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { FloppyDisk } from '@phosphor-icons/react';
 import { db } from '../../data/db';
+import UmbralCellPreview from './UmbralCellPreview';
 import styles from './SeccionUmbral.module.css';
 
 const DEFAULT_VERDE = 8;
@@ -178,6 +179,12 @@ export default function SeccionUmbral() {
             </span>
           </div>
         </div>
+      </div>
+
+      {/* Vista previa de celdas */}
+      <div className={styles.preview}>
+        <span className={styles.previewTitle}>Vista previa de celdas:</span>
+        <UmbralCellPreview umbralVerde={numVerde} umbralAmarillo={numAmarillo} />
       </div>
 
       {error && <p className={styles.errorMessage}>{error}</p>}

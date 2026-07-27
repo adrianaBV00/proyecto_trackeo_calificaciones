@@ -7,10 +7,10 @@ import { LIMITS, SYNC_STATUS } from '../data/constants.js';
 
 /**
  * Crea una nueva evaluación dentro de un tema.
- * @param {{ temaId: string, nombre: string, fecha: string, ponderacion?: number|null, tipoEvaluacion?: string, rubricaId?: string|null }} data
+ * @param {{ temaId: string, nombre: string, fecha: string, concepto?: string|null, ponderacion?: number|null, periodoId?: string|null, areaEvaluacionId?: string|null, tipoEvaluacion?: string, rubricaId?: string|null }} data
  * @returns {Promise<string>} ID de la evaluación creada
  */
-export async function createEvaluation({ temaId, nombre, fecha, ponderacion = null, tipoEvaluacion = 'numerica', rubricaId = null }) {
+export async function createEvaluation({ temaId, nombre, fecha, concepto = null, ponderacion = null, periodoId = null, areaEvaluacionId = null, tipoEvaluacion = 'numerica', rubricaId = null }) {
   if (!temaId) {
     throw new Error('El tema es requerido');
   }
@@ -42,7 +42,10 @@ export async function createEvaluation({ temaId, nombre, fecha, ponderacion = nu
     temaId,
     nombre: nombre.trim(),
     fecha,
+    concepto: concepto ? concepto.trim() : null,
     ponderacion: ponderacion || null,
+    periodoId: periodoId || null,
+    areaEvaluacionId: areaEvaluacionId || null,
     tipoEvaluacion: tipoValido,
     rubricaId: rubricaIdFinal,
     createdAt: now,
@@ -57,10 +60,10 @@ export async function createEvaluation({ temaId, nombre, fecha, ponderacion = nu
 /**
  * Actualiza una evaluación existente.
  * @param {string} id
- * @param {{ nombre?: string, fecha?: string, ponderacion?: number|null, tipoEvaluacion?: string, rubricaId?: string|null }} data
+ * @param {{ nombre?: string, fecha?: string, ponderacion?: number|null, periodoId?: string|null, tipoEvaluacion?: string, rubricaId?: string|null }} data
  * @returns {Promise<{ requiresConfirmation?: boolean, message?: string }>} Resultado de la actualización
  */
-export async function updateEvaluation(id, { nombre, fecha, ponderacion, tipoEvaluacion, rubricaId }) {
+export async function updateEvaluation(id, { nombre, fecha, ponderacion, periodoId, areaEvaluacionId, tipoEvaluacion, rubricaId }) {
   const existing = await db.evaluaciones.get(id);
   if (!existing) {
     throw new Error('Evaluación no encontrada');
@@ -92,6 +95,14 @@ export async function updateEvaluation(id, { nombre, fecha, ponderacion, tipoEva
       }
     }
     updates.ponderacion = ponderacion;
+  }
+
+  if (periodoId !== undefined) {
+    updates.periodoId = periodoId;
+  }
+
+  if (areaEvaluacionId !== undefined) {
+    updates.areaEvaluacionId = areaEvaluacionId;
   }
 
   // Manejar cambio de tipo de evaluación

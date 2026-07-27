@@ -148,6 +148,184 @@
   border-color: var(--color-primario-hover);
 }
 
+/* Add pill button */
+.filterPillAdd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  border: 1.5px dashed var(--color-acento);
+  border-radius: 20px;
+  background: rgba(245, 166, 35, 0.06);
+  color: var(--color-acento);
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: var(--min-touch-target);
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.filterPillAdd:hover {
+  background: rgba(245, 166, 35, 0.15);
+  border-color: var(--color-acento);
+}
+
+/* Big add activity button (when no evaluations exist) */
+.addActivityBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 14px var(--spacing-lg);
+  border: 2px dashed var(--color-acento);
+  border-radius: var(--border-radius);
+  background: rgba(245, 166, 35, 0.04);
+  color: var(--color-acento);
+  font-family: var(--font-family);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: var(--min-touch-target);
+  transition: all 0.15s ease;
+}
+
+.addActivityBtn:hover {
+  background: rgba(245, 166, 35, 0.12);
+}
+
+/* Quick-add form section */
+.quickAddSection {
+  padding: var(--spacing-md);
+  background: rgba(245, 166, 35, 0.04);
+  border: 1px solid rgba(245, 166, 35, 0.2);
+  border-radius: var(--border-radius);
+  margin: 0 var(--spacing-md);
+}
+
+.quickAddTitle {
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-texto);
+  margin: 0 0 var(--spacing-sm) 0;
+}
+
+.quickAddForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.quickAddRow {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.quickAddInput {
+  flex: 1;
+  padding: 10px var(--spacing-md);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--border-radius);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto);
+  min-height: var(--min-touch-target);
+  background: #fff;
+}
+
+.quickAddInput:focus {
+  outline: none;
+  border-color: var(--color-primario);
+  box-shadow: 0 0 0 2px rgba(27, 58, 92, 0.15);
+}
+
+.quickAddDate {
+  width: 160px;
+  padding: 10px var(--spacing-sm);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--border-radius);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto);
+  min-height: var(--min-touch-target);
+  background: #fff;
+}
+
+.quickAddDate:focus {
+  outline: none;
+  border-color: var(--color-primario);
+  box-shadow: 0 0 0 2px rgba(27, 58, 92, 0.15);
+}
+
+.quickAddError {
+  font-family: var(--font-family);
+  font-size: 12px;
+  color: var(--color-peligro);
+  margin: 0;
+}
+
+.quickAddActions {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.quickAddSubmit {
+  padding: 10px var(--spacing-lg);
+  border: none;
+  border-radius: var(--border-radius);
+  background: var(--color-acento);
+  color: #fff;
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: var(--min-touch-target);
+  transition: background 0.15s ease;
+}
+
+.quickAddSubmit:hover:not(:disabled) {
+  background: #d4890e;
+}
+
+.quickAddSubmit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.quickAddCancel {
+  padding: 10px var(--spacing-lg);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--border-radius);
+  background: #fff;
+  color: var(--color-texto);
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  min-height: var(--min-touch-target);
+  transition: background 0.15s ease;
+}
+
+.quickAddCancel:hover {
+  background: var(--color-fondo);
+}
+
+@media (max-width: 768px) {
+  .quickAddRow {
+    flex-direction: column;
+  }
+
+  .quickAddDate {
+    width: 100%;
+  }
+
+  .quickAddActions {
+    flex-direction: column;
+  }
+}
+
 /* Form section */
 .formSection {
   flex: 1;
@@ -375,4 +553,55 @@
   .activitiesGrid {
     grid-template-columns: 1fr;
   }
+}
+
+/* Empty guide — friendlier empty state with action */
+.emptyGuide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: var(--spacing-xl) var(--spacing-lg);
+  gap: var(--spacing-sm);
+}
+
+.emptyGuideIcon {
+  color: var(--color-texto-secundario);
+  opacity: 0.5;
+}
+
+.emptyGuideTitle {
+  font-family: var(--font-family);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-texto);
+  margin: 0;
+}
+
+.emptyGuideText {
+  font-family: var(--font-family);
+  font-size: 14px;
+  color: var(--color-texto-secundario);
+  line-height: 1.5;
+  margin: 0;
+  max-width: 360px;
+}
+
+.emptyGuideBtn {
+  margin-top: var(--spacing-sm);
+  padding: 12px var(--spacing-xl);
+  border: none;
+  border-radius: var(--border-radius);
+  background: var(--color-primario);
+  color: #fff;
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: var(--min-touch-target);
+  transition: background 0.15s ease;
+}
+
+.emptyGuideBtn:hover {
+  background: var(--color-primario-hover, #142d49);
 }

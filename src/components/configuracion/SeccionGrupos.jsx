@@ -1,11 +1,9 @@
-import { useState, useEffect, useMemo } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
-import { Plus, UsersThree, PencilSimple, Trash, FileArrowUp, FloppyDisk, Eye } from '@phosphor-icons/react';
+import { useState, useEffect } from 'react';
+import { Plus, UsersThree, PencilSimple, Trash, FileArrowUp, Eye } from '@phosphor-icons/react';
 import { useNavigate } from 'react-router-dom';
 import PropTypes from 'prop-types';
 import { getGroups, getStudentCount, createGroup, updateGroup, deleteGroup } from '../../services/groupService';
 import { getCiclosEscolares } from '../../services/cicloEscolarService';
-import { getPonderaciones, savePonderaciones } from '../../services/ponderacionService';
 import { db } from '../../data/db';
 import { LIMITS } from '../../data/constants';
 import { ConfirmDialog, Toast } from '../common';
@@ -45,7 +43,7 @@ export default function SeccionGrupos() {
   const [formError, setFormError] = useState('');
   const [formLoading, setFormLoading] = useState(false);
 
-  useEffect(() => {
+    useEffect(() => {
     let cancelled = false;
     async function fetchData() {
       try {
@@ -55,11 +53,25 @@ export default function SeccionGrupos() {
           getCiclosEscolares(),
         ]);
 
+        // Determinar ciclo activo
+        const hoy = new Date().toISOString().split('T')[0];
+        const cicloActivo = ciclosData.find(c => c.fechaFin >= hoy) || null;
+
         const gruposEnriched = await Promise.all(
           gruposData.map(async (grupo) => {
             const studentCount = await getStudentCount(grupo.id);
-            const ciclo = ciclosData.find(c => c.id === grupo.cicloEscolarId);
-            return { ...grupo, studentCount, ciclo };
+
+            // Si el grupo no tiene ciclo asignado pero hay un ciclo activo,
+            // auto-asignar el ciclo activo al grupo (migración suave)
+            let cicloEscolarId = grupo.cicloEscolarId;
+            if (!cicloEscolarId && cicloActivo) {
+              cicloEscolarId = cicloActivo.id;
+              // Persistir la asignación automática en la BD
+              await db.grupos.update(grupo.id, { cicloEscolarId: cicloActivo.id });
+            }
+
+            const ciclo = ciclosData.find(c => c.id === cicloEscolarId);
+            return { ...grupo, studentCount, ciclo, cicloEscolarId };
           })
         );
 
@@ -329,11 +341,28 @@ export default function SeccionGrupos() {
                   <span className={styles.studentCount}>
                     {grupo.studentCount} {grupo.studentCount === 1 ? 'alumno' : 'alumnos'}
                   </span>
-                  <span className={styles.cicloLabel}>
-                    {grupo.ciclo
-                      ? formatCicloLabel(grupo.ciclo.fechaInicio, grupo.ciclo.fechaFin)
-                      : 'Sin ciclo asignado'}
-                  </span>
+                  {grupo.ciclo ? (
+                    <span className={styles.cicloLabel}>
+                      {formatCicloLabel(grupo.ciclo.fechaInicio, grupo.ciclo.fechaFin)}
+                    </span>
+                  ) : (
+                    <span
+                      className={styles.cicloLabelMissing}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (ciclos.length > 0) {
+                          handleEditGroup(grupo);
+                        }
+                      }}
+                      role={ciclos.length > 0 ? 'button' : undefined}
+                      tabIndex={ciclos.length > 0 ? 0 : undefined}
+                      aria-label={ciclos.length > 0 ? 'Asignar ciclo escolar a este grupo' : 'Primero configura un ciclo escolar arriba'}
+                    >
+                      {ciclos.length > 0
+                        ? '📎 Toca para asignar ciclo'
+                        : '⚙️ Crea un ciclo escolar arriba'}
+                    </span>
+                  )}
                 </div>
               </button>
 
@@ -438,9 +467,6 @@ function GroupDetailPanel({ grupo, onEdit, onDelete, showImport, setShowImport, 
         </button>
       </div>
 
-      {/* Ponderaciones inline */}
-      <PonderacionesInline grupoId={grupo.id} />
-
       {/* Import students */}
       <div className={styles.importSection}>
         {showImport === grupo.id ? (
@@ -475,219 +501,6 @@ GroupDetailPanel.propTypes = {
   showImport: PropTypes.string,
   setShowImport: PropTypes.func.isRequired,
   reload: PropTypes.func.isRequired,
-};
-
-/**
- * Editor de ponderaciones inline dentro del grupo expandido.
- * Muestra selector de asignatura + periodo + editor de pesos por área.
- */
-function PonderacionesInline({ grupoId }) {
-  const [selectedAsignatura, setSelectedAsignatura] = useState('');
-  const [selectedPeriodo, setSelectedPeriodo] = useState('');
-  const [localPesos, setLocalPesos] = useState({});
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [successMsg, setSuccessMsg] = useState('');
-
-  // Reactive queries
-  const asignaturas = useLiveQuery(() => db.asignaturas.toArray(), []) ?? [];
-  const areas = useLiveQuery(() => db.areasEvaluacion.toArray(), []) ?? [];
-  const periodos = useLiveQuery(() => db.periodosGlobales.toArray(), []) ?? [];
-
-  // Load existing ponderaciones when selection changes
-  useEffect(() => {
-    if (!selectedAsignatura || !selectedPeriodo) return;
-
-    let cancelled = false;
-    async function loadPesos() {
-      setLoading(true);
-      setError('');
-      setSuccessMsg('');
-      try {
-        const existingPesos = await getPonderaciones(
-          String(selectedAsignatura),
-          Number(selectedPeriodo)
-        );
-        if (cancelled) return;
-
-        const pesoMap = {};
-        for (const area of areas) {
-          pesoMap[String(area.id)] = 0;
-        }
-        for (const p of existingPesos) {
-          pesoMap[String(p.areaId)] = p.peso;
-        }
-        setLocalPesos(pesoMap);
-      } catch {
-        if (!cancelled) setError('Error al cargar ponderaciones');
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-    loadPesos();
-    return () => { cancelled = true; };
-  }, [selectedAsignatura, selectedPeriodo, areas]);
-
-  const suma = useMemo(() => {
-    return Object.values(localPesos).reduce((acc, val) => acc + (Number(val) || 0), 0);
-  }, [localPesos]);
-
-  const sumaValida = suma === 100;
-
-  function handlePesoChange(areaId, value) {
-    const numValue = value === '' ? 0 : Math.max(0, Math.min(100, parseInt(value, 10) || 0));
-    setLocalPesos(prev => ({ ...prev, [String(areaId)]: numValue }));
-    setError('');
-    setSuccessMsg('');
-  }
-
-  async function handleGuardar() {
-    if (!sumaValida) {
-      setError('La suma de ponderaciones debe ser exactamente 100%');
-      return;
-    }
-    if (!selectedAsignatura || !selectedPeriodo) {
-      setError('Debe seleccionar asignatura y periodo');
-      return;
-    }
-
-    setLoading(true);
-    setError('');
-    setSuccessMsg('');
-    try {
-      const pesosArray = areas.map(area => ({
-        areaId: String(area.id),
-        peso: localPesos[String(area.id)] || 0
-      }));
-      await savePonderaciones(String(selectedAsignatura), Number(selectedPeriodo), pesosArray);
-      setSuccessMsg('Ponderaciones guardadas correctamente');
-    } catch (saveErr) {
-      setError(saveErr.message || 'Error al guardar ponderaciones');
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  const showEditor = selectedAsignatura && selectedPeriodo;
-
-  return (
-    <div className={styles.ponderacionesSection}>
-      <h4 className={styles.detailTitle}>Ponderaciones</h4>
-      <p className={styles.detailDescription}>
-        Configura los pesos de evaluación por asignatura y periodo para este grupo.
-      </p>
-
-      <div className={styles.ponderacionSelectors}>
-        <div className={styles.fieldGroup}>
-          <label className={styles.label} htmlFor={`pond-asig-${grupoId}`}>Asignatura</label>
-          <select
-            id={`pond-asig-${grupoId}`}
-            className={styles.select}
-            value={selectedAsignatura}
-            onChange={(e) => {
-              setSelectedAsignatura(e.target.value);
-              if (!e.target.value) setLocalPesos({});
-            }}
-            disabled={loading}
-          >
-            <option value="">Seleccionar asignatura</option>
-            {asignaturas.map(asig => (
-              <option key={asig.id} value={asig.id}>{asig.nombre}</option>
-            ))}
-          </select>
-        </div>
-
-        <div className={styles.fieldGroup}>
-          <label className={styles.label} htmlFor={`pond-per-${grupoId}`}>Periodo</label>
-          <select
-            id={`pond-per-${grupoId}`}
-            className={styles.select}
-            value={selectedPeriodo}
-            onChange={(e) => {
-              setSelectedPeriodo(e.target.value);
-              if (!e.target.value) setLocalPesos({});
-            }}
-            disabled={loading}
-          >
-            <option value="">Seleccionar periodo</option>
-            {periodos.map(periodo => (
-              <option key={periodo.id} value={periodo.id}>{periodo.nombre}</option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      {!showEditor && (
-        <p className={styles.ponderacionHint}>
-          Selecciona una asignatura y un periodo para configurar las ponderaciones.
-        </p>
-      )}
-
-      {showEditor && areas.length === 0 && (
-        <p className={styles.ponderacionHint}>
-          No hay áreas de evaluación. Agrega al menos una área primero.
-        </p>
-      )}
-
-      {showEditor && areas.length > 0 && (
-        <>
-          <div className={styles.pesosGrid}>
-            {areas.map(area => (
-              <div key={area.id} className={styles.pesoItem}>
-                <label className={styles.pesoLabel} htmlFor={`peso-${grupoId}-${area.id}`}>
-                  {area.nombre}
-                </label>
-                <div className={styles.pesoInputWrapper}>
-                  <input
-                    id={`peso-${grupoId}-${area.id}`}
-                    type="number"
-                    className={styles.pesoInput}
-                    value={localPesos[String(area.id)] || 0}
-                    onChange={(e) => handlePesoChange(area.id, e.target.value)}
-                    min={0}
-                    max={100}
-                    step={1}
-                    disabled={loading}
-                    aria-label={`Peso para ${area.nombre}`}
-                  />
-                  <span className={styles.pesoUnit}>%</span>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className={styles.sumaRow}>
-            <span className={styles.sumaLabel}>Suma total:</span>
-            <span className={`${styles.sumaValue} ${sumaValida ? styles.sumaValid : styles.sumaInvalid}`}>
-              {suma}%
-            </span>
-            {!sumaValida && (
-              <span className={styles.sumaHint}>Debe ser exactamente 100%</span>
-            )}
-          </div>
-
-          {error && <p className={styles.ponderacionError}>{error}</p>}
-          {successMsg && <p className={styles.ponderacionSuccess}>{successMsg}</p>}
-
-          <button
-            type="button"
-            className={styles.btnGuardarPond}
-            onClick={handleGuardar}
-            disabled={loading || !sumaValida}
-          >
-            <FloppyDisk size={18} weight="regular" />
-            Guardar ponderaciones
-          </button>
-        </>
-      )}
-
-      {loading && <p className={styles.detailLoading}>Cargando...</p>}
-    </div>
-  );
-}
-
-PonderacionesInline.propTypes = {
-  grupoId: PropTypes.string.isRequired,
 };
 
 /**

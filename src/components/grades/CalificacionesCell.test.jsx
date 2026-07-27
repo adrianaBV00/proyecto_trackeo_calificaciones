@@ -1,10 +1,11 @@
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import CalificacionesCell from './CalificacionesCell';
 
 const defaultProps = {
   studentId: 'student-1',
   evaluationId: 'eval-1',
+  temaId: 'tema-1',
   value: 8.5,
   umbrales: { verde: 8, amarillo: 6 },
   onSave: vi.fn().mockResolvedValue(undefined),
@@ -27,10 +28,10 @@ describe('CalificacionesCell', () => {
       expect(screen.getByText('8.5')).toBeInTheDocument();
     });
 
-    it('muestra celda vacía cuando value es null', () => {
+    it('muestra celda vacía con "+" cuando value es null', () => {
       render(<CalificacionesCell {...defaultProps} value={null} />);
       const cell = screen.getByRole('gridcell');
-      expect(cell).toHaveTextContent('');
+      expect(cell).toHaveTextContent('+');
     });
 
     it('aplica fondo verde cuando value >= umbral verde', () => {
@@ -51,10 +52,10 @@ describe('CalificacionesCell', () => {
       expect(celda.className).toContain('celdaRojo');
     });
 
-    it('aplica fondo neutro cuando value es null', () => {
+    it('aplica fondo vacío cuando value es null', () => {
       const { container } = render(<CalificacionesCell {...defaultProps} value={null} />);
       const celda = container.firstChild;
-      expect(celda.className).toContain('celdaNeutro');
+      expect(celda.className).toContain('celdaEmpty');
     });
   });
 
@@ -100,7 +101,7 @@ describe('CalificacionesCell', () => {
       fireEvent.change(input, { target: { value: '7.5' } });
       fireEvent.keyDown(input, { key: 'Enter' });
 
-      expect(onSave).toHaveBeenCalledWith('student-1', 'eval-1', 7.5);
+      expect(onSave).toHaveBeenCalledWith('student-1', 'eval-1', 'tema-1', 7.5);
     });
 
     it('guarda con blur cuando valor es válido', () => {
@@ -113,7 +114,7 @@ describe('CalificacionesCell', () => {
       fireEvent.change(input, { target: { value: '6.0' } });
       fireEvent.blur(input);
 
-      expect(onSave).toHaveBeenCalledWith('student-1', 'eval-1', 6.0);
+      expect(onSave).toHaveBeenCalledWith('student-1', 'eval-1', 'tema-1', 6.0);
     });
 
     it('no guarda si el campo queda vacío (no change)', () => {

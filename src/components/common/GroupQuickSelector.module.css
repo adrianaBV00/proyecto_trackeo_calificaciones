@@ -47,18 +47,24 @@
   transform: rotate(180deg);
 }
 
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(0, 0, 0, 0.1);
+}
+
 .dropdown {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  min-width: 160px;
+  position: fixed;
+  min-width: 200px;
+  max-width: 260px;
   background: var(--color-fondo-card);
   border: 1px solid var(--color-borde);
   border-radius: var(--border-radius);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-  z-index: 200;
-  padding: 4px;
-  max-height: 240px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.08);
+  z-index: 1000;
+  padding: 8px;
+  max-height: 300px;
   overflow-y: auto;
 }
 
@@ -67,16 +73,16 @@
   align-items: center;
   gap: var(--spacing-sm);
   width: 100%;
-  padding: 10px 14px;
+  padding: 12px 16px;
   border: none;
-  border-radius: calc(var(--border-radius) - 2px);
+  border-radius: 8px;
   background: transparent;
   font-family: var(--font-family);
   font-size: 14px;
   color: var(--color-texto);
   cursor: pointer;
   transition: background var(--transition-fast);
-  min-height: 40px;
+  min-height: 44px;
   text-align: left;
 }
 
@@ -85,9 +91,26 @@
 }
 
 .optionActive {
-  background: rgba(27, 58, 92, 0.1);
+  background: var(--color-primario) !important;
+  color: #fff !important;
   font-weight: 600;
-  color: var(--color-primario);
+}
+
+.optionActive .optionGrado {
+  color: #fff;
+}
+
+.dropdownTitle {
+  font-family: var(--font-family);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-texto-secundario);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 4px 12px 8px;
+  margin: 0;
+  border-bottom: 1px solid var(--color-borde);
+  margin-bottom: 4px;
 }
 
 .optionGrado {

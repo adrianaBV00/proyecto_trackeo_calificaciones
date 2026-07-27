@@ -399,3 +399,16 @@ db.version(9).stores({
   // Nuevas tablas - Periodos del ciclo escolar global
   periodosGlobales: '++id, cicloEscolarId, nombre, fechaInicio, fechaFin, [cicloEscolarId+nombre]'
 });
+
+// Version 10: Agregar areaEvaluacionId a evaluaciones para vincular con ponderaciones
+db.version(10).stores({
+  // Solo cambia evaluaciones: se agrega índice areaEvaluacionId
+  evaluaciones: 'id, temaId, nombre, fecha, periodoId, areaEvaluacionId, syncStatus',
+}).upgrade(tx => {
+  // Migrar evaluaciones existentes: asignar areaEvaluacionId = null
+  return tx.table('evaluaciones').toCollection().modify(evaluacion => {
+    if (evaluacion.areaEvaluacionId === undefined) {
+      evaluacion.areaEvaluacionId = null;
+    }
+  });
+});

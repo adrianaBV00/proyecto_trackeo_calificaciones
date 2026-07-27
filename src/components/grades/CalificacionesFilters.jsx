@@ -3,13 +3,15 @@ import styles from './CalificacionesFilters.module.css';
 
 /**
  * Barra de filtros para el spreadsheet de calificaciones.
- * Renderiza 4 selectores: Grupo, Asignatura, Área de evaluación, Tema.
+ * Renderiza 5 selectores: Grupo, Periodo, Asignatura, Área de evaluación, Tema.
+ * El filtro Periodo muestra periodos del ciclo escolar activo.
  * El filtro Tema se deshabilita cuando no hay asignatura seleccionada.
  *
  * @param {object} props
- * @param {object} props.filters - Estado actual de los filtros { grupoId, asignaturaId, areaId, temaId }
+ * @param {object} props.filters - Estado actual de los filtros { grupoId, periodoId, asignaturaId, areaId, temaId }
  * @param {function} props.onFilterChange - Callback (filterName, value) => void
  * @param {Array} props.gruposOptions - Opciones de grupo [{ id, nombre }]
+ * @param {Array} props.periodosOptions - Opciones de periodo [{ id, nombre }]
  * @param {Array} props.asignaturasOptions - Opciones de asignatura [{ id, nombre }]
  * @param {Array} props.areasOptions - Opciones de área [{ id, nombre }]
  * @param {Array} props.temasOptions - Opciones de tema [{ id, nombre }]
@@ -18,6 +20,7 @@ function CalificacionesFilters({
   filters,
   onFilterChange,
   gruposOptions,
+  periodosOptions,
   asignaturasOptions,
   areasOptions,
   temasOptions
@@ -45,6 +48,26 @@ function CalificacionesFilters({
           {gruposOptions.map((grupo) => (
             <option key={grupo.id} value={grupo.id}>
               {grupo.nombre}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Filtro Periodo */}
+      <div className={styles.filterItem}>
+        <label className={styles.filterLabel} htmlFor="filter-periodo">
+          Periodo
+        </label>
+        <select
+          id="filter-periodo"
+          className={styles.select}
+          value={filters.periodoId || ''}
+          onChange={handleChange('periodoId')}
+        >
+          <option value="">Todos</option>
+          {periodosOptions.map((periodo) => (
+            <option key={periodo.id} value={String(periodo.id)}>
+              {periodo.nombre}
             </option>
           ))}
         </select>
@@ -117,12 +140,14 @@ function CalificacionesFilters({
 CalificacionesFilters.propTypes = {
   filters: PropTypes.shape({
     grupoId: PropTypes.string,
+    periodoId: PropTypes.string,
     asignaturaId: PropTypes.string,
     areaId: PropTypes.string,
     temaId: PropTypes.string
   }).isRequired,
   onFilterChange: PropTypes.func.isRequired,
   gruposOptions: PropTypes.array.isRequired,
+  periodosOptions: PropTypes.array.isRequired,
   asignaturasOptions: PropTypes.array.isRequired,
   areasOptions: PropTypes.array.isRequired,
   temasOptions: PropTypes.array.isRequired

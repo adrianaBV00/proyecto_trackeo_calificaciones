@@ -33,6 +33,13 @@ export function useBoletaData() {
       // Temas del grupo
       const topics = await db.temas.where('grupoId').equals(groupId).toArray();
 
+      // Obtener asignaturas configuradas
+      const asignaturas = await db.asignaturas.toArray();
+      const asignaturaMap = {};
+      for (const a of asignaturas) {
+        asignaturaMap[a.id] = a.nombre;
+      }
+
       // Calificaciones del estudiante (todas)
       const allGrades = await db.calificaciones
         .where('estudianteId').equals(studentId)
@@ -43,37 +50,107 @@ export function useBoletaData() {
         .where('estudianteId').equals(studentId)
         .toArray();
 
-      // Calcular promedio por tema
-      const temaStats = [];
+      // Calcular promedio por tema primero
+      const temasConPromedio = [];
       for (const topic of topics) {
-        // Buscar evaluaciones del tema
         const evaluations = await db.evaluaciones
           .where('temaId').equals(topic.id)
           .toArray();
         const evalIds = evaluations.map(e => e.id);
-
-        // Filtrar calificaciones de este tema
         const topicGrades = allGrades.filter(g => evalIds.includes(g.evaluacionId));
 
-        const promedio = topicGrades.length > 0
-          ? Math.round((topicGrades.reduce((sum, g) => sum + g.valor, 0) / topicGrades.length) * 10) / 10
-          : null;
-
-        // Determinar nivel
-        let nivel = null;
-        if (promedio !== null) {
-          if (promedio >= DOMAIN_THRESHOLDS.DESTACADO) nivel = DOMAIN_LEVELS.DESTACADO;
-          else if (promedio >= DOMAIN_THRESHOLDS.EN_DESARROLLO) nivel = DOMAIN_LEVELS.EN_DESARROLLO;
-          else nivel = DOMAIN_LEVELS.REQUIERE_APOYO;
-        }
-
-        temaStats.push({
+        temasConPromedio.push({
           id: topic.id,
           nombre: topic.nombre,
-          promedio,
-          nivel,
-          evaluaciones: topicGrades.length,
+          asignaturaId: topic.asignaturaId || null,
+          grades: topicGrades,
         });
+      }
+
+      // Si hay asignaturas configuradas, agrupar temas por asignatura
+      let temaStats = [];
+
+      if (asignaturas.length > 0) {
+        // Agrupar por asignaturaId
+        const porAsignatura = {};
+        const sinAsignatura = [];
+
+        for (const tema of temasConPromedio) {
+          if (tema.asignaturaId && asignaturaMap[tema.asignaturaId]) {
+            if (!porAsignatura[tema.asignaturaId]) {
+              porAsignatura[tema.asignaturaId] = [];
+            }
+            porAsignatura[tema.asignaturaId].push(...tema.grades);
+          } else {
+            sinAsignatura.push(tema);
+          }
+        }
+
+        // Generar stats por asignatura
+        for (const [asignaturaId, grades] of Object.entries(porAsignatura)) {
+          const promedio = grades.length > 0
+            ? Math.round((grades.reduce((sum, g) => sum + g.valor, 0) / grades.length) * 10) / 10
+            : null;
+
+          let nivel = null;
+          if (promedio !== null) {
+            if (promedio >= DOMAIN_THRESHOLDS.DESTACADO) nivel = DOMAIN_LEVELS.DESTACADO;
+            else if (promedio >= DOMAIN_THRESHOLDS.EN_DESARROLLO) nivel = DOMAIN_LEVELS.EN_DESARROLLO;
+            else nivel = DOMAIN_LEVELS.REQUIERE_APOYO;
+          }
+
+          temaStats.push({
+            id: asignaturaId,
+            nombre: asignaturaMap[asignaturaId],
+            promedio,
+            nivel,
+            evaluaciones: grades.length,
+          });
+        }
+
+        // Agregar temas sin asignatura (legacy)
+        for (const tema of sinAsignatura) {
+          const promedio = tema.grades.length > 0
+            ? Math.round((tema.grades.reduce((sum, g) => sum + g.valor, 0) / tema.grades.length) * 10) / 10
+            : null;
+
+          let nivel = null;
+          if (promedio !== null) {
+            if (promedio >= DOMAIN_THRESHOLDS.DESTACADO) nivel = DOMAIN_LEVELS.DESTACADO;
+            else if (promedio >= DOMAIN_THRESHOLDS.EN_DESARROLLO) nivel = DOMAIN_LEVELS.EN_DESARROLLO;
+            else nivel = DOMAIN_LEVELS.REQUIERE_APOYO;
+          }
+
+          temaStats.push({
+            id: tema.id,
+            nombre: tema.nombre,
+            promedio,
+            nivel,
+            evaluaciones: tema.grades.length,
+          });
+        }
+      } else {
+        // Sin asignaturas configuradas: usar temas directamente (comportamiento legacy)
+        for (const tema of temasConPromedio) {
+          const promedio = tema.grades.length > 0
+            ? Math.round((tema.grades.reduce((sum, g) => sum + g.valor, 0) / tema.grades.length) * 10) / 10
+            : null;
+
+          let nivel = null;
+          if (promedio !== null) {
+            if (promedio >= DOMAIN_THRESHOLDS.DESTACADO) nivel = DOMAIN_LEVELS.DESTACADO;
+            else if (promedio >= DOMAIN_THRESHOLDS.EN_DESARROLLO) nivel = DOMAIN_LEVELS.EN_DESARROLLO;
+            else nivel = DOMAIN_LEVELS.REQUIERE_APOYO;
+          }
+
+          temaStats.push({
+            id: tema.id,
+            nombre: tema.nombre,
+            promedio,
+            nivel,
+            evaluaciones: tema.grades.length,
+          });
+        }
       }
 
       // Calcular asistencia

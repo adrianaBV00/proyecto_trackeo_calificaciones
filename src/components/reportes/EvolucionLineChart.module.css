@@ -1,0 +1,16 @@
+.container {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  padding: 16px;
+  width: 100%;
+}
+
+.emptyMessage {
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  color: var(--color-texto-secundario, #5A6A7E);
+  font-style: italic;
+  text-align: center;
+  padding: 32px 16px;
+}

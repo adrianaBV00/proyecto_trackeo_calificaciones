@@ -6,6 +6,28 @@
   gap: var(--spacing-md);
 }
 
+.explainer {
+  background: rgba(27, 58, 92, 0.04);
+  border: 1px solid rgba(27, 58, 92, 0.1);
+  border-radius: var(--border-radius);
+  padding: var(--spacing-sm) var(--spacing-md);
+}
+
+.explainerText {
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: var(--color-texto);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.editorIntro {
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: var(--color-texto-secundario);
+  margin: 0;
+}
+
 .selectors {
   display: flex;
   gap: var(--spacing-md);

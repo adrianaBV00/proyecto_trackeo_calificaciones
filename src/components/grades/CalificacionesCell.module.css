@@ -5,74 +5,110 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 60px;
-  min-height: 40px;
-  border-radius: 8px;
+  min-width: 64px;
+  min-height: 44px;
+  border-radius: 10px;
   font-family: var(--font-family, 'Poppins', sans-serif);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   text-align: center;
-  cursor: default;
-  transition: background-color 0.2s ease;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.15s ease;
   user-select: none;
 }
 
-/* Color por umbrales */
+.celda:hover {
+  transform: scale(1.04);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.celda:focus-visible {
+  outline: 3px solid var(--color-acento, #F5A623);
+  outline-offset: 2px;
+}
+
+/* Color por umbrales — Colores más saturados y diferenciados */
 .celdaVerde {
-  background-color: #dcfce7;
+  background-color: #bbf7d0;
+  color: #166534;
 }
 
 .celdaAmarillo {
-  background-color: #fef3c7;
+  background-color: #fde68a;
+  color: #92400e;
 }
 
 .celdaRojo {
-  background-color: #fee2e2;
+  background-color: #fecaca;
+  color: #991b1b;
 }
 
 .celdaNeutro {
   background-color: #f1f5f9;
+  color: var(--color-texto-secundario, #5A6A7E);
+}
+
+/* Celda vacía — invita a hacer clic */
+.celdaEmpty {
+  background-color: #f8fafc;
+  border: 2px dashed var(--color-borde, #E2E8F0);
+  color: var(--color-texto-secundario, #5A6A7E);
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.celdaEmpty:hover {
+  border-color: var(--color-primario, #1B3A5C);
+  background-color: rgba(27, 58, 92, 0.03);
 }
 
 /* Valor en modo lectura */
 .valor {
-  padding: 4px 8px;
+  padding: 6px 10px;
   width: 100%;
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: 10px;
 }
 
-/* Input en modo edición */
+/* Input en modo edición — más grande y visible */
 .input {
   width: 100%;
   height: 100%;
-  min-height: 40px;
-  min-width: 60px;
+  min-height: 44px;
+  min-width: 64px;
   text-align: center;
   font-family: var(--font-family, 'Poppins', sans-serif);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 700;
   color: var(--color-texto, #1A2332);
   background: #fff;
-  border: 2px solid var(--color-primario, #1B3A5C);
-  border-radius: 8px;
+  border: 2.5px solid var(--color-primario, #1B3A5C);
+  border-radius: 10px;
   outline: none;
-  box-shadow: 0 0 0 3px rgba(27, 58, 92, 0.15);
+  box-shadow: 0 0 0 4px rgba(27, 58, 92, 0.12), 0 4px 12px rgba(0, 0, 0, 0.1);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  /* Hide spinner arrows for number input */
+  -moz-appearance: textfield;
+}
+
+.input::-webkit-outer-spin-button,
+.input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 .input:focus {
-  border-color: var(--color-primario, #1B3A5C);
-  box-shadow: 0 0 0 3px rgba(27, 58, 92, 0.2);
+  border-color: var(--color-acento, #F5A623);
+  box-shadow: 0 0 0 4px rgba(245, 166, 35, 0.2), 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 /* Estado de error */
 .inputError {
   border-color: var(--color-peligro, #DC2626);
-  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+  box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.15);
   animation: shake 0.4s ease;
 }
 
@@ -104,7 +140,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: 10px;
   background: rgba(255, 255, 255, 0.5);
 }
 
@@ -119,4 +155,20 @@
 
 @keyframes spin {
   to { transform: rotate(360deg); }
+}
+
+/* Mobile — celdas más grandes para dedos gruesos */
+@media (max-width: 767px) {
+  .celda {
+    min-width: 56px;
+    min-height: 48px;
+    font-size: 16px;
+    border-radius: 12px;
+  }
+
+  .input {
+    font-size: 18px;
+    min-height: 48px;
+    border-radius: 12px;
+  }
 }

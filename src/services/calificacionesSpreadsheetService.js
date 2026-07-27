@@ -95,6 +95,63 @@ export function sortEvaluationsByCompleteness(evaluations, gradesCountMap, total
   });
 }
 
+/**
+ * Filtra evaluaciones por periodoId.
+ * Si periodoId es vacío/null/undefined, retorna todas las evaluaciones sin filtrar.
+ * @param {Array} evaluations - Lista de evaluaciones
+ * @param {string|null} periodoId - ID del periodo a filtrar
+ * @returns {Array} Evaluaciones filtradas
+ */
+export function filterEvaluationsByPeriodo(evaluations, periodoId) {
+  if (!periodoId) {
+    return evaluations;
+  }
+  return evaluations.filter(e => e.periodoId === periodoId);
+}
+
+/**
+ * Ordena estudiantes por numLista (ascendente o descendente). Estudiantes sin numLista van al final.
+ * @param {Array} students - Lista de estudiantes con campo `numLista`
+ * @param {'asc'|'desc'} direction - Dirección de ordenamiento
+ * @returns {Array} Lista ordenada (nueva referencia, no muta el original)
+ */
+export function sortStudentsByNumLista(students, direction) {
+  return [...students].sort((a, b) => {
+    const aNull = a.numLista === null || a.numLista === undefined;
+    const bNull = b.numLista === null || b.numLista === undefined;
+
+    // Nulls siempre al final independientemente de la dirección
+    if (aNull && bNull) return 0;
+    if (aNull) return 1;
+    if (bNull) return -1;
+
+    const comparison = a.numLista - b.numLista;
+    return direction === 'asc' ? comparison : -comparison;
+  });
+}
+
+/**
+ * Determina el icono de accesibilidad según el color de la celda.
+ * @param {'verde'|'amarillo'|'rojo'|'neutro'} color
+ * @returns {{ icon: string|null, label: string }}
+ *   - verde → { icon: '✓', label: 'dominio' }
+ *   - amarillo → { icon: '—', label: 'en desarrollo' }
+ *   - rojo → { icon: '▼', label: 'requiere apoyo' }
+ *   - neutro → { icon: null, label: '' }
+ */
+export function getAccessibilityIndicator(color) {
+  switch (color) {
+    case 'verde':
+      return { icon: '✓', label: 'dominio' };
+    case 'amarillo':
+      return { icon: '—', label: 'en desarrollo' };
+    case 'rojo':
+      return { icon: '▼', label: 'requiere apoyo' };
+    default:
+      return { icon: null, label: '' };
+  }
+}
+
 // ─── Funciones asíncronas (acceso a Dexie) ──────────────────────────────────────
 
 /**
@@ -122,7 +179,7 @@ export async function getFilteredSpreadsheetData(filters) {
     temas = await db.temas
       .where('grupoId')
       .equals(grupoId)
-      .and(t => t.asignaturaId === asignaturaId)
+      .and(t => String(t.asignaturaId) === asignaturaId)
       .toArray();
   } else {
     temas = await db.temas

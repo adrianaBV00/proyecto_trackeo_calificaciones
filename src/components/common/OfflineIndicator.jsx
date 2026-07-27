@@ -102,6 +102,11 @@ export default function OfflineIndicator() {
   const stateClass = styles[syncState];
   const isInteractive = syncState !== 'synced';
 
+  // No mostrar el indicador cuando todo está sincronizado — solo mostrar cuando hay info útil
+  if (syncState === 'synced') {
+    return null;
+  }
+
   return (
     <div className={styles.container} role="status" aria-live="polite">
       <div

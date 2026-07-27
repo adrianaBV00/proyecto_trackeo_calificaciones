@@ -625,3 +625,46 @@ export async function registrarPeriodosEnCalendario(periodos, cicloFechaInicio, 
 
   await db.eventosCalendario.bulkAdd(eventos);
 }
+
+/**
+ * Genera las fechas preset SEP para los 3 trimestres oficiales.
+ * Función pura.
+ * @param {number} mes - Mes actual (1-12)
+ * @param {number} anio - Año actual
+ * @returns {{
+ *   cicloAnioInicio: number,
+ *   tipoDivision: 'trimestre',
+ *   periodos: Array<{nombre: string, fechaInicio: string, fechaFin: string}>
+ * }}
+ */
+export function generarPresetSEP(mes, anio) {
+  // Determinar el año de inicio del ciclo escolar
+  // Si mes está entre agosto(8) y diciembre(12), el ciclo inicia en el año actual
+  // Si mes está entre enero(1) y julio(7), el ciclo inició el año anterior
+  const cicloAnioInicio = mes >= 8 ? anio : anio - 1;
+
+  // Generar fechas de los 3 trimestres SEP oficiales
+  const periodos = [
+    {
+      nombre: 'Trimestre 1',
+      fechaInicio: `${cicloAnioInicio}-09-01`,
+      fechaFin: `${cicloAnioInicio}-11-30`,
+    },
+    {
+      nombre: 'Trimestre 2',
+      fechaInicio: `${cicloAnioInicio}-12-01`,
+      fechaFin: `${cicloAnioInicio + 1}-03-31`,
+    },
+    {
+      nombre: 'Trimestre 3',
+      fechaInicio: `${cicloAnioInicio + 1}-04-01`,
+      fechaFin: `${cicloAnioInicio + 1}-07-15`,
+    },
+  ];
+
+  return {
+    cicloAnioInicio,
+    tipoDivision: 'trimestre',
+    periodos,
+  };
+}

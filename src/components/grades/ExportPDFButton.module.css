@@ -1,0 +1,48 @@
+/* ExportPDFButton - CSS Module */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 1px solid var(--color-primario);
+  border-radius: var(--border-radius);
+  background: var(--color-primario);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 500;
+  color: #fff;
+  cursor: pointer;
+  transition: background-color var(--transition-fast),
+              border-color var(--transition-fast),
+              opacity var(--transition-fast),
+              box-shadow var(--transition-fast);
+  user-select: none;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--color-primario-hover, #152d48);
+  border-color: var(--color-primario-hover, #152d48);
+  box-shadow: var(--shadow);
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--color-acento);
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+
+.label {
+  white-space: nowrap;
+}

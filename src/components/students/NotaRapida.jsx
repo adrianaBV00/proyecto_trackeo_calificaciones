@@ -141,7 +141,11 @@ export default function NotaRapida({
   const containerClass = mode === 'timeline' ? styles.timelineContainer : styles.popoverContainer;
 
   return (
-    <div className={containerClass} role="dialog" aria-label={`Notas de ${nombreEstudiante}`}>
+    <>
+      {mode === 'popover' && (
+        <div className={styles.overlay} onClick={onClose} aria-hidden="true" />
+      )}
+      <div className={containerClass} role="dialog" aria-label={`Notas de ${nombreEstudiante}`}>
       {/* Header */}
       <div className={styles.header}>
         <div className={styles.headerTitle}>
@@ -327,6 +331,7 @@ export default function NotaRapida({
           ))}
       </div>
     </div>
+    </>
   );
 }
 

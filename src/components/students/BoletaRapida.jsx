@@ -65,7 +65,7 @@ function descargarPDF(data) {
   doc.text(`Asistencia: ${data.asistencia}%`, 20, y);
   y += 10;
 
-  // Tabla de temas
+  // Tabla de asignaturas
   const tableData = data.temas.map(tema => [
     tema.nombre,
     tema.promedio !== null ? String(tema.promedio) : '—',
@@ -74,7 +74,7 @@ function descargarPDF(data) {
 
   doc.autoTable({
     startY: y,
-    head: [['Tema', 'Promedio', 'Nivel']],
+    head: [['Asignatura', 'Promedio', 'Nivel']],
     body: tableData,
     theme: 'striped',
     headStyles: { fillColor: [27, 58, 92], textColor: 255, fontStyle: 'bold' },
@@ -187,12 +187,12 @@ export default function BoletaRapida({ studentId, groupId, onClose }) {
         </div>
         <div className={styles.summaryCard}>
           <span className={styles.summaryValue}>{data.temas.length}</span>
-          <span className={styles.summaryLabel}>Temas</span>
+          <span className={styles.summaryLabel}>Materias</span>
         </div>
       </div>
 
-      {/* Lista de temas con promedios */}
-      <ul className={styles.temasList} aria-label="Temas con promedios">
+      {/* Lista de asignaturas/temas con promedios */}
+      <ul className={styles.temasList} aria-label="Asignaturas con promedios">
         {data.temas.map((tema) => {
           const config = tema.nivel ? NIVEL_CONFIG[tema.nivel] : null;
           const NivelIcon = config?.icon || CheckCircle;
