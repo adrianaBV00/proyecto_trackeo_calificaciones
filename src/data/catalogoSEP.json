@@ -1,0 +1,464 @@
+[
+  {
+    "id": "ae-1-esp-1",
+    "grado": "1°",
+    "asignatura": "Español",
+    "bloque": "Bloque I",
+    "descripcion": "Identifica la función de los textos instructivos y emplea marcas gráficas como ordenación y viñetas."
+  },
+  {
+    "id": "ae-1-esp-2",
+    "grado": "1°",
+    "asignatura": "Español",
+    "bloque": "Bloque II",
+    "descripcion": "Escribe textos sencillos para describir personas, animales, plantas u objetos de su entorno."
+  },
+  {
+    "id": "ae-1-mat-1",
+    "grado": "1°",
+    "asignatura": "Matemáticas",
+    "bloque": "Bloque I",
+    "descripcion": "Lee, escribe y ordena números naturales hasta 100 y resuelve problemas de suma y resta."
+  },
+  {
+    "id": "ae-1-mat-2",
+    "grado": "1°",
+    "asignatura": "Matemáticas",
+    "bloque": "Bloque III",
+    "descripcion": "Identifica y describe figuras geométricas por el número de lados y vértices."
+  },
+  {
+    "id": "ae-1-cm-1",
+    "grado": "1°",
+    "asignatura": "Conocimiento del Medio",
+    "bloque": "Bloque I",
+    "descripcion": "Reconoce sus características personales y las de sus compañeros como parte de su identidad."
+  },
+  {
+    "id": "ae-1-cm-2",
+    "grado": "1°",
+    "asignatura": "Conocimiento del Medio",
+    "bloque": "Bloque II",
+    "descripcion": "Describe y registra cambios en la naturaleza a partir de lo que observa en su entorno."
+  },
+  {
+    "id": "ae-1-fce-1",
+    "grado": "1°",
+    "asignatura": "Formación Cívica y Ética",
+    "bloque": "Bloque I",
+    "descripcion": "Reconoce sus cualidades y las de sus compañeros y favorece el respeto y la convivencia."
+  },
+  {
+    "id": "ae-1-art-1",
+    "grado": "1°",
+    "asignatura": "Educación Artística",
+    "bloque": "Bloque II",
+    "descripcion": "Distingue los elementos básicos de las artes visuales para expresarse a través del dibujo."
+  },
+  {
+    "id": "ae-1-ef-1",
+    "grado": "1°",
+    "asignatura": "Educación Física",
+    "bloque": "Bloque I",
+    "descripcion": "Reconoce las distintas partes de su cuerpo y practica movimientos locomotores básicos."
+  },
+  {
+    "id": "ae-2-esp-1",
+    "grado": "2°",
+    "asignatura": "Español",
+    "bloque": "Bloque I",
+    "descripcion": "Registra datos de fuentes orales mediante notas y utiliza la información para escribir textos."
+  },
+  {
+    "id": "ae-2-esp-2",
+    "grado": "2°",
+    "asignatura": "Español",
+    "bloque": "Bloque III",
+    "descripcion": "Narra con fluidez y entonación leyendas conocidas empleando recursos prosódicos."
+  },
+  {
+    "id": "ae-2-mat-1",
+    "grado": "2°",
+    "asignatura": "Matemáticas",
+    "bloque": "Bloque I",
+    "descripcion": "Lee, escribe y ordena números naturales hasta 1000 y resuelve problemas de suma y resta con reagrupación."
+  },
+  {
+    "id": "ae-2-mat-2",
+    "grado": "2°",
+    "asignatura": "Matemáticas",
+    "bloque": "Bloque II",
+    "descripcion": "Resuelve problemas de multiplicación con arreglos rectangulares y suma iterada."
+  },
+  {
+    "id": "ae-2-cm-1",
+    "grado": "2°",
+    "asignatura": "Conocimiento del Medio",
+    "bloque": "Bloque I",
+    "descripcion": "Describe cambios y permanencias en los juegos, las actividades y la vida cotidiana en su comunidad."
+  },
+  {
+    "id": "ae-2-cm-2",
+    "grado": "2°",
+    "asignatura": "Conocimiento del Medio",
+    "bloque": "Bloque III",
+    "descripcion": "Clasifica animales y plantas de su entorno según sus características observables."
+  },
+  {
+    "id": "ae-2-fce-1",
+    "grado": "2°",
+    "asignatura": "Formación Cívica y Ética",
+    "bloque": "Bloque II",
+    "descripcion": "Identifica y pone en práctica reglas y acuerdos que regulan la convivencia en el aula."
+  },
+  {
+    "id": "ae-2-art-1",
+    "grado": "2°",
+    "asignatura": "Educación Artística",
+    "bloque": "Bloque I",
+    "descripcion": "Crea secuencias de movimiento utilizando niveles y direcciones en el espacio general."
+  },
+  {
+    "id": "ae-2-ef-1",
+    "grado": "2°",
+    "asignatura": "Educación Física",
+    "bloque": "Bloque III",
+    "descripcion": "Adapta sus habilidades motrices en juegos cooperativos para resolver situaciones de movimiento."
+  },
+  {
+    "id": "ae-3-esp-1",
+    "grado": "3°",
+    "asignatura": "Español",
+    "bloque": "Bloque I",
+    "descripcion": "Elabora el reglamento para el servicio de la biblioteca del salón y participa en su aplicación."
+  },
+  {
+    "id": "ae-3-esp-2",
+    "grado": "3°",
+    "asignatura": "Español",
+    "bloque": "Bloque II",
+    "descripcion": "Escribe un relato autobiográfico usando palabras y expresiones que indican sucesión temporal."
+  },
+  {
+    "id": "ae-3-mat-1",
+    "grado": "3°",
+    "asignatura": "Matemáticas",
+    "bloque": "Bloque I",
+    "descripcion": "Resuelve problemas que impliquen la lectura y el uso del reloj y el calendario."
+  },
+  {
+    "id": "ae-3-mat-2",
+    "grado": "3°",
+    "asignatura": "Matemáticas",
+    "bloque": "Bloque III",
+    "descripcion": "Identifica fracciones de magnitudes continuas y resuelve problemas de reparto."
+  },
+  {
+    "id": "ae-3-cn-1",
+    "grado": "3°",
+    "asignatura": "Ciencias Naturales",
+    "bloque": "Bloque I",
+    "descripcion": "Argumenta la importancia del consumo diario de alimentos de los tres grupos del Plato del Bien Comer."
+  },
+  {
+    "id": "ae-3-cn-2",
+    "grado": "3°",
+    "asignatura": "Ciencias Naturales",
+    "bloque": "Bloque II",
+    "descripcion": "Describe cómo los seres humanos transformamos la naturaleza al obtener recursos para nutrirnos y protegernos."
+  },
+  {
+    "id": "ae-3-hist-1",
+    "grado": "3°",
+    "asignatura": "Historia",
+    "bloque": "Bloque I",
+    "descripcion": "Ordena cronológicamente los principales acontecimientos de la historia de su entidad desde sus orígenes."
+  },
+  {
+    "id": "ae-3-geo-1",
+    "grado": "3°",
+    "asignatura": "Geografía",
+    "bloque": "Bloque I",
+    "descripcion": "Localiza los límites territoriales de su entidad y municipio en mapas de México."
+  },
+  {
+    "id": "ae-3-fce-1",
+    "grado": "3°",
+    "asignatura": "Formación Cívica y Ética",
+    "bloque": "Bloque I",
+    "descripcion": "Aprecia las características físicas, emocionales y culturales que le dan singularidad."
+  },
+  {
+    "id": "ae-3-art-1",
+    "grado": "3°",
+    "asignatura": "Educación Artística",
+    "bloque": "Bloque III",
+    "descripcion": "Produce con diferentes herramientas y materiales un objeto tridimensional."
+  },
+  {
+    "id": "ae-3-ef-1",
+    "grado": "3°",
+    "asignatura": "Educación Física",
+    "bloque": "Bloque II",
+    "descripcion": "Controla su cuerpo en movimientos de locomoción, manipulación y estabilidad en juegos."
+  },
+  {
+    "id": "ae-4-esp-1",
+    "grado": "4°",
+    "asignatura": "Español",
+    "bloque": "Bloque I",
+    "descripcion": "Formula preguntas para guiar la búsqueda de información e identifica datos relevantes en fuentes."
+  },
+  {
+    "id": "ae-4-esp-2",
+    "grado": "4°",
+    "asignatura": "Español",
+    "bloque": "Bloque II",
+    "descripcion": "Escribe narraciones con párrafos de descripción y diálogo usando signos de puntuación convencionales."
+  },
+  {
+    "id": "ae-4-mat-1",
+    "grado": "4°",
+    "asignatura": "Matemáticas",
+    "bloque": "Bloque I",
+    "descripcion": "Resuelve problemas que impliquen multiplicar o dividir números naturales utilizando el algoritmo convencional."
+  },
+  {
+    "id": "ae-4-mat-2",
+    "grado": "4°",
+    "asignatura": "Matemáticas",
+    "bloque": "Bloque II",
+    "descripcion": "Identifica y genera fracciones equivalentes y compara fracciones con distinto denominador."
+  },
+  {
+    "id": "ae-4-cn-1",
+    "grado": "4°",
+    "asignatura": "Ciencias Naturales",
+    "bloque": "Bloque I",
+    "descripcion": "Explica la reproducción vivípara y ovípara de los animales y su relación con el medio."
+  },
+  {
+    "id": "ae-4-cn-2",
+    "grado": "4°",
+    "asignatura": "Ciencias Naturales",
+    "bloque": "Bloque III",
+    "descripcion": "Describe los efectos de la fuerza en los objetos y reconoce la fuerza de gravedad."
+  },
+  {
+    "id": "ae-4-hist-1",
+    "grado": "4°",
+    "asignatura": "Historia",
+    "bloque": "Bloque II",
+    "descripcion": "Ubica temporal y espacialmente las culturas mesoamericanas y explica sus principales características."
+  },
+  {
+    "id": "ae-4-geo-1",
+    "grado": "4°",
+    "asignatura": "Geografía",
+    "bloque": "Bloque I",
+    "descripcion": "Reconoce la distribución de las principales formas de relieve, volcanes y regiones sísmicas en México."
+  },
+  {
+    "id": "ae-4-fce-1",
+    "grado": "4°",
+    "asignatura": "Formación Cívica y Ética",
+    "bloque": "Bloque III",
+    "descripcion": "Identifica los beneficios de la convivencia democrática y participa en la toma de decisiones colectivas."
+  },
+  {
+    "id": "ae-4-art-1",
+    "grado": "4°",
+    "asignatura": "Educación Artística",
+    "bloque": "Bloque I",
+    "descripcion": "Interpreta una pieza musical utilizando flauta dulce con notas de la escala de do mayor."
+  },
+  {
+    "id": "ae-4-ef-1",
+    "grado": "4°",
+    "asignatura": "Educación Física",
+    "bloque": "Bloque I",
+    "descripcion": "Diseña estrategias de juego en equipos aplicando la lógica del pensamiento táctico."
+  },
+  {
+    "id": "ae-5-esp-1",
+    "grado": "5°",
+    "asignatura": "Español",
+    "bloque": "Bloque I",
+    "descripcion": "Identifica la organización de un texto expositivo y elabora resúmenes con ideas principales."
+  },
+  {
+    "id": "ae-5-esp-2",
+    "grado": "5°",
+    "asignatura": "Español",
+    "bloque": "Bloque III",
+    "descripcion": "Escribe poemas usando aliteración, repetición y rima para crear efectos sonoros."
+  },
+  {
+    "id": "ae-5-mat-1",
+    "grado": "5°",
+    "asignatura": "Matemáticas",
+    "bloque": "Bloque I",
+    "descripcion": "Resuelve problemas de conversión entre fracciones, números decimales y porcentajes."
+  },
+  {
+    "id": "ae-5-mat-2",
+    "grado": "5°",
+    "asignatura": "Matemáticas",
+    "bloque": "Bloque II",
+    "descripcion": "Calcula el perímetro y el área de triángulos y cuadriláteros mediante fórmulas convencionales."
+  },
+  {
+    "id": "ae-5-cn-1",
+    "grado": "5°",
+    "asignatura": "Ciencias Naturales",
+    "bloque": "Bloque I",
+    "descripcion": "Analiza sus hábitos de alimentación y los compara con las recomendaciones de una dieta correcta."
+  },
+  {
+    "id": "ae-5-cn-2",
+    "grado": "5°",
+    "asignatura": "Ciencias Naturales",
+    "bloque": "Bloque III",
+    "descripcion": "Describe el ciclo del agua y lo relaciona con su distribución en el planeta y su importancia para la vida."
+  },
+  {
+    "id": "ae-5-hist-1",
+    "grado": "5°",
+    "asignatura": "Historia",
+    "bloque": "Bloque I",
+    "descripcion": "Ubica los principales acontecimientos del poblamiento de América y las primeras civilizaciones."
+  },
+  {
+    "id": "ae-5-hist-2",
+    "grado": "5°",
+    "asignatura": "Historia",
+    "bloque": "Bloque III",
+    "descripcion": "Explica las causas y consecuencias de la expansión europea hacia América en los siglos XV y XVI."
+  },
+  {
+    "id": "ae-5-geo-1",
+    "grado": "5°",
+    "asignatura": "Geografía",
+    "bloque": "Bloque II",
+    "descripcion": "Distingue la distribución y dinámica de las aguas oceánicas y continentales en la Tierra."
+  },
+  {
+    "id": "ae-5-fce-1",
+    "grado": "5°",
+    "asignatura": "Formación Cívica y Ética",
+    "bloque": "Bloque II",
+    "descripcion": "Reconoce situaciones de discriminación e inequidad y propone acciones para prevenirlas."
+  },
+  {
+    "id": "ae-5-art-1",
+    "grado": "5°",
+    "asignatura": "Educación Artística",
+    "bloque": "Bloque II",
+    "descripcion": "Realiza una composición pictórica empleando técnicas de perspectiva y profundidad."
+  },
+  {
+    "id": "ae-5-ef-1",
+    "grado": "5°",
+    "asignatura": "Educación Física",
+    "bloque": "Bloque III",
+    "descripcion": "Propone y participa en juegos modificados aplicando reglas acordadas colectivamente."
+  },
+  {
+    "id": "ae-6-esp-1",
+    "grado": "6°",
+    "asignatura": "Español",
+    "bloque": "Bloque I",
+    "descripcion": "Elabora guiones de radio que integren noticias, entrevistas y reportajes sobre temas de interés."
+  },
+  {
+    "id": "ae-6-esp-2",
+    "grado": "6°",
+    "asignatura": "Español",
+    "bloque": "Bloque III",
+    "descripcion": "Escribe un reportaje sobre su localidad integrando datos obtenidos de diversas fuentes."
+  },
+  {
+    "id": "ae-6-mat-1",
+    "grado": "6°",
+    "asignatura": "Matemáticas",
+    "bloque": "Bloque I",
+    "descripcion": "Resuelve problemas aditivos con números fraccionarios o decimales empleando los algoritmos convencionales."
+  },
+  {
+    "id": "ae-6-mat-2",
+    "grado": "6°",
+    "asignatura": "Matemáticas",
+    "bloque": "Bloque II",
+    "descripcion": "Explica las características de prismas, pirámides y cuerpos redondos y calcula su volumen."
+  },
+  {
+    "id": "ae-6-cn-1",
+    "grado": "6°",
+    "asignatura": "Ciencias Naturales",
+    "bloque": "Bloque I",
+    "descripcion": "Explica el funcionamiento integral del cuerpo humano a partir de la interacción de los sistemas."
+  },
+  {
+    "id": "ae-6-cn-2",
+    "grado": "6°",
+    "asignatura": "Ciencias Naturales",
+    "bloque": "Bloque II",
+    "descripcion": "Evalúa los efectos de las acciones humanas sobre el medio ambiente y propone alternativas sustentables."
+  },
+  {
+    "id": "ae-6-hist-1",
+    "grado": "6°",
+    "asignatura": "Historia",
+    "bloque": "Bloque I",
+    "descripcion": "Reconoce las causas y consecuencias de la Independencia de México y las compara con otros movimientos."
+  },
+  {
+    "id": "ae-6-hist-2",
+    "grado": "6°",
+    "asignatura": "Historia",
+    "bloque": "Bloque III",
+    "descripcion": "Describe los cambios económicos, políticos y sociales durante el Porfiriato y la Revolución Mexicana."
+  },
+  {
+    "id": "ae-6-geo-1",
+    "grado": "6°",
+    "asignatura": "Geografía",
+    "bloque": "Bloque I",
+    "descripcion": "Analiza la distribución de la población mundial y las causas y consecuencias de la migración."
+  },
+  {
+    "id": "ae-6-geo-2",
+    "grado": "6°",
+    "asignatura": "Geografía",
+    "bloque": "Bloque III",
+    "descripcion": "Compara la calidad de vida de los países a partir de indicadores económicos y sociales."
+  },
+  {
+    "id": "ae-6-fce-1",
+    "grado": "6°",
+    "asignatura": "Formación Cívica y Ética",
+    "bloque": "Bloque I",
+    "descripcion": "Analiza la importancia de los derechos humanos y su aplicación en la vida cotidiana."
+  },
+  {
+    "id": "ae-6-fce-2",
+    "grado": "6°",
+    "asignatura": "Formación Cívica y Ética",
+    "bloque": "Bloque III",
+    "descripcion": "Identifica los mecanismos de participación ciudadana y las funciones de las autoridades democráticas."
+  },
+  {
+    "id": "ae-6-art-1",
+    "grado": "6°",
+    "asignatura": "Educación Artística",
+    "bloque": "Bloque I",
+    "descripcion": "Crea una obra teatral breve integrando elementos de expresión corporal, voz y escenografía."
+  },
+  {
+    "id": "ae-6-ef-1",
+    "grado": "6°",
+    "asignatura": "Educación Física",
+    "bloque": "Bloque II",
+    "descripcion": "Diseña un plan de activación física personal considerando frecuencia, duración e intensidad."
+  }
+]

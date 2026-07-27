@@ -1,0 +1,184 @@
+/* EvidenciaUpload - CSS Module */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.previewSection {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.thumbnail {
+  width: 80px;
+  height: 80px;
+  border-radius: var(--border-radius-sm);
+  object-fit: cover;
+  border: 2px solid var(--color-borde);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.thumbnail:hover {
+  border-color: var(--color-primario);
+  transform: scale(1.03);
+}
+
+.thumbnail:focus-visible {
+  outline: 3px solid var(--color-acento);
+  outline-offset: 2px;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.uploadButton {
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 600;
+  color: var(--color-primario);
+  background: rgba(27, 58, 92, 0.06);
+  border: 2px dashed var(--color-borde);
+  border-radius: var(--border-radius-sm);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.uploadButton:hover {
+  background: rgba(27, 58, 92, 0.1);
+  border-color: var(--color-primario);
+}
+
+.uploadButton:focus-visible {
+  outline: 3px solid var(--color-acento);
+  outline-offset: 2px;
+}
+
+.uploadButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.enlargeButton {
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 500;
+  color: var(--color-texto-secundario);
+  background: transparent;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--border-radius-sm);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.enlargeButton:hover {
+  background: rgba(27, 58, 92, 0.04);
+  color: var(--color-primario);
+}
+
+.enlargeButton:focus-visible {
+  outline: 3px solid var(--color-acento);
+  outline-offset: 2px;
+}
+
+.hiddenInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.compressingLabel {
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-alerta);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.errorMessage {
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-peligro);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Modal overlay for enlarged image */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: var(--spacing-lg);
+}
+
+.overlayImage {
+  max-width: 90vw;
+  max-height: 90vh;
+  border-radius: var(--border-radius);
+  object-fit: contain;
+}
+
+.closeButton {
+  position: absolute;
+  top: var(--spacing-md);
+  right: var(--spacing-md);
+  min-width: var(--min-touch-target);
+  min-height: var(--min-touch-target);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.9);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--color-texto);
+  transition: background-color var(--transition-fast);
+}
+
+.closeButton:hover {
+  background: #fff;
+}
+
+.closeButton:focus-visible {
+  outline: 3px solid var(--color-acento);
+  outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  .previewSection {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}

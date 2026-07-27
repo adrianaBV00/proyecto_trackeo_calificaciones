@@ -1,0 +1,60 @@
+[
+  {
+    "id": "plantilla-tarea",
+    "nombre": "Tarea entregada",
+    "esPlantilla": true,
+    "items": [
+      "Entregó la tarea completa",
+      "La tarea está limpia y ordenada",
+      "Siguió las instrucciones correctamente",
+      "Incluyó nombre y fecha"
+    ]
+  },
+  {
+    "id": "plantilla-materiales",
+    "nombre": "Materiales completos",
+    "esPlantilla": true,
+    "items": [
+      "Cuaderno de la materia",
+      "Libro de texto",
+      "Lápiz y borrador",
+      "Colores o plumones",
+      "Pegamento y tijeras"
+    ]
+  },
+  {
+    "id": "plantilla-uniforme",
+    "nombre": "Uniforme completo",
+    "esPlantilla": true,
+    "items": [
+      "Playera o camisa del uniforme",
+      "Pantalón o falda del uniforme",
+      "Zapatos adecuados",
+      "Cabello recogido (si aplica)",
+      "Sin accesorios no permitidos"
+    ]
+  },
+  {
+    "id": "plantilla-firma-padres",
+    "nombre": "Firma de padres",
+    "esPlantilla": true,
+    "items": [
+      "Circular firmada",
+      "Boleta firmada",
+      "Aviso de reunión firmado",
+      "Permiso firmado"
+    ]
+  },
+  {
+    "id": "plantilla-libros",
+    "nombre": "Libros del día",
+    "esPlantilla": true,
+    "items": [
+      "Libro de Español",
+      "Libro de Matemáticas",
+      "Libro de la materia correspondiente",
+      "Cuaderno de trabajo",
+      "Atlas o material complementario"
+    ]
+  }
+]

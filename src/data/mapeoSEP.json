@@ -1,0 +1,110 @@
+{
+  "asignaturas": [
+    {
+      "id": "lengua-materna",
+      "nombre": "Lengua Materna (Español)",
+      "abreviatura": "ESP",
+      "grados": [1, 2, 3, 4, 5, 6]
+    },
+    {
+      "id": "matematicas",
+      "nombre": "Matemáticas",
+      "abreviatura": "MAT",
+      "grados": [1, 2, 3, 4, 5, 6]
+    },
+    {
+      "id": "conocimiento-medio",
+      "nombre": "Conocimiento del Medio",
+      "abreviatura": "CM",
+      "grados": [1, 2]
+    },
+    {
+      "id": "ciencias-naturales",
+      "nombre": "Ciencias Naturales y Tecnología",
+      "abreviatura": "CN",
+      "grados": [3, 4, 5, 6]
+    },
+    {
+      "id": "historias-paisajes",
+      "nombre": "Historias, Paisajes y Convivencia",
+      "abreviatura": "HPC",
+      "grados": [1, 2]
+    },
+    {
+      "id": "historia",
+      "nombre": "Historia",
+      "abreviatura": "HIS",
+      "grados": [3, 4, 5, 6]
+    },
+    {
+      "id": "formacion-civica",
+      "nombre": "Formación Cívica y Ética",
+      "abreviatura": "FCE",
+      "grados": [1, 2, 3, 4, 5, 6]
+    },
+    {
+      "id": "artes",
+      "nombre": "Artes",
+      "abreviatura": "ART",
+      "grados": [1, 2, 3, 4, 5, 6]
+    },
+    {
+      "id": "educacion-fisica",
+      "nombre": "Educación Física",
+      "abreviatura": "EF",
+      "grados": [1, 2, 3, 4, 5, 6]
+    },
+    {
+      "id": "educacion-socioemocional",
+      "nombre": "Educación Socioemocional",
+      "abreviatura": "ESE",
+      "grados": [1, 2, 3, 4, 5, 6]
+    }
+  ],
+  "indicadoresSISAT": [
+    {
+      "id": "lectura-velocidad",
+      "nombre": "Velocidad de lectura",
+      "unidad": "palabras por minuto",
+      "niveles": {
+        "requiere_apoyo": "Debajo del nivel esperado",
+        "en_desarrollo": "Se acerca al nivel esperado",
+        "nivel_esperado": "Nivel esperado",
+        "avanzado": "Avanzado"
+      }
+    },
+    {
+      "id": "lectura-comprension",
+      "nombre": "Comprensión lectora",
+      "unidad": "nivel",
+      "niveles": {
+        "requiere_apoyo": "Requiere apoyo",
+        "en_desarrollo": "En desarrollo",
+        "nivel_esperado": "Nivel esperado",
+        "avanzado": "Avanzado"
+      }
+    },
+    {
+      "id": "escritura",
+      "nombre": "Producción de textos escritos",
+      "unidad": "nivel",
+      "niveles": {
+        "requiere_apoyo": "Requiere apoyo",
+        "en_desarrollo": "En desarrollo",
+        "nivel_esperado": "Nivel esperado",
+        "avanzado": "Avanzado"
+      }
+    },
+    {
+      "id": "calculo-mental",
+      "nombre": "Cálculo mental",
+      "unidad": "aciertos",
+      "niveles": {
+        "requiere_apoyo": "Requiere apoyo",
+        "en_desarrollo": "En desarrollo",
+        "nivel_esperado": "Nivel esperado",
+        "avanzado": "Avanzado"
+      }
+    }
+  ]
+}

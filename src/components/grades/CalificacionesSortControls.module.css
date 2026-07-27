@@ -1,0 +1,65 @@
+/* CalificacionesSortControls - CSS Module */
+
+.container {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) 0;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-texto-secundario);
+  margin-right: var(--spacing-xs);
+}
+
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--border-radius-sm);
+  background: transparent;
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 500;
+  color: var(--color-texto);
+  cursor: pointer;
+  transition: background-color var(--transition-fast),
+              color var(--transition-fast),
+              border-color var(--transition-fast);
+  user-select: none;
+}
+
+.sortButton:hover:not(.active) {
+  background: var(--color-superficie-hover);
+  border-color: var(--color-borde-hover);
+}
+
+.sortButton:focus-visible {
+  outline: 3px solid var(--color-acento);
+  outline-offset: 2px;
+}
+
+.active {
+  background: var(--color-primario);
+  color: #fff;
+  border-color: var(--color-primario);
+}
+
+.active:hover {
+  background: var(--color-primario-hover);
+  border-color: var(--color-primario-hover);
+}
+
+.directionIcon {
+  display: inline-flex;
+  align-items: center;
+  font-size: 16px;
+  line-height: 1;
+}

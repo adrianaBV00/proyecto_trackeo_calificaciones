@@ -1,0 +1,53 @@
+/* PeriodoSelector Component - CSS Module */
+
+.container {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  flex-wrap: wrap;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border: 2px solid var(--color-borde);
+  border-radius: var(--border-radius);
+  background-color: var(--color-fondo);
+  color: var(--color-primario);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+  white-space: nowrap;
+  line-height: var(--line-height-base);
+}
+
+.chip:hover {
+  border-color: var(--color-acento);
+}
+
+.chip:focus-visible {
+  outline: 3px solid var(--color-acento);
+  outline-offset: 2px;
+}
+
+.chip:active {
+  transform: scale(0.97);
+}
+
+.active {
+  background-color: var(--color-acento);
+  border-color: var(--color-acento);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.active:hover {
+  border-color: var(--color-acento);
+  opacity: 0.9;
+}

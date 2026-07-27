@@ -1,0 +1,194 @@
+/* RubricaViewer - Vista de criterios y niveles de desempeño */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  color: var(--color-primario);
+}
+
+.titulo {
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: var(--font-weight-titulo);
+  color: var(--color-texto);
+  margin: 0;
+}
+
+.subtitulo {
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: var(--color-texto-secundario);
+  margin: 0;
+}
+
+.grid {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--border-radius);
+  overflow: hidden;
+}
+
+.headerRow {
+  display: grid;
+  grid-template-columns: 1.5fr repeat(4, 1fr);
+  background-color: var(--color-primario);
+}
+
+.headerCell {
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  text-align: center;
+}
+
+.criterioHeader {
+  text-align: left;
+}
+
+.criterioRow {
+  display: grid;
+  grid-template-columns: 1.5fr repeat(4, 1fr);
+  border-top: 1px solid var(--color-borde);
+}
+
+.criterioRow:nth-child(even) {
+  background-color: var(--color-fondo);
+}
+
+.criterioNombre {
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 600;
+  color: var(--color-texto);
+  display: flex;
+  align-items: center;
+}
+
+.descriptorCell {
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: var(--color-texto);
+  line-height: var(--line-height-base);
+  border-left: 1px solid var(--color-borde);
+}
+
+/* Colores de nivel por borde superior */
+.nivel4 {
+  border-top: 3px solid var(--color-exito);
+}
+
+.nivel3 {
+  border-top: 3px solid var(--color-primario);
+}
+
+.nivel2 {
+  border-top: 3px solid var(--color-alerta);
+}
+
+.nivel1 {
+  border-top: 3px solid var(--color-peligro);
+}
+
+/* En las celdas descriptoras, aplicamos un fondo sutil */
+.descriptorCell.nivel4 {
+  border-top: none;
+  background-color: rgba(22, 163, 74, 0.04);
+}
+
+.descriptorCell.nivel3 {
+  border-top: none;
+  background-color: rgba(27, 58, 92, 0.04);
+}
+
+.descriptorCell.nivel2 {
+  border-top: none;
+  background-color: rgba(233, 154, 30, 0.04);
+}
+
+.descriptorCell.nivel1 {
+  border-top: none;
+  background-color: rgba(220, 38, 38, 0.04);
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xl);
+  color: var(--color-texto-secundario);
+}
+
+.emptyText {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto-secundario);
+  margin: 0;
+}
+
+/* Responsive: en móvil, cambiar a layout vertical por criterio */
+@media (max-width: 768px) {
+  .headerRow {
+    display: none;
+  }
+
+  .criterioRow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    grid-template-columns: unset;
+  }
+
+  .criterioNombre {
+    background-color: var(--color-primario);
+    color: #fff;
+    border-radius: 0;
+    padding: var(--spacing-sm) var(--spacing-md);
+  }
+
+  .descriptorCell {
+    border-left: none;
+    border-top: 1px solid var(--color-borde);
+    padding: var(--spacing-sm) var(--spacing-md);
+  }
+
+  .descriptorCell::before {
+    display: block;
+    font-weight: 600;
+    font-size: 12px;
+    margin-bottom: var(--spacing-xs);
+  }
+
+  .descriptorCell.nivel4::before {
+    content: 'IV Destacado';
+    color: var(--color-exito-texto);
+  }
+
+  .descriptorCell.nivel3::before {
+    content: 'III Satisfactorio';
+    color: var(--color-primario);
+  }
+
+  .descriptorCell.nivel2::before {
+    content: 'II En desarrollo';
+    color: var(--color-alerta-texto);
+  }
+
+  .descriptorCell.nivel1::before {
+    content: 'I Requiere apoyo';
+    color: var(--color-peligro-texto);
+  }
+}

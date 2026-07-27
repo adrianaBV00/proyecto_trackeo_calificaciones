@@ -1,0 +1,37 @@
+[
+  {
+    "id": "plantilla-1",
+    "titulo": "Felicitaciones por su esfuerzo",
+    "contenido": "Estimada familia de {nombre}: Queremos reconocer el esfuerzo y dedicación que {nombre} ha mostrado en clase. Su promedio actual es de {promedio} y su asistencia es del {asistencia}%. ¡Felicitaciones por su esfuerzo! Sigamos trabajando juntos.",
+    "categoria": "positiva",
+    "icono": "Trophy"
+  },
+  {
+    "id": "plantilla-2",
+    "titulo": "Va muy bien, sigan así",
+    "contenido": "Estimada familia de {nombre}: Nos complace informarles que {nombre} va muy bien en {tema}. Su promedio es de {promedio} y asiste regularmente ({asistencia}%). ¡Sigan así! Su apoyo en casa es fundamental.",
+    "categoria": "positiva",
+    "icono": "Star"
+  },
+  {
+    "id": "plantilla-3",
+    "titulo": "Necesita practicar más",
+    "contenido": "Estimada familia de {nombre}: Hemos observado que {nombre} necesita practicar más en {tema}. Su promedio actual es {promedio}. Les pedimos apoyar con ejercicios en casa. Estamos seguros de que con práctica mejorará. Su asistencia es del {asistencia}%.",
+    "categoria": "mejora",
+    "icono": "BookOpen"
+  },
+  {
+    "id": "plantilla-4",
+    "titulo": "Su conducta ha mejorado",
+    "contenido": "Estimada familia de {nombre}: Queremos compartirles que la conducta de {nombre} ha mejorado notablemente. Se muestra más participativo/a y respetuoso/a con sus compañeros. Su promedio en {tema} es de {promedio} y su asistencia es del {asistencia}%. ¡Buen trabajo!",
+    "categoria": "positiva",
+    "icono": "HandsClapping"
+  },
+  {
+    "id": "plantilla-5",
+    "titulo": "Requiere apoyo urgente",
+    "contenido": "Estimada familia de {nombre}: Es importante informarles que {nombre} requiere apoyo urgente en {tema}. Su promedio actual es {promedio} y su asistencia es del {asistencia}%. Solicitamos una reunión para acordar estrategias de mejora. Juntos podemos ayudarle a avanzar.",
+    "categoria": "urgente",
+    "icono": "Warning"
+  }
+]

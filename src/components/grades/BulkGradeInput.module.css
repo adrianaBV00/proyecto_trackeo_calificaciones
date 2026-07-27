@@ -1,0 +1,252 @@
+/* BulkGradeInput — Registro masivo tipo spreadsheet */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  flex: 1;
+}
+
+.emptyState {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-xl);
+  color: var(--color-texto-secundario);
+  font-style: italic;
+  text-align: center;
+}
+
+/* Progress bar */
+.progressBar {
+  background: var(--color-fondo-card);
+  border-radius: var(--border-radius);
+  padding: var(--spacing-md);
+  box-shadow: var(--shadow);
+}
+
+.progressInfo {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-xs);
+}
+
+.progressText {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-texto);
+}
+
+.progressPercent {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-primario);
+}
+
+.progressTrack {
+  height: 6px;
+  background: #e5e7eb;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--color-exito);
+  border-radius: 3px;
+  transition: width var(--transition-base);
+}
+
+/* Student list */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--color-fondo-card);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-sm) var(--spacing-md);
+  gap: var(--spacing-md);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+  transition: background var(--transition-fast);
+}
+
+.row:last-child { border-bottom: none; }
+.row:hover { background: rgba(27, 58, 92, 0.02); }
+.rowFilled { background: rgba(22, 163, 74, 0.03); }
+.rowError { background: rgba(220, 38, 38, 0.03); }
+
+.studentInfo {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  flex: 1;
+  min-width: 0;
+}
+
+.listNumber {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-texto-secundario);
+  min-width: 24px;
+}
+
+.studentName {
+  font-size: var(--font-size-cuerpo);
+  font-weight: 500;
+  color: var(--color-texto);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.existingBadge {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--color-alerta-texto);
+  background: var(--color-alerta-light);
+  padding: 2px 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+/* Input styles now handled by GradeInputCell component */
+
+/* Action bar */
+.actionBar {
+  position: sticky;
+  bottom: 0;
+  background: var(--color-fondo-card);
+  padding: var(--spacing-md);
+  border-top: 1px solid var(--color-borde);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-sm);
+  z-index: 10;
+}
+
+.saveBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  width: 100%;
+  max-width: 320px;
+  min-height: 48px;
+  padding: 12px 24px;
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: 600;
+  color: #fff;
+  background: var(--color-exito);
+  border: none;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.saveBtn:hover:not(:disabled) { background: #15803d; }
+.saveBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.saveError {
+  font-size: 13px;
+  color: var(--color-peligro);
+  font-weight: 500;
+  margin: 0;
+}
+
+.saveSuccess {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  font-size: 13px;
+  color: var(--color-exito-texto);
+  font-weight: 600;
+  margin: 0;
+}
+
+/* Undo toast */
+.undoToast {
+  position: sticky;
+  bottom: 80px;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  background: var(--color-texto);
+  color: #fff;
+  padding: 12px 16px;
+  border-radius: var(--border-radius);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  animation: slideUp 0.25s ease;
+  z-index: 20;
+  margin: 0 auto;
+  max-width: 360px;
+  width: 100%;
+}
+
+.undoIcon {
+  color: var(--color-exito);
+  flex-shrink: 0;
+}
+
+.undoText {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.undoBtn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-acento);
+  background: transparent;
+  border: 1px solid var(--color-acento);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  white-space: nowrap;
+}
+
+.undoBtn:hover {
+  background: rgba(245, 166, 35, 0.15);
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 768px) {
+  .row {
+    padding: var(--spacing-sm);
+  }
+
+  .studentName {
+    font-size: var(--font-size-cuerpo);
+  }
+
+  .undoToast {
+    bottom: 72px;
+    max-width: 100%;
+    margin: 0 var(--spacing-sm);
+  }
+}

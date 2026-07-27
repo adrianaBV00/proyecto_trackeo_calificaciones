@@ -1,0 +1,202 @@
+/* CalendarDayDetail - CSS Module */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+}
+
+.dateTitle {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 600;
+  color: var(--color-texto);
+  margin: 0;
+  text-transform: capitalize;
+}
+
+.addButton {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: 6px 14px;
+  border: 1px solid var(--color-primario);
+  border-radius: var(--border-radius);
+  background: transparent;
+  color: var(--color-primario);
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  min-height: 36px;
+}
+
+.addButton:hover {
+  background: rgba(27, 58, 92, 0.06);
+}
+
+.emptyDay {
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: #9ca3af;
+  text-align: center;
+  padding: var(--spacing-md) 0;
+  margin: 0;
+}
+
+.emptyHint {
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: #9ca3af;
+  text-align: center;
+  padding: var(--spacing-lg) 0;
+  margin: 0;
+}
+
+.eventsList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.eventCard {
+  display: flex;
+  align-items: stretch;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  background: var(--color-fondo-card);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+}
+
+.colorStripe {
+  width: 4px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.stripePrimario {
+  background: var(--color-primario);
+}
+
+.stripeAlerta {
+  background: var(--color-alerta);
+}
+
+.stripePeligro {
+  background: var(--color-peligro);
+}
+
+.stripeAcento {
+  background: var(--color-acento);
+}
+
+.eventContent {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.eventName {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 600;
+  color: var(--color-texto);
+  margin: 0;
+}
+
+.eventMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+  align-items: center;
+}
+
+.eventType {
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 6px;
+  text-transform: capitalize;
+}
+
+.typePrimario {
+  background: rgba(30, 58, 95, 0.1);
+  color: var(--color-primario);
+}
+
+.typeAlerta {
+  background: rgba(245, 158, 11, 0.1);
+  color: #92400e;
+}
+
+.typePeligro {
+  background: rgba(220, 38, 38, 0.1);
+  color: var(--color-peligro);
+}
+
+.typeAcento {
+  background: rgba(255, 217, 61, 0.15);
+  color: #78350f;
+}
+
+.eventTopic {
+  font-family: var(--font-family);
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.eventTime {
+  font-family: var(--font-family);
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.eventDesc {
+  font-family: var(--font-family);
+  font-size: 12px;
+  color: var(--color-texto-secundario);
+  font-style: italic;
+}
+
+.eventActions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.actionButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #6b7280;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.actionButton:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--color-texto);
+}
+
+.deleteButton:hover {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--color-peligro);
+}

@@ -1,0 +1,83 @@
+/* CollapsibleSection Component - CSS Module */
+
+.section {
+  background-color: var(--color-fondo-card);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: var(--spacing-lg);
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-family: var(--font-family);
+  min-height: var(--min-touch-target);
+  transition: background-color var(--transition-fast);
+}
+
+.header:hover {
+  background-color: var(--color-superficie-hover);
+}
+
+.header:focus-visible {
+  outline: 3px solid var(--color-acento);
+  outline-offset: -3px;
+  border-radius: var(--border-radius);
+}
+
+.headerContent {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primario);
+  font-size: 24px;
+}
+
+.title {
+  font-size: var(--font-size-titulo);
+  font-weight: var(--font-weight-titulo);
+  color: var(--color-texto);
+  line-height: var(--line-height-titulo);
+}
+
+.caret {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-texto-secundario);
+  transition: transform var(--transition-base);
+}
+
+.caretExpanded {
+  transform: rotate(180deg);
+}
+
+.content {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--transition-base);
+}
+
+.contentExpanded {
+  grid-template-rows: 1fr;
+}
+
+.contentInner {
+  overflow: hidden;
+}
+
+.contentExpanded .contentInner {
+  padding: 0 var(--spacing-lg) var(--spacing-lg);
+}

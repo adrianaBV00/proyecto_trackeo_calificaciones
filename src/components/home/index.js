@@ -1,0 +1,11 @@
+export { default as PendingGrades } from './PendingGrades';
+export { default as MiniWeekCalendar } from './MiniWeekCalendar';
+export { default as UpcomingEvents } from './UpcomingEvents';
+export { default as PendientesPanel } from './PendientesPanel';
+export { default as GroupCard } from './GroupCard';
+export { default as QuickNav } from './QuickNav';
+export { default as QuickAccess } from './QuickAccess';
+export { default as ContextualBanner } from './ContextualBanner';
+export { default as RiskAlertsBanner } from './RiskAlertsBanner';
+export { default as MiDiaTimeline } from './MiDiaTimeline';
+export { default as LogrosWidget } from './LogrosWidget';

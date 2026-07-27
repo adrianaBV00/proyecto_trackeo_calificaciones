@@ -1,0 +1,557 @@
+[
+  {
+    "id": "rub-1-esp-1",
+    "nombre": "Lectura de textos cortos",
+    "grado": "1°",
+    "asignatura": "Español",
+    "esPredefinida": true,
+    "criterios": [
+      {
+        "id": "crit-1-esp-1-1",
+        "nombre": "Fluidez lectora",
+        "descriptorNivel4": "Lee con fluidez y entonación adecuada todo el texto",
+        "descriptorNivel3": "Lee con fluidez la mayor parte del texto con pocas pausas",
+        "descriptorNivel2": "Lee con dificultad realizando pausas frecuentes",
+        "descriptorNivel1": "No logra leer el texto de forma continua"
+      },
+      {
+        "id": "crit-1-esp-1-2",
+        "nombre": "Comprensión del texto",
+        "descriptorNivel4": "Identifica la idea principal y detalles relevantes del texto",
+        "descriptorNivel3": "Identifica la idea principal del texto",
+        "descriptorNivel2": "Identifica algunos elementos del texto con apoyo",
+        "descriptorNivel1": "No logra identificar la idea principal"
+      }
+    ]
+  },
+  {
+    "id": "rub-1-mat-1",
+    "nombre": "Resolución de problemas con números del 1 al 10",
+    "grado": "1°",
+    "asignatura": "Matemáticas",
+    "esPredefinida": true,
+    "criterios": [
+      {
+        "id": "crit-1-mat-1-1",
+        "nombre": "Identificación de datos del problema",
+        "descriptorNivel4": "Identifica todos los datos y la pregunta sin ayuda",
+        "descriptorNivel3": "Identifica los datos principales del problema",
+        "descriptorNivel2": "Identifica algunos datos con apoyo del maestro",
+        "descriptorNivel1": "No logra identificar los datos del problema"
+      },
+      {
+        "id": "crit-1-mat-1-2",
+        "nombre": "Uso de estrategias de conteo",
+        "descriptorNivel4": "Aplica estrategias de conteo de forma autónoma y eficiente",
+        "descriptorNivel3": "Aplica al menos una estrategia de conteo correctamente",
+        "descriptorNivel2": "Intenta usar estrategias de conteo con errores frecuentes",
+        "descriptorNivel1": "No utiliza estrategias de conteo para resolver"
+      }
+    ]
+  },
+  {
+    "id": "rub-2-esp-1",
+    "nombre": "Escritura de oraciones y textos breves",
+    "grado": "2°",
+    "asignatura": "Español",
+    "esPredefinida": true,
+    "criterios": [
+      {
+        "id": "crit-2-esp-1-1",
+        "nombre": "Uso correcto de mayúsculas y punto final",
+        "descriptorNivel4": "Usa mayúscula al inicio y punto final en todas las oraciones",
+        "descriptorNivel3": "Usa mayúscula y punto en la mayoría de las oraciones",
+        "descriptorNivel2": "Usa mayúscula o punto de forma inconsistente",
+        "descriptorNivel1": "No usa mayúsculas ni puntos en sus escritos"
+      },
+      {
+        "id": "crit-2-esp-1-2",
+        "nombre": "Coherencia y claridad del mensaje",
+        "descriptorNivel4": "Escribe oraciones completas con sentido claro y orden lógico",
+        "descriptorNivel3": "Escribe oraciones con sentido aunque con algún error de orden",
+        "descriptorNivel2": "Escribe ideas incompletas que requieren interpretación",
+        "descriptorNivel1": "No logra comunicar una idea por escrito"
+      },
+      {
+        "id": "crit-2-esp-1-3",
+        "nombre": "Segmentación de palabras",
+        "descriptorNivel4": "Separa correctamente todas las palabras en sus escritos",
+        "descriptorNivel3": "Separa la mayoría de las palabras correctamente",
+        "descriptorNivel2": "Presenta errores frecuentes de segmentación",
+        "descriptorNivel1": "No separa palabras al escribir"
+      }
+    ]
+  },
+  {
+    "id": "rub-2-mat-1",
+    "nombre": "Sumas y restas con números hasta 100",
+    "grado": "2°",
+    "asignatura": "Matemáticas",
+    "esPredefinida": true,
+    "criterios": [
+      {
+        "id": "crit-2-mat-1-1",
+        "nombre": "Ejecución del algoritmo de suma",
+        "descriptorNivel4": "Realiza sumas con y sin transformación sin errores",
+        "descriptorNivel3": "Realiza sumas sin transformación correctamente",
+        "descriptorNivel2": "Realiza sumas sencillas con apoyo de material concreto",
+        "descriptorNivel1": "No logra ejecutar el procedimiento de suma"
+      },
+      {
+        "id": "crit-2-mat-1-2",
+        "nombre": "Ejecución del algoritmo de resta",
+        "descriptorNivel4": "Realiza restas con y sin transformación sin errores",
+        "descriptorNivel3": "Realiza restas sin transformación correctamente",
+        "descriptorNivel2": "Realiza restas sencillas con apoyo de material concreto",
+        "descriptorNivel1": "No logra ejecutar el procedimiento de resta"
+      }
+    ]
+  },
+  {
+    "id": "rub-3-esp-1",
+    "nombre": "Producción de textos narrativos",
+    "grado": "3°",
+    "asignatura": "Español",
+    "esPredefinida": true,
+    "criterios": [
+      {
+        "id": "crit-3-esp-1-1",
+        "nombre": "Estructura narrativa (inicio, desarrollo, cierre)",
+        "descriptorNivel4": "El texto presenta inicio, desarrollo y cierre claramente diferenciados",
+        "descriptorNivel3": "El texto presenta las tres partes con alguna debilidad",
+        "descriptorNivel2": "El texto presenta solo una o dos partes de la estructura",
+        "descriptorNivel1": "El texto no tiene estructura narrativa identificable"
+      },
+      {
+        "id": "crit-3-esp-1-2",
+        "nombre": "Uso de conectores temporales",
+        "descriptorNivel4": "Emplea variedad de conectores temporales de forma adecuada",
+        "descriptorNivel3": "Emplea al menos dos conectores temporales correctamente",
+        "descriptorNivel2": "Emplea un conector temporal o lo usa de forma incorrecta",
+        "descriptorNivel1": "No emplea conectores temporales en su texto"
+      },
+      {
+        "id": "crit-3-esp-1-3",
+        "nombre": "Ortografía y puntuación",
+        "descriptorNivel4": "El texto presenta menos de 3 errores ortográficos por párrafo",
+        "descriptorNivel3": "El texto presenta entre 3 y 5 errores ortográficos por párrafo",
+        "descriptorNivel2": "El texto presenta entre 6 y 10 errores ortográficos por párrafo",
+        "descriptorNivel1": "El texto presenta más de 10 errores que dificultan la lectura"
+      }
+    ]
+  },
+  {
+    "id": "rub-3-mat-1",
+    "nombre": "Multiplicación y resolución de problemas",
+    "grado": "3°",
+    "asignatura": "Matemáticas",
+    "esPredefinida": true,
+    "criterios": [
+      {
+        "id": "crit-3-mat-1-1",
+        "nombre": "Dominio de tablas de multiplicar",
+        "descriptorNivel4": "Resuelve multiplicaciones de tablas del 1 al 10 sin errores",
+        "descriptorNivel3": "Resuelve la mayoría de multiplicaciones con pocos errores",
+        "descriptorNivel2": "Resuelve multiplicaciones de tablas sencillas (2, 5, 10)",
+        "descriptorNivel1": "No domina las tablas de multiplicar básicas"
+      },
+      {
+        "id": "crit-3-mat-1-2",
+        "nombre": "Planteamiento del problema",
+        "descriptorNivel4": "Identifica la operación correcta y plantea la multiplicación",
+        "descriptorNivel3": "Identifica que debe multiplicar aunque comete errores al plantear",
+        "descriptorNivel2": "Requiere apoyo para identificar la operación a realizar",
+        "descriptorNivel1": "No logra relacionar el problema con la multiplicación"
+      }
+    ]
+  },
+  {
+    "id": "rub-3-cin-1",
+    "nombre": "Observación y registro de fenómenos naturales",
+    "grado": "3°",
+    "asignatura": "Ciencias Naturales",
+    "esPredefinida": true,
+    "criterios": [
+      {
+        "id": "crit-3-cin-1-1",
+        "nombre": "Observación detallada",
+        "descriptorNivel4": "Registra al menos 5 características observables con detalle",
+        "descriptorNivel3": "Registra 3 o 4 características observables",
+        "descriptorNivel2": "Registra 1 o 2 características de forma general",
+        "descriptorNivel1": "No registra observaciones del fenómeno"
+      },
+      {
+        "id": "crit-3-cin-1-2",
+        "nombre": "Formulación de preguntas",
+        "descriptorNivel4": "Formula preguntas claras y relevantes sobre el fenómeno",
+        "descriptorNivel3": "Formula al menos una pregunta relacionada con el fenómeno",
+        "descriptorNivel2": "Formula preguntas poco relacionadas con el fenómeno",
+        "descriptorNivel1": "No formula preguntas sobre lo observado"
+      }
+    ]
+  },
+  {
+    "id": "rub-4-esp-1",
+    "nombre": "Exposición oral de temas de estudio",
+    "grado": "4°",
+    "asignatura": "Español",
+    "esPredefinida": true,
+    "criterios": [
+      {
+        "id": "crit-4-esp-1-1",
+        "nombre": "Organización del contenido",
+        "descriptorNivel4": "Presenta información organizada con introducción y conclusión",
+        "descriptorNivel3": "Presenta información con orden lógico en la mayor parte",
+        "descriptorNivel2": "Presenta información desordenada con ideas sueltas",
+        "descriptorNivel1": "No logra organizar la información para exponerla"
+      },
+      {
+        "id": "crit-4-esp-1-2",
+        "nombre": "Volumen y claridad al hablar",
+        "descriptorNivel4": "Habla con volumen adecuado y pronunciación clara para todos",
+        "descriptorNivel3": "Habla con volumen suficiente aunque a veces baja la voz",
+        "descriptorNivel2": "Habla con volumen bajo, difícil de escuchar a distancia",
+        "descriptorNivel1": "No se le escucha o murmura durante la exposición"
+      },
+      {
+        "id": "crit-4-esp-1-3",
+        "nombre": "Uso de apoyos visuales",
+        "descriptorNivel4": "Utiliza apoyos visuales claros y relevantes que enriquecen",
+        "descriptorNivel3": "Utiliza apoyos visuales relacionados con el tema",
+        "descriptorNivel2": "Utiliza apoyos visuales poco claros o irrelevantes",
+        "descriptorNivel1": "No utiliza apoyos visuales en su exposición"
+      }
+    ]
+  },
+  {
+    "id": "rub-4-mat-1",
+    "nombre": "Operaciones con fracciones",
+    "grado": "4°",
+    "asignatura": "Matemáticas",
+    "esPredefinida": true,
+    "criterios": [
+      {
+        "id": "crit-4-mat-1-1",
+        "nombre": "Representación gráfica de fracciones",
+        "descriptorNivel4": "Representa fracciones en recta numérica y figuras sin errores",
+        "descriptorNivel3": "Representa fracciones correctamente en al menos una forma",
+        "descriptorNivel2": "Representa fracciones sencillas con apoyo visual",
+        "descriptorNivel1": "No logra representar fracciones gráficamente"
+      },
+      {
+        "id": "crit-4-mat-1-2",
+        "nombre": "Comparación y ordenación de fracciones",
+        "descriptorNivel4": "Compara y ordena fracciones con diferente denominador",
+        "descriptorNivel3": "Compara fracciones con el mismo denominador correctamente",
+        "descriptorNivel2": "Compara fracciones sencillas con apoyo de representación",
+        "descriptorNivel1": "No logra comparar fracciones"
+      }
+    ]
+  },
+  {
+    "id": "rub-4-cin-1",
+    "nombre": "Clasificación de seres vivos",
+    "grado": "4°",
+    "asignatura": "Ciencias Naturales",
+    "esPredefinida": true,
+    "criterios": [
+      {
+        "id": "crit-4-cin-1-1",
+        "nombre": "Identificación de características de clasificación",
+        "descriptorNivel4": "Identifica y aplica criterios de clasificación correctamente",
+        "descriptorNivel3": "Identifica los criterios principales de clasificación",
+        "descriptorNivel2": "Identifica algunos criterios con apoyo del maestro",
+        "descriptorNivel1": "No identifica criterios para clasificar seres vivos"
+      },
+      {
+        "id": "crit-4-cin-1-2",
+        "nombre": "Elaboración de cuadros comparativos",
+        "descriptorNivel4": "Elabora cuadros comparativos completos y bien organizados",
+        "descriptorNivel3": "Elabora cuadros con la información principal",
+        "descriptorNivel2": "Elabora cuadros incompletos con información parcial",
+        "descriptorNivel1": "No logra elaborar cuadros comparativos"
+      }
+    ]
+  },
+  {
+    "id": "rub-4-his-1",
+    "nombre": "Ubicación temporal y espacial de hechos históricos",
+    "grado": "4°",
+    "asignatura": "Historia",
+    "esPredefinida": true,
+    "criterios": [
+      {
+        "id": "crit-4-his-1-1",
+        "nombre": "Uso de línea del tiempo",
+        "descriptorNivel4": "Ubica correctamente hechos históricos en línea del tiempo",
+        "descriptorNivel3": "Ubica la mayoría de los hechos en orden cronológico",
+        "descriptorNivel2": "Ubica algunos hechos con errores de secuencia",
+        "descriptorNivel1": "No logra ubicar hechos en la línea del tiempo"
+      },
+      {
+        "id": "crit-4-his-1-2",
+        "nombre": "Relación causa-consecuencia",
+        "descriptorNivel4": "Explica con claridad causas y consecuencias de los hechos",
+        "descriptorNivel3": "Identifica al menos una causa y una consecuencia",
+        "descriptorNivel2": "Menciona causas o consecuencias de forma confusa",
+        "descriptorNivel1": "No identifica relaciones causa-consecuencia"
+      }
+    ]
+  },
+  {
+    "id": "rub-5-esp-1",
+    "nombre": "Comprensión lectora de textos informativos",
+    "grado": "5°",
+    "asignatura": "Español",
+    "esPredefinida": true,
+    "criterios": [
+      {
+        "id": "crit-5-esp-1-1",
+        "nombre": "Identificación de ideas principales y secundarias",
+        "descriptorNivel4": "Distingue ideas principales de secundarias en todo el texto",
+        "descriptorNivel3": "Identifica las ideas principales del texto",
+        "descriptorNivel2": "Identifica algunas ideas sin distinguir su jerarquía",
+        "descriptorNivel1": "No logra identificar las ideas del texto"
+      },
+      {
+        "id": "crit-5-esp-1-2",
+        "nombre": "Elaboración de resumen",
+        "descriptorNivel4": "Elabora un resumen coherente con las ideas esenciales del texto",
+        "descriptorNivel3": "Elabora un resumen que incluye la mayoría de ideas principales",
+        "descriptorNivel2": "Elabora un resumen incompleto o con ideas irrelevantes",
+        "descriptorNivel1": "No logra elaborar un resumen del texto"
+      },
+      {
+        "id": "crit-5-esp-1-3",
+        "nombre": "Inferencias y conclusiones",
+        "descriptorNivel4": "Realiza inferencias válidas y formula conclusiones propias",
+        "descriptorNivel3": "Realiza al menos una inferencia válida del texto",
+        "descriptorNivel2": "Intenta hacer inferencias pero son imprecisas",
+        "descriptorNivel1": "No realiza inferencias a partir del texto"
+      }
+    ]
+  },
+  {
+    "id": "rub-5-mat-1",
+    "nombre": "Resolución de problemas con decimales",
+    "grado": "5°",
+    "asignatura": "Matemáticas",
+    "esPredefinida": true,
+    "criterios": [
+      {
+        "id": "crit-5-mat-1-1",
+        "nombre": "Comprensión del valor posicional decimal",
+        "descriptorNivel4": "Identifica y opera con décimos, centésimos y milésimos",
+        "descriptorNivel3": "Identifica correctamente décimos y centésimos",
+        "descriptorNivel2": "Identifica décimos pero confunde centésimos y milésimos",
+        "descriptorNivel1": "No comprende el valor posicional en números decimales"
+      },
+      {
+        "id": "crit-5-mat-1-2",
+        "nombre": "Operaciones con números decimales",
+        "descriptorNivel4": "Realiza suma, resta y multiplicación de decimales sin errores",
+        "descriptorNivel3": "Realiza operaciones con decimales con errores menores",
+        "descriptorNivel2": "Realiza solo sumas de decimales con apoyo",
+        "descriptorNivel1": "No logra operar con números decimales"
+      }
+    ]
+  },
+  {
+    "id": "rub-5-cin-1",
+    "nombre": "Experimentación y registro de resultados",
+    "grado": "5°",
+    "asignatura": "Ciencias Naturales",
+    "esPredefinida": true,
+    "criterios": [
+      {
+        "id": "crit-5-cin-1-1",
+        "nombre": "Formulación de hipótesis",
+        "descriptorNivel4": "Formula hipótesis claras y comprobables antes del experimento",
+        "descriptorNivel3": "Formula una hipótesis relacionada con el experimento",
+        "descriptorNivel2": "Formula predicciones vagas sin estructura de hipótesis",
+        "descriptorNivel1": "No formula hipótesis antes de experimentar"
+      },
+      {
+        "id": "crit-5-cin-1-2",
+        "nombre": "Registro de observaciones y datos",
+        "descriptorNivel4": "Registra datos precisos en tablas o gráficas de forma organizada",
+        "descriptorNivel3": "Registra los datos principales del experimento",
+        "descriptorNivel2": "Registra datos de forma incompleta o desorganizada",
+        "descriptorNivel1": "No registra datos del experimento"
+      },
+      {
+        "id": "crit-5-cin-1-3",
+        "nombre": "Análisis de resultados",
+        "descriptorNivel4": "Analiza resultados y los relaciona con la hipótesis formulada",
+        "descriptorNivel3": "Describe los resultados obtenidos del experimento",
+        "descriptorNivel2": "Menciona resultados sin análisis ni relación con hipótesis",
+        "descriptorNivel1": "No analiza ni describe los resultados obtenidos"
+      }
+    ]
+  },
+  {
+    "id": "rub-5-his-1",
+    "nombre": "Análisis de fuentes históricas",
+    "grado": "5°",
+    "asignatura": "Historia",
+    "esPredefinida": true,
+    "criterios": [
+      {
+        "id": "crit-5-his-1-1",
+        "nombre": "Identificación del tipo de fuente",
+        "descriptorNivel4": "Clasifica correctamente fuentes primarias y secundarias",
+        "descriptorNivel3": "Identifica si una fuente es primaria o secundaria",
+        "descriptorNivel2": "Reconoce que existen diferentes tipos de fuentes",
+        "descriptorNivel1": "No distingue entre tipos de fuentes históricas"
+      },
+      {
+        "id": "crit-5-his-1-2",
+        "nombre": "Extracción de información relevante",
+        "descriptorNivel4": "Extrae información clave y la contextualiza históricamente",
+        "descriptorNivel3": "Extrae información relevante de la fuente",
+        "descriptorNivel2": "Extrae información superficial de la fuente",
+        "descriptorNivel1": "No extrae información útil de las fuentes"
+      }
+    ]
+  },
+  {
+    "id": "rub-6-esp-1",
+    "nombre": "Producción de textos argumentativos",
+    "grado": "6°",
+    "asignatura": "Español",
+    "esPredefinida": true,
+    "criterios": [
+      {
+        "id": "crit-6-esp-1-1",
+        "nombre": "Planteamiento de tesis o postura",
+        "descriptorNivel4": "Presenta una tesis clara y bien fundamentada desde el inicio",
+        "descriptorNivel3": "Presenta una postura identificable en el texto",
+        "descriptorNivel2": "Presenta una postura ambigua o poco clara",
+        "descriptorNivel1": "No presenta una postura o tesis en el texto"
+      },
+      {
+        "id": "crit-6-esp-1-2",
+        "nombre": "Uso de argumentos y evidencias",
+        "descriptorNivel4": "Presenta al menos 3 argumentos con evidencias que los sustentan",
+        "descriptorNivel3": "Presenta 2 argumentos claros para sustentar su postura",
+        "descriptorNivel2": "Presenta 1 argumento o argumentos débiles sin evidencia",
+        "descriptorNivel1": "No presenta argumentos para sustentar su postura"
+      },
+      {
+        "id": "crit-6-esp-1-3",
+        "nombre": "Coherencia y cohesión textual",
+        "descriptorNivel4": "El texto es coherente con conectores adecuados entre párrafos",
+        "descriptorNivel3": "El texto es coherente con algunos problemas de cohesión",
+        "descriptorNivel2": "El texto presenta ideas sueltas con poca conexión",
+        "descriptorNivel1": "El texto carece de coherencia y cohesión"
+      },
+      {
+        "id": "crit-6-esp-1-4",
+        "nombre": "Conclusión",
+        "descriptorNivel4": "Cierra con una conclusión que retoma la tesis y los argumentos",
+        "descriptorNivel3": "Presenta una conclusión relacionada con el tema",
+        "descriptorNivel2": "Presenta un cierre que no retoma los argumentos expuestos",
+        "descriptorNivel1": "No presenta conclusión en el texto"
+      }
+    ]
+  },
+  {
+    "id": "rub-6-mat-1",
+    "nombre": "Proporcionalidad y porcentajes",
+    "grado": "6°",
+    "asignatura": "Matemáticas",
+    "esPredefinida": true,
+    "criterios": [
+      {
+        "id": "crit-6-mat-1-1",
+        "nombre": "Identificación de situaciones proporcionales",
+        "descriptorNivel4": "Distingue situaciones proporcionales de no proporcionales",
+        "descriptorNivel3": "Identifica situaciones de proporcionalidad directa",
+        "descriptorNivel2": "Identifica proporcionalidad solo en contextos familiares",
+        "descriptorNivel1": "No identifica situaciones de proporcionalidad"
+      },
+      {
+        "id": "crit-6-mat-1-2",
+        "nombre": "Cálculo de porcentajes",
+        "descriptorNivel4": "Calcula porcentajes en diversos contextos sin errores",
+        "descriptorNivel3": "Calcula porcentajes sencillos (10%, 25%, 50%) correctamente",
+        "descriptorNivel2": "Calcula porcentajes con apoyo de procedimiento guiado",
+        "descriptorNivel1": "No logra calcular porcentajes"
+      },
+      {
+        "id": "crit-6-mat-1-3",
+        "nombre": "Resolución de problemas con proporcionalidad",
+        "descriptorNivel4": "Resuelve problemas de proporcionalidad usando varias estrategias",
+        "descriptorNivel3": "Resuelve problemas usando al menos una estrategia correcta",
+        "descriptorNivel2": "Plantea el problema pero comete errores en la resolución",
+        "descriptorNivel1": "No logra plantear ni resolver problemas de proporcionalidad"
+      }
+    ]
+  },
+  {
+    "id": "rub-6-cin-1",
+    "nombre": "Proyecto de investigación científica",
+    "grado": "6°",
+    "asignatura": "Ciencias Naturales",
+    "esPredefinida": true,
+    "criterios": [
+      {
+        "id": "crit-6-cin-1-1",
+        "nombre": "Planteamiento del problema de investigación",
+        "descriptorNivel4": "Formula un problema de investigación claro y delimitado",
+        "descriptorNivel3": "Formula una pregunta de investigación relacionada al tema",
+        "descriptorNivel2": "Plantea una pregunta vaga o demasiado amplia",
+        "descriptorNivel1": "No formula un problema o pregunta de investigación"
+      },
+      {
+        "id": "crit-6-cin-1-2",
+        "nombre": "Metodología y procedimiento",
+        "descriptorNivel4": "Describe paso a paso el procedimiento de forma replicable",
+        "descriptorNivel3": "Describe los pasos principales del procedimiento",
+        "descriptorNivel2": "Describe el procedimiento de forma incompleta",
+        "descriptorNivel1": "No describe el procedimiento seguido"
+      },
+      {
+        "id": "crit-6-cin-1-3",
+        "nombre": "Presentación de conclusiones",
+        "descriptorNivel4": "Formula conclusiones sustentadas en los datos recabados",
+        "descriptorNivel3": "Formula conclusiones generales del proyecto",
+        "descriptorNivel2": "Presenta conclusiones no relacionadas con los datos",
+        "descriptorNivel1": "No presenta conclusiones del proyecto"
+      }
+    ]
+  },
+  {
+    "id": "rub-6-his-1",
+    "nombre": "Comprensión de procesos históricos de México",
+    "grado": "6°",
+    "asignatura": "Historia",
+    "esPredefinida": true,
+    "criterios": [
+      {
+        "id": "crit-6-his-1-1",
+        "nombre": "Contextualización del periodo histórico",
+        "descriptorNivel4": "Describe el contexto social, político y económico del periodo",
+        "descriptorNivel3": "Describe al menos dos aspectos del contexto del periodo",
+        "descriptorNivel2": "Menciona características aisladas sin contexto integrado",
+        "descriptorNivel1": "No describe el contexto del periodo histórico"
+      },
+      {
+        "id": "crit-6-his-1-2",
+        "nombre": "Identificación de personajes y su rol",
+        "descriptorNivel4": "Identifica personajes clave y explica su papel en los hechos",
+        "descriptorNivel3": "Identifica personajes principales del periodo",
+        "descriptorNivel2": "Menciona nombres sin explicar su relevancia histórica",
+        "descriptorNivel1": "No identifica personajes del periodo estudiado"
+      },
+      {
+        "id": "crit-6-his-1-3",
+        "nombre": "Reflexión sobre legado histórico",
+        "descriptorNivel4": "Reflexiona sobre cómo el periodo impacta el presente",
+        "descriptorNivel3": "Relaciona al menos un aspecto del periodo con la actualidad",
+        "descriptorNivel2": "Menciona el legado de forma superficial sin reflexión",
+        "descriptorNivel1": "No reflexiona sobre la relevancia actual del periodo"
+      }
+    ]
+  }
+]

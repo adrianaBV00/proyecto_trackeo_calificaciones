@@ -1,0 +1,26 @@
+/* ==============================================
+   App Layout - Sidebar + Main Content
+   ============================================== */
+
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--color-fondo);
+}
+
+.app-main {
+  flex: 1;
+  padding: 0;
+  padding-bottom: calc(var(--spacing-lg) + 70px); /* espacio para bottom nav mobile */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Desktop: compensar sidebar */
+@media (min-width: 768px) {
+  .app-main {
+    margin-left: 240px;
+    padding-bottom: 0;
+  }
+}

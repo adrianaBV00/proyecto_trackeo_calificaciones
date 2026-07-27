@@ -1,0 +1,222 @@
+/* ImportPreview - Vista previa editable de registros importados */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg);
+  background: var(--color-fondo-card);
+  border-radius: var(--border-radius);
+  border: 1px solid var(--color-borde);
+  box-shadow: var(--shadow);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.title {
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: var(--font-weight-titulo);
+  color: var(--color-texto);
+  margin: 0;
+}
+
+.count {
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: var(--color-texto-secundario);
+}
+
+.tableWrapper {
+  overflow-x: auto;
+  border-radius: var(--border-radius-sm);
+  border: 1px solid var(--color-borde);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+}
+
+.th {
+  text-align: left;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-fondo);
+  font-weight: 600;
+  color: var(--color-texto);
+  border-bottom: 1px solid var(--color-borde);
+  white-space: nowrap;
+}
+
+.thActions {
+  text-align: center;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-fondo);
+  font-weight: 600;
+  color: var(--color-texto);
+  border-bottom: 1px solid var(--color-borde);
+  width: 60px;
+}
+
+.tr {
+  transition: background var(--transition-fast);
+}
+
+.tr:hover {
+  background: var(--color-superficie-hover);
+}
+
+.tr:not(:last-child) .td,
+.tr:not(:last-child) .tdActions {
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.td {
+  padding: var(--spacing-sm) var(--spacing-md);
+  color: var(--color-texto);
+  vertical-align: middle;
+}
+
+.tdActions {
+  padding: var(--spacing-sm) var(--spacing-md);
+  text-align: center;
+  vertical-align: middle;
+}
+
+.cellValue {
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: var(--border-radius-sm);
+  transition: background var(--transition-fast);
+  display: inline-block;
+  min-width: 30px;
+}
+
+.cellValue:hover {
+  background: var(--color-superficie-activa);
+}
+
+.cellValue:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 1px;
+}
+
+.editCell {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.editInput {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  padding: 4px 8px;
+  border: 1px solid var(--color-primario);
+  border-radius: var(--border-radius-sm);
+  background: #fff;
+  color: var(--color-texto);
+  min-width: 60px;
+  flex: 1;
+}
+
+.editInput:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(27, 58, 92, 0.15);
+}
+
+.editBtn,
+.editBtnCancel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--border-radius-sm);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.editBtn {
+  background: var(--color-exito-light);
+  color: var(--color-exito);
+}
+
+.editBtn:hover {
+  background: var(--color-exito);
+  color: #fff;
+}
+
+.editBtnCancel {
+  background: var(--color-peligro-light);
+  color: var(--color-peligro);
+}
+
+.editBtnCancel:hover {
+  background: var(--color-peligro);
+  color: #fff;
+}
+
+.editRowBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--min-touch-target);
+  height: var(--min-touch-target);
+  border: none;
+  border-radius: var(--border-radius-sm);
+  background: transparent;
+  color: var(--color-texto-secundario);
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.editRowBtn:hover {
+  background: var(--color-superficie-activa);
+  color: var(--color-primario);
+}
+
+.editRowBtn:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 1px;
+}
+
+.moreRecords {
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: var(--color-texto-secundario);
+  text-align: center;
+  margin: 0;
+  font-style: italic;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: var(--spacing-md);
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .th,
+  .td {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font-size: 13px;
+  }
+
+  .editInput {
+    font-size: 13px;
+    min-width: 40px;
+  }
+}

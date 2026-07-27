@@ -1,0 +1,147 @@
+/* AttendanceForm - CSS Module */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.modifyBanner {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background-color: rgba(245, 158, 11, 0.1);
+  border: 1px solid var(--color-alerta);
+  border-radius: var(--border-radius);
+  color: var(--color-texto);
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.modifyBanner svg {
+  color: var(--color-alerta-texto);
+  flex-shrink: 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.studentRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background-color: var(--color-fondo-card);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  transition: background-color var(--transition-fast);
+}
+
+.studentRow.saved {
+  background-color: rgba(34, 197, 94, 0.06);
+}
+
+.studentInfo {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  flex: 1;
+  min-width: 0;
+}
+
+.studentNumber {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primario);
+  flex-shrink: 0;
+}
+
+.studentName {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.savedIcon {
+  color: var(--color-exito-texto);
+  flex-shrink: 0;
+  animation: fadeIn 0.2s ease-in;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.statusButtons {
+  display: flex;
+  gap: var(--spacing-xs);
+  flex-shrink: 0;
+}
+
+.emptyState {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-xl);
+}
+
+.emptyText {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: #6B7280;
+}
+
+@media (max-width: 768px) {
+  .studentRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-sm);
+  }
+
+  .statusButtons {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .statusButtons > * {
+    flex: 1;
+  }
+}
+
+/* Nota rápida icon in attendance row */
+.notaWrapper {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.notaBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: none;
+  border: 1px solid var(--color-borde, #E2E8F0);
+  border-radius: 6px;
+  color: var(--color-texto-secundario, #5A6A7E);
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.notaBtn:hover {
+  background-color: var(--color-fondo, #F8F9FC);
+  color: var(--color-primario, #1B3A5C);
+  border-color: var(--color-primario, #1B3A5C);
+}

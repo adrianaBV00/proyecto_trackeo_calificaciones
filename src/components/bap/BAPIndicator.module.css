@@ -1,0 +1,32 @@
+/* BAPIndicator - Ícono 16×16 junto al nombre del estudiante */
+
+.indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  margin-left: 4px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  transition: transform var(--transition-fast), background var(--transition-fast);
+  vertical-align: middle;
+}
+
+.indicator:hover {
+  transform: scale(1.2);
+  background: rgba(27, 58, 92, 0.08);
+}
+
+.indicator:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+.icon {
+  color: var(--color-primario);
+  flex-shrink: 0;
+}

@@ -1,0 +1,718 @@
+/* AttendanceScreen - Figma AVANCE360 Design */
+
+.screen {
+  padding: var(--spacing-lg);
+  max-width: 1100px;
+  margin: 0 auto;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+/* ===== Topic Pills ===== */
+.topicPills {
+  display: flex;
+  gap: var(--spacing-sm);
+  overflow-x: auto;
+  padding-bottom: var(--spacing-xs);
+}
+
+.topicPill {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 20px;
+  white-space: nowrap;
+  background: var(--color-fondo-card);
+  color: var(--color-texto);
+  border: 1px solid #e5e7eb;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.topicPillActive {
+  background: var(--color-primario);
+  color: #fff;
+  border-color: var(--color-primario);
+}
+
+/* ===== Date Navigator Bar ===== */
+.dateBar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-md);
+  background: var(--color-primario);
+  border-radius: var(--border-radius);
+  padding: var(--spacing-md) var(--spacing-lg);
+}
+
+.dateArrow {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  border: none;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.dateArrow:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.dateInfo {
+  text-align: center;
+}
+
+.dateText {
+  display: block;
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 700;
+  color: #fff;
+}
+
+.dateCount {
+  display: block;
+  font-family: var(--font-family);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+  margin-top: 2px;
+}
+
+/* ===== Stats Row ===== */
+.statsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
+}
+
+.statsCounters {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  flex: 1;
+}
+
+.statItem {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.statDot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-family);
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.dotPresente { background: var(--color-exito); }
+.dotFalta { background: var(--color-peligro); }
+.dotRetardo { background: var(--color-alerta); }
+.dotJustificado { background: #6b7280; }
+
+.statValue {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 600;
+  color: var(--color-texto);
+}
+
+.progressBar {
+  flex: 1;
+  height: 6px;
+  background: #e5e7eb;
+  border-radius: 3px;
+  overflow: hidden;
+  min-width: 60px;
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--color-exito);
+  border-radius: 3px;
+  transition: width var(--transition-base);
+}
+
+.voiceButton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: var(--color-fondo-card);
+  border: 1px solid #e5e7eb;
+  border-radius: var(--border-radius);
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-texto);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  min-height: var(--min-touch-target);
+}
+
+.voiceButton:hover {
+  border-color: var(--color-primario);
+  color: var(--color-primario);
+}
+
+/* ===== Desktop Table ===== */
+.desktopTable {
+  background: var(--color-fondo-card);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.tableHeader {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr 1fr 100px 100px;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-md) var(--spacing-lg);
+  background: var(--color-fondo);
+  font-family: var(--font-family);
+  font-size: 11px;
+  font-weight: 700;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.tableBody {
+  display: flex;
+  flex-direction: column;
+}
+
+.tableRow {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr 1fr 100px 100px;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-sm) var(--spacing-lg);
+  align-items: center;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+  transition: background var(--transition-fast);
+}
+
+.tableRow:hover {
+  background: rgba(30, 58, 95, 0.02);
+}
+
+.colAlumno {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-width: 0;
+}
+
+.colStatus {
+  display: flex;
+  justify-content: center;
+}
+
+.colPercent {
+  display: flex;
+  justify-content: center;
+}
+
+.colImpact {
+  display: flex;
+  justify-content: center;
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.rowAvatar {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  border-radius: 50%;
+  background: var(--color-primario);
+  color: #fff;
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rowName {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 500;
+  color: var(--color-texto);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Status buttons in table */
+.statusBtn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid #e5e7eb;
+  background: transparent;
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 700;
+  color: #9ca3af;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+}
+
+.statusBtn:hover {
+  border-color: var(--color-primario);
+  color: var(--color-primario);
+}
+
+.statusActive {
+  background: var(--color-exito);
+  border-color: var(--color-exito);
+  color: #fff;
+}
+
+.statusActiveFalta {
+  background: var(--color-peligro);
+  border-color: var(--color-peligro);
+  color: #fff;
+}
+
+.statusActiveRetardo {
+  background: var(--color-alerta);
+  border-color: var(--color-alerta);
+  color: #fff;
+}
+
+.statusBtnFalta:hover { border-color: var(--color-peligro); color: var(--color-peligro); }
+.statusBtnRetardo:hover { border-color: var(--color-alerta); color: var(--color-alerta); }
+.statusBtnJust:hover { border-color: #6b7280; color: #6b7280; }
+
+/* Percent badge */
+.percentBadge {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+
+.percentOk { background: rgba(34, 197, 94, 0.1); color: #15803d; }
+.percentRiesgo { background: rgba(245, 158, 11, 0.1); color: #92400e; }
+.percentCritico { background: rgba(239, 68, 68, 0.1); color: #b91c1c; }
+
+/* Impact */
+.impactOk { color: #15803d; }
+.impactRiesgo { color: #92400e; }
+.impactCritico { color: #b91c1c; }
+
+/* ===== Mobile Card View ===== */
+.mobileCardView {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.mobileProgress {
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: #6b7280;
+  margin: 0;
+}
+
+.studentCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xl) var(--spacing-lg);
+  background: var(--color-fondo-card);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  width: 100%;
+  max-width: 320px;
+}
+
+.cardAvatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--color-exito);
+  color: #fff;
+  font-family: var(--font-family);
+  font-size: 24px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cardName {
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: var(--font-weight-titulo);
+  color: var(--color-texto);
+  margin: 0;
+  text-align: center;
+}
+
+.cardSubtitle {
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+.cardStatus {
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: #6b7280;
+  background: var(--color-fondo);
+  padding: 6px 16px;
+  border-radius: 20px;
+}
+
+/* Mobile action buttons */
+.mobileButtons {
+  display: flex;
+  gap: var(--spacing-md);
+  width: 100%;
+  max-width: 320px;
+}
+
+.mobileBtn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-lg) var(--spacing-md);
+  border-radius: var(--border-radius);
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: 700;
+  border: 2px solid;
+  cursor: pointer;
+  min-height: 70px;
+  transition: all var(--transition-fast);
+}
+
+.mobileBtnFalta {
+  background: rgba(239, 68, 68, 0.05);
+  border-color: var(--color-peligro);
+  color: var(--color-peligro);
+}
+
+.mobileBtnFalta:active { background: rgba(239, 68, 68, 0.15); }
+
+.mobileBtnPresente {
+  background: rgba(34, 197, 94, 0.05);
+  border-color: var(--color-exito);
+  color: var(--color-exito);
+}
+
+.mobileBtnPresente:active { background: rgba(34, 197, 94, 0.15); }
+
+.mobileSecondaryButtons {
+  display: flex;
+  gap: var(--spacing-sm);
+  width: 100%;
+  max-width: 320px;
+}
+
+.mobileSecBtn {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: var(--border-radius);
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 600;
+  border: 1.5px solid;
+  cursor: pointer;
+  min-height: var(--min-touch-target);
+  transition: all var(--transition-fast);
+  background: transparent;
+}
+
+.secBtnRetardo {
+  border-color: var(--color-alerta);
+  color: #92400e;
+}
+
+.secBtnJustificado {
+  border-color: #d1d5db;
+  color: #6b7280;
+}
+
+.secBtnSaltar {
+  border-color: #d1d5db;
+  color: #6b7280;
+}
+
+/* ===== Responsive ===== */
+@media (min-width: 768px) {
+  .desktopTable {
+    display: block;
+  }
+
+  .mobileCardView {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .screen {
+    padding: var(--spacing-md);
+    padding-bottom: 100px;
+  }
+
+  .desktopTable {
+    display: none;
+  }
+
+  .mobileCardView {
+    display: flex;
+  }
+
+  .statsRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .voiceButton {
+    align-self: stretch;
+    justify-content: center;
+  }
+}
+
+/* ===== Blocked Banner (weekend / no_clases) ===== */
+.blockedBanner {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg);
+  background: rgba(239, 68, 68, 0.06);
+  border: 1.5px solid rgba(239, 68, 68, 0.2);
+  border-radius: var(--border-radius);
+  margin: var(--spacing-md) 0;
+}
+
+.blockedText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.blockedText strong {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 700;
+  color: var(--color-peligro);
+}
+
+.blockedText span {
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: var(--color-texto);
+  opacity: 0.8;
+}
+
+
+/* ===== Tab Bar ===== */
+.tabBar {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--color-fondo);
+  border-radius: var(--border-radius);
+  border: 1.5px solid var(--color-borde);
+}
+
+.tabButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  flex: 1;
+  min-height: var(--min-touch-target);
+  padding: 10px 12px;
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 500;
+  color: var(--color-texto-secundario);
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.tabButton:hover {
+  background: rgba(27, 58, 92, 0.05);
+  color: var(--color-primario);
+}
+
+.tabActive {
+  background: var(--color-primario);
+  color: #fff;
+  box-shadow: 0 2px 4px rgba(27, 58, 92, 0.2);
+}
+
+.tabActive:hover {
+  background: var(--color-primario);
+  color: #fff;
+}
+
+.tabLabel {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .tabLabel {
+    display: inline;
+  }
+}
+
+/* ===== Express Container ===== */
+.expressContainer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  flex: 1;
+}
+
+.saveBar {
+  position: sticky;
+  bottom: 0;
+  padding: var(--spacing-md);
+  background: var(--color-fondo-card);
+  border-top: 1px solid var(--color-borde);
+  display: flex;
+  justify-content: center;
+  z-index: 10;
+}
+
+.saveButton {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-height: 48px;
+  padding: 12px 32px;
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: 600;
+  color: #fff;
+  background: var(--color-exito);
+  border: none;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+  min-width: 200px;
+  justify-content: center;
+}
+
+.saveButton:hover:not(:disabled) {
+  background: #15803d;
+}
+
+.saveButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ===== Banners ===== */
+.errorBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: var(--border-radius);
+  color: #991b1b;
+  font-size: var(--font-size-cuerpo);
+}
+
+.retryButton {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #991b1b;
+  background: #fff;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.successBanner {
+  padding: var(--spacing-md);
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: var(--border-radius);
+  color: #166534;
+  font-size: var(--font-size-cuerpo);
+  font-weight: 500;
+  text-align: center;
+}
+
+.infoBanner {
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: var(--border-radius);
+  color: #1e40af;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* ===== Nota Rápida Button ===== */
+.notaWrapper {
+  position: relative;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.notaBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: none;
+  border: 1px solid var(--color-borde, #E2E8F0);
+  border-radius: 6px;
+  color: var(--color-texto-secundario, #5A6A7E);
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.notaBtn:hover {
+  background-color: var(--color-fondo, #F8F9FC);
+  color: var(--color-primario, #1B3A5C);
+  border-color: var(--color-primario, #1B3A5C);
+}

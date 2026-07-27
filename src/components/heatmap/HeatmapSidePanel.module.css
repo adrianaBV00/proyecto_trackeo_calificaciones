@@ -1,0 +1,198 @@
+/* HeatmapSidePanel - Panel lateral con observaciones y plan de acción */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  min-width: 280px;
+  max-width: 360px;
+  background: #fff;
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--color-borde);
+  overflow: hidden;
+  flex-shrink: 0;
+  animation: slideIn 0.2s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Cabecera */
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  background: var(--color-primario);
+  color: #fff;
+}
+
+.headerInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.subtitle {
+  font-family: var(--font-family);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.75;
+}
+
+.alumnoNombre {
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btnCerrar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--min-touch-target);
+  height: var(--min-touch-target);
+  border: none;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  border-radius: var(--border-radius-sm);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease;
+}
+
+.btnCerrar:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.btnCerrar:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.6);
+  outline-offset: 2px;
+}
+
+/* Nota de auto-guardado */
+.autoSaveNote {
+  font-family: var(--font-family);
+  font-size: 11px;
+  color: var(--color-texto-secundario);
+  margin: 0;
+  padding: var(--spacing-xs) var(--spacing-md);
+  background: var(--color-fondo);
+  border-bottom: 1px solid var(--color-borde);
+  text-align: center;
+}
+
+/* Cuerpo */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  overflow-y: auto;
+  flex: 1;
+}
+
+/* Grupo de campo */
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.label {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-texto);
+}
+
+.textarea {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--border-radius);
+  background: var(--color-fondo);
+  resize: vertical;
+  min-height: 100px;
+  line-height: 1.5;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.textarea:focus {
+  outline: none;
+  border-color: var(--color-primario);
+  box-shadow: 0 0 0 2px rgba(27, 58, 92, 0.15);
+  background: #fff;
+}
+
+.textarea::placeholder {
+  color: #94A3B8;
+  font-size: 13px;
+}
+
+/* Contador de caracteres */
+.charCount {
+  font-family: var(--font-family);
+  font-size: 11px;
+  color: var(--color-texto-secundario);
+  text-align: right;
+  margin-top: -2px;
+}
+
+.charCountMax {
+  color: var(--color-peligro);
+  font-weight: 600;
+}
+
+/* Móvil: panel como overlay / bottom sheet */
+@media (max-width: 768px) {
+  .panel {
+    width: 100%;
+    max-width: 100%;
+    min-width: unset;
+    border-radius: var(--border-radius) var(--border-radius) 0 0;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    max-height: 80vh;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.12);
+    animation: slideUp 0.25s ease-out;
+  }
+
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(40px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .alumnoNombre {
+    font-size: 16px;
+  }
+}

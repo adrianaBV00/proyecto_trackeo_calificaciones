@@ -1,0 +1,48 @@
+/* CalificacionesScreen - CSS Module */
+
+.screenContainer {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-family: 'Poppins', sans-serif;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-text, #1A2332);
+  margin: 0;
+}
+
+.loadingContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+}
+
+.emptyStateContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 300px;
+}
+
+/* Responsive: tablet (768px+) */
+@media (min-width: 768px) {
+  .screenContainer {
+    padding: 24px;
+    gap: 20px;
+  }
+}
+
+/* Responsive: desktop (1280px+) */
+@media (min-width: 1280px) {
+  .screenContainer {
+    padding: 32px;
+    gap: 24px;
+  }
+}

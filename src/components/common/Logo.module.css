@@ -1,0 +1,38 @@
+/* Logo component */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.icon {
+  width: 32px;
+  height: 32px;
+  background: var(--color-primario);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.iconSmall {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+}
+
+.text {
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: 700;
+  color: var(--color-primario);
+  letter-spacing: -0.5px;
+}
+
+.textSmall {
+  font-size: 15px;
+}
+
+.accent {
+  color: var(--color-acento);
+}

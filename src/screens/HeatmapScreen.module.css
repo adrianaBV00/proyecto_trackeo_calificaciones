@@ -1,0 +1,272 @@
+/* ─── HeatmapScreen ─────────────────────────────────────────────────────────── */
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px;
+  background-color: #F8F9FC;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+
+/* ─── Cabecera ──────────────────────────────────────────────────────────────── */
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.title {
+  font-family: 'Poppins', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #1B3A5C;
+  margin: 0;
+}
+
+.subtitle {
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  color: #5A6A7E;
+  margin: 0;
+}
+
+/* ─── Selectores ────────────────────────────────────────────────────────────── */
+
+.selectors {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.selectorRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-end;
+}
+
+.selectorGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.selectorLabel {
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1A2332;
+}
+
+.materiaSelect {
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  color: #1A2332;
+  background: #F8F9FC;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  min-width: 240px;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+  outline: none;
+}
+
+.materiaSelect:focus {
+  border-color: #1B3A5C;
+}
+
+.materiaSelect:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ─── Cuerpo: tabla + panel lateral ────────────────────────────────────────── */
+
+.body {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  flex: 1;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+}
+
+.contentWithPanel {
+  /* Slightly reduced width on desktop when panel is open */
+  flex: 1;
+}
+
+/* ─── Estado vacío / sin datos ──────────────────────────────────────────────── */
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px 32px;
+  text-align: center;
+  flex: 1;
+}
+
+.emptyIcon {
+  font-size: 48px;
+  line-height: 1;
+}
+
+.emptyTitle {
+  font-family: 'Poppins', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1A2332;
+  margin: 0;
+}
+
+.emptyText {
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  color: #5A6A7E;
+  margin: 0;
+  max-width: 380px;
+  line-height: 1.5;
+}
+
+/* ─── Estado de carga ───────────────────────────────────────────────────────── */
+
+.loadingState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 64px 32px;
+  flex: 1;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid #E2E8F0;
+  border-top-color: #1B3A5C;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loadingText {
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  color: #5A6A7E;
+  margin: 0;
+}
+
+/* ─── Estado de error ───────────────────────────────────────────────────────── */
+
+.errorState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px 32px;
+  text-align: center;
+  flex: 1;
+}
+
+.errorIcon {
+  font-size: 48px;
+  line-height: 1;
+}
+
+.errorTitle {
+  font-family: 'Poppins', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: #DC2626;
+  margin: 0;
+}
+
+.errorText {
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  color: #5A6A7E;
+  margin: 0;
+  max-width: 380px;
+  line-height: 1.5;
+}
+
+.retryButton {
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+  background: #1B3A5C;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 24px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+  min-height: 44px;
+}
+
+.retryButton:hover {
+  background: #14304d;
+}
+
+.retryButton:active {
+  transform: scale(0.97);
+}
+
+/* ─── Responsive: mobile ────────────────────────────────────────────────────── */
+
+@media (max-width: 768px) {
+  .screen {
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .title {
+    font-size: 18px;
+  }
+
+  .selectorRow {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .materiaSelect {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .selectorGroup {
+    width: 100%;
+  }
+
+  /* En móvil, tabla y panel se apilan verticalmente */
+  .body {
+    flex-direction: column;
+  }
+
+  .content {
+    width: 100%;
+  }
+}

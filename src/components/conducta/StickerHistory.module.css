@@ -1,0 +1,77 @@
+/* StickerHistory - CSS Module */
+
+.container {
+  padding: var(--spacing-md);
+}
+
+.titulo {
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: var(--font-weight-titulo);
+  color: var(--color-texto);
+  margin: 0 0 var(--spacing-md) 0;
+}
+
+.tableWrapper {
+  overflow-x: auto;
+  border-radius: var(--border-radius);
+  border: 1px solid var(--color-borde);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+}
+
+.th {
+  padding: var(--spacing-sm) var(--spacing-md);
+  text-align: left;
+  font-weight: 600;
+  color: var(--color-texto-secundario);
+  background-color: var(--color-fondo);
+  border-bottom: 2px solid var(--color-borde);
+  white-space: nowrap;
+}
+
+.tr {
+  transition: background-color var(--transition-fast);
+}
+
+.tr:hover {
+  background-color: var(--color-superficie-hover);
+}
+
+.tr:not(:last-child) {
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.td {
+  padding: var(--spacing-sm) var(--spacing-md);
+  color: var(--color-texto);
+  white-space: nowrap;
+}
+
+.positivo {
+  color: var(--color-exito);
+  font-weight: 600;
+}
+
+.negativo {
+  color: var(--color-peligro);
+  font-weight: 600;
+}
+
+.empty {
+  padding: var(--spacing-xl);
+  text-align: center;
+}
+
+.emptyText {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto-secundario);
+  margin: 0;
+}

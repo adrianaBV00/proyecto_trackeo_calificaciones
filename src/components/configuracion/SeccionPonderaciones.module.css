@@ -1,0 +1,234 @@
+/* SeccionPonderaciones - Selector asignatura/periodo + inputs de peso por área */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.selectors {
+  display: flex;
+  gap: var(--spacing-md);
+}
+
+.field {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.label {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 500;
+  color: var(--color-texto);
+}
+
+.select {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  padding: 10px var(--spacing-md);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--border-radius);
+  background: #fff;
+  color: var(--color-texto);
+  min-height: var(--min-touch-target);
+  cursor: pointer;
+  transition: border-color var(--transition-fast);
+  appearance: auto;
+}
+
+.select:focus {
+  outline: none;
+  border-color: var(--color-primario);
+  box-shadow: 0 0 0 2px rgba(27, 58, 92, 0.15);
+}
+
+.hint {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto-secundario);
+  text-align: center;
+  padding: var(--spacing-lg);
+  margin: 0;
+}
+
+.pesosGrid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.pesoItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-fondo-card, #fff);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--border-radius);
+  min-height: var(--min-touch-target);
+}
+
+.pesoLabel {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto);
+  font-weight: 500;
+}
+
+.pesoInputWrapper {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.pesoInput {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  width: 70px;
+  padding: 8px var(--spacing-sm);
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--color-texto);
+  text-align: center;
+  min-height: 36px;
+  transition: border-color var(--transition-fast);
+}
+
+.pesoInput:focus {
+  outline: none;
+  border-color: var(--color-primario);
+  box-shadow: 0 0 0 2px rgba(27, 58, 92, 0.15);
+}
+
+.pesoUnit {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto-secundario);
+  font-weight: 500;
+}
+
+.sumaRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-fondo);
+  border-radius: 8px;
+}
+
+.sumaLabel {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 500;
+  color: var(--color-texto);
+}
+
+.sumaValue {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 700;
+}
+
+.sumaValid {
+  color: var(--color-exito);
+}
+
+.sumaInvalid {
+  color: var(--color-peligro);
+}
+
+.sumaHint {
+  font-family: var(--font-family);
+  font-size: 12px;
+  color: var(--color-peligro);
+  margin-left: auto;
+}
+
+.errorMessage {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-peligro);
+  background: rgba(220, 38, 38, 0.08);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: 8px;
+  margin: 0;
+}
+
+.successMessage {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-exito);
+  background: rgba(22, 163, 74, 0.08);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: 8px;
+  margin: 0;
+}
+
+.btnGuardar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 500;
+  padding: 10px var(--spacing-lg);
+  border-radius: var(--border-radius);
+  background: var(--color-primario);
+  color: #fff;
+  border: none;
+  min-height: var(--min-touch-target);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+  align-self: flex-end;
+}
+
+.btnGuardar:hover:not(:disabled) {
+  background: var(--color-primario-hover, #142d49);
+}
+
+.btnGuardar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.loadingText {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto-secundario);
+  text-align: center;
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .selectors {
+    flex-direction: column;
+  }
+
+  .pesoItem {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-sm);
+  }
+
+  .pesoInputWrapper {
+    align-self: flex-end;
+  }
+
+  .btnGuardar {
+    width: 100%;
+  }
+
+  .sumaRow {
+    flex-wrap: wrap;
+  }
+
+  .sumaHint {
+    margin-left: 0;
+    width: 100%;
+  }
+}

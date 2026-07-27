@@ -1,0 +1,90 @@
+/* CoberturaResumen - Indicador visual de cobertura curricular */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  background: var(--color-fondo-card);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.icon {
+  color: var(--color-primario);
+}
+
+.label {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 600;
+  color: var(--color-texto);
+}
+
+.progressContainer {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.progressBar {
+  flex: 1;
+  height: 10px;
+  background: var(--color-borde);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 5px;
+  transition: width var(--transition-base);
+}
+
+.statusExcelente {
+  background: var(--color-exito);
+}
+
+.statusBueno {
+  background: var(--color-acento);
+}
+
+.statusRegular {
+  background: var(--color-alerta);
+}
+
+.statusBajo {
+  background: var(--color-peligro);
+}
+
+.porcentaje {
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: var(--font-weight-titulo);
+  color: var(--color-texto);
+  min-width: 48px;
+  text-align: right;
+}
+
+.fraction {
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: var(--color-texto-secundario);
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: var(--spacing-sm) var(--spacing-md);
+  }
+
+  .porcentaje {
+    font-size: var(--font-size-cuerpo);
+  }
+}

@@ -1,0 +1,203 @@
+/* PeriodoConfigScreen - CSS Module */
+
+.screen {
+  min-height: 100%;
+  padding: var(--spacing-lg);
+  background-color: var(--color-fondo);
+}
+
+.header {
+  margin-bottom: var(--spacing-xl);
+}
+
+.title {
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: var(--font-weight-titulo);
+  color: var(--color-texto);
+  margin: 0 0 var(--spacing-xs) 0;
+  line-height: var(--line-height-titulo);
+}
+
+.subtitle {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: var(--font-weight-cuerpo);
+  color: var(--color-texto-secundario);
+  margin: 0;
+}
+
+/* Estado vacío (sin grupo activo) */
+.emptyState {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-xl);
+}
+
+.emptyText {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto-secundario);
+  text-align: center;
+  margin: 0;
+}
+
+/* Formulario */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  max-width: 700px;
+}
+
+/* Sección de cada trimestre */
+.trimestreSection {
+  background: var(--color-fondo-card);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  padding: var(--spacing-lg);
+  border: 2px solid transparent;
+  transition: border-color var(--transition-fast);
+}
+
+.trimestreSectionError {
+  border-color: var(--color-peligro);
+}
+
+.trimestreTitle {
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: 700;
+  color: var(--color-primario);
+  margin: 0 0 var(--spacing-md) 0;
+  line-height: var(--line-height-titulo);
+}
+
+/* Fila de campos fecha */
+.fieldsRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.label {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-texto);
+}
+
+.dateInput {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto);
+  background: var(--color-fondo);
+  border: 2px solid var(--color-borde);
+  border-radius: var(--border-radius-sm);
+  padding: 10px 14px;
+  min-height: var(--min-touch-target);
+  width: 100%;
+  box-sizing: border-box;
+  transition: border-color var(--transition-fast);
+}
+
+.dateInput:focus {
+  outline: none;
+  border-color: var(--color-primario);
+  box-shadow: 0 0 0 3px rgba(27, 58, 92, 0.1);
+}
+
+.dateInputError {
+  border-color: var(--color-peligro);
+}
+
+.dateInputError:focus {
+  border-color: var(--color-peligro);
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+}
+
+/* Mensaje de error inline */
+.errorMessage {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-peligro);
+  margin: var(--spacing-sm) 0 0 0;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+/* Acciones (botón guardar) */
+.actions {
+  display: flex;
+  justify-content: flex-start;
+  padding-top: var(--spacing-sm);
+}
+
+.saveButton {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 700;
+  color: #fff;
+  background: var(--color-primario);
+  border: none;
+  border-radius: var(--border-radius);
+  padding: 12px 28px;
+  min-height: var(--min-touch-target);
+  cursor: pointer;
+  transition: background var(--transition-fast), transform var(--transition-fast);
+}
+
+.saveButton:hover:not(:disabled) {
+  background: var(--color-primario-hover);
+  transform: translateY(-1px);
+}
+
+.saveButton:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.saveButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Toast wrapper */
+.toastWrapper {
+  position: fixed;
+  bottom: var(--spacing-lg);
+  right: var(--spacing-lg);
+  z-index: 1000;
+}
+
+/* ===== Responsive: Tablet (768px+) ===== */
+@media (min-width: 768px) {
+  .screen {
+    padding: var(--spacing-xl);
+  }
+
+  .fieldsRow {
+    flex-direction: row;
+    gap: var(--spacing-lg);
+  }
+
+  .fieldGroup {
+    flex: 1;
+  }
+}
+
+/* ===== Responsive: Desktop (1280px+) ===== */
+@media (min-width: 1280px) {
+  .screen {
+    padding: var(--spacing-xl) 48px;
+    max-width: 1000px;
+  }
+}

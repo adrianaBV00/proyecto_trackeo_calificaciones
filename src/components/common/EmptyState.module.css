@@ -1,0 +1,44 @@
+/* EmptyState Component - CSS Module */
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-xl);
+  text-align: center;
+  gap: var(--spacing-md);
+}
+
+.icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background-color: #f3f4f6;
+  color: #9ca3af;
+}
+
+.message {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: #6b7280;
+  line-height: var(--line-height-base);
+  max-width: 320px;
+  margin: 0;
+}
+
+.title {
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: var(--font-weight-titulo);
+  color: var(--color-texto);
+  margin: 0;
+  line-height: var(--line-height-titulo);
+}
+
+.action {
+  margin-top: var(--spacing-sm);
+}

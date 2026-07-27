@@ -1,0 +1,453 @@
+/* SeccionAsignaturas - Gestión de asignaturas y agrupaciones */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+.sectionHelper {
+  font-size: var(--font-size-cuerpo, 15px);
+  color: var(--color-texto-secundario, #5A6A7E);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ─── Sub-secciones ─── */
+
+.subsection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.subsectionTitle {
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: var(--font-weight-titulo);
+  color: var(--color-texto);
+  margin: 0;
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid var(--color-borde);
+  margin: var(--spacing-sm) 0;
+}
+
+/* ─── Formularios ─── */
+
+.addForm {
+  display: flex;
+  gap: var(--spacing-sm);
+  align-items: flex-start;
+}
+
+.inputWrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.input {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  padding: 10px var(--spacing-md);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--border-radius);
+  background: #fff;
+  color: var(--color-texto);
+  min-height: var(--min-touch-target);
+  transition: border-color var(--transition-fast);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--color-primario);
+  box-shadow: 0 0 0 2px rgba(27, 58, 92, 0.15);
+}
+
+.input.inputError {
+  border-color: var(--color-peligro);
+}
+
+.fieldError {
+  font-family: var(--font-family);
+  font-size: 12px;
+  color: var(--color-peligro);
+}
+
+.errorMessage {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-peligro);
+  background: var(--color-peligro-light);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--border-radius-sm);
+  margin: 0;
+}
+
+/* ─── Botones ─── */
+
+.btnAgregar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 500;
+  padding: 10px var(--spacing-lg);
+  border-radius: var(--border-radius);
+  background: var(--color-primario);
+  color: #fff;
+  border: none;
+  min-height: var(--min-touch-target);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+  white-space: nowrap;
+}
+
+.btnAgregar:hover:not(:disabled) {
+  background: var(--color-primario-hover);
+}
+
+.btnAgregar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btnCancelar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 500;
+  padding: 10px var(--spacing-lg);
+  border-radius: var(--border-radius);
+  background: transparent;
+  color: var(--color-texto-secundario);
+  border: 1px solid var(--color-borde);
+  min-height: var(--min-touch-target);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+  white-space: nowrap;
+}
+
+.btnCancelar:hover:not(:disabled) {
+  background: var(--color-superficie-hover);
+}
+
+/* ─── Lista ─── */
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.listItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-fondo-card);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--border-radius);
+  min-height: var(--min-touch-target);
+  transition: box-shadow var(--transition-fast);
+}
+
+.listItem:hover {
+  box-shadow: var(--shadow);
+}
+
+.itemName {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto);
+  font-weight: 500;
+}
+
+.itemMeta {
+  font-family: var(--font-family);
+  font-size: 12px;
+  color: var(--color-texto-secundario);
+  margin-left: var(--spacing-sm);
+  font-weight: 400;
+}
+
+.itemActions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.btnEdit,
+.btnDelete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--min-touch-target);
+  height: var(--min-touch-target);
+  border: none;
+  background: transparent;
+  color: var(--color-texto-secundario);
+  border-radius: var(--border-radius-sm);
+  cursor: pointer;
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.btnEdit:hover:not(:disabled) {
+  color: var(--color-primario);
+  background: rgba(27, 58, 92, 0.08);
+}
+
+.btnDelete:hover:not(:disabled) {
+  color: var(--color-peligro);
+  background: var(--color-peligro-light);
+}
+
+.btnEdit:disabled,
+.btnDelete:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ─── Confirmación de eliminación ─── */
+
+.confirmActions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.confirmText {
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: var(--color-peligro);
+  font-weight: 500;
+}
+
+.btnConfirmDelete,
+.btnCancelDelete {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: var(--border-radius-sm);
+  min-height: 32px;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.btnConfirmDelete {
+  background: var(--color-peligro);
+  color: #fff;
+  border: none;
+}
+
+.btnConfirmDelete:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+.btnCancelDelete {
+  background: transparent;
+  color: var(--color-texto-secundario);
+  border: 1px solid var(--color-borde);
+}
+
+.btnCancelDelete:hover:not(:disabled) {
+  background: var(--color-superficie-hover);
+}
+
+/* ─── Formulario de edición inline ─── */
+
+.editForm {
+  display: flex;
+  gap: var(--spacing-sm);
+  align-items: center;
+  flex: 1;
+}
+
+.editForm .input {
+  flex: 1;
+  min-height: 36px;
+  padding: 6px var(--spacing-sm);
+}
+
+.editActions {
+  display: flex;
+  gap: var(--spacing-xs);
+}
+
+.btnSaveEdit,
+.btnCancelEdit {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: var(--border-radius-sm);
+  min-height: 32px;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.btnSaveEdit {
+  background: var(--color-primario);
+  color: #fff;
+  border: none;
+}
+
+.btnSaveEdit:hover:not(:disabled) {
+  background: var(--color-primario-hover);
+}
+
+.btnSaveEdit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btnCancelEdit {
+  background: transparent;
+  color: var(--color-texto-secundario);
+  border: 1px solid var(--color-borde);
+}
+
+.btnCancelEdit:hover:not(:disabled) {
+  background: var(--color-superficie-hover);
+}
+
+/* ─── Agrupación: selector de asignaturas ─── */
+
+.agrupacionForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  background: var(--color-fondo-card);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--border-radius);
+}
+
+.checkboxList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  max-height: 240px;
+  overflow-y: auto;
+  padding: var(--spacing-sm) 0;
+}
+
+.checkboxItem {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--border-radius-sm);
+  transition: background var(--transition-fast);
+}
+
+.checkboxItem:hover {
+  background: rgba(27, 58, 92, 0.04);
+}
+
+.checkboxItem.disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.checkboxItem.disabled:hover {
+  background: transparent;
+}
+
+.checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primario);
+  cursor: pointer;
+}
+
+.checkbox:disabled {
+  cursor: not-allowed;
+}
+
+.checkboxLabel {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto);
+  cursor: pointer;
+}
+
+.checkboxLabel.disabledLabel {
+  color: var(--color-texto-secundario);
+  cursor: not-allowed;
+}
+
+.agrupacionTag {
+  font-family: var(--font-family);
+  font-size: 11px;
+  color: var(--color-texto-secundario);
+  background: var(--color-borde);
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-left: var(--spacing-xs);
+}
+
+.formActions {
+  display: flex;
+  gap: var(--spacing-sm);
+  justify-content: flex-end;
+}
+
+.selectionHint {
+  font-family: var(--font-family);
+  font-size: 12px;
+  color: var(--color-texto-secundario);
+  margin: 0;
+}
+
+/* ─── Estado vacío ─── */
+
+.emptyState {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto-secundario);
+  text-align: center;
+  padding: var(--spacing-lg);
+}
+
+.loadingText {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto-secundario);
+  text-align: center;
+  margin: 0;
+}
+
+/* ─── Responsive ─── */
+
+@media (max-width: 768px) {
+  .addForm {
+    flex-direction: column;
+  }
+
+  .btnAgregar {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .formActions {
+    flex-direction: column;
+  }
+
+  .formActions .btnAgregar,
+  .formActions .btnCancelar {
+    width: 100%;
+    justify-content: center;
+  }
+}

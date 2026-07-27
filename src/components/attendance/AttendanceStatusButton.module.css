@@ -1,0 +1,90 @@
+/* AttendanceStatusButton - CSS Module */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border: 2px solid #E5E7EB;
+  border-radius: var(--border-radius);
+  background-color: var(--color-fondo);
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  outline: none;
+}
+
+.button:focus-visible {
+  box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.2);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Presente */
+.presente {
+  color: var(--color-exito-texto);
+  border-color: #E5E7EB;
+}
+
+.presente.active {
+  background-color: var(--color-exito-fondo);
+  border-color: var(--color-exito-fondo);
+  color: #FFFFFF;
+}
+
+.presente:not(.active):hover:not(:disabled) {
+  border-color: var(--color-exito-texto);
+  background-color: rgba(34, 197, 94, 0.08);
+}
+
+/* Ausente */
+.ausente {
+  color: var(--color-peligro-texto);
+  border-color: #E5E7EB;
+}
+
+.ausente.active {
+  background-color: var(--color-peligro);
+  border-color: var(--color-peligro);
+  color: #FFFFFF;
+}
+
+.ausente:not(.active):hover:not(:disabled) {
+  border-color: var(--color-peligro);
+  background-color: rgba(239, 68, 68, 0.08);
+}
+
+/* Retardo */
+.retardo {
+  color: var(--color-alerta-texto);
+  border-color: #E5E7EB;
+}
+
+.retardo.active {
+  background-color: var(--color-alerta);
+  border-color: var(--color-alerta);
+  color: var(--color-texto);
+}
+
+.retardo:not(.active):hover:not(:disabled) {
+  border-color: var(--color-alerta-texto);
+  background-color: rgba(245, 158, 11, 0.08);
+}
+
+.label {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .label {
+    display: inline;
+  }
+}

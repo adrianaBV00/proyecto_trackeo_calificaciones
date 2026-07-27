@@ -1,0 +1,120 @@
+.card {
+  background: var(--color-fondo-card);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  padding: var(--spacing-md);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+}
+
+.title {
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: 700;
+  color: var(--color-texto);
+  margin: 0;
+}
+
+.viewAll {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-primario);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: background var(--transition-fast);
+  min-height: auto;
+  min-width: auto;
+}
+
+.viewAll:hover {
+  background: var(--color-superficie-hover);
+}
+
+.emptyText {
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: var(--color-texto);
+  opacity: 0.6;
+  margin: 0;
+  text-align: center;
+  padding: var(--spacing-md) 0;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-fondo);
+  border-radius: 8px;
+  gap: var(--spacing-sm);
+  cursor: pointer;
+  transition: background var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.item:hover {
+  background: var(--color-superficie-activa);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+
+.item:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-texto);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topic {
+  font-family: var(--font-family);
+  font-size: 11px;
+  color: var(--color-texto);
+  opacity: 0.6;
+}
+
+.count {
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--color-alerta);
+  padding: 3px 10px;
+  border-radius: 12px;
+  white-space: nowrap;
+}

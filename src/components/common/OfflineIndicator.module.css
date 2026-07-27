@@ -1,0 +1,142 @@
+/* OfflineIndicator Component - CSS Module */
+/* Indicador permanente de estado de sincronización */
+
+.container {
+  position: relative;
+  z-index: 50;
+}
+
+/* --- Indicator bar (always visible) --- */
+
+.indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  border-radius: 0;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  user-select: none;
+}
+
+.indicator[role="button"] {
+  cursor: pointer;
+}
+
+.indicator[role="button"]:hover {
+  filter: brightness(0.95);
+}
+
+.indicator[role="button"]:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: -2px;
+}
+
+/* --- State variants --- */
+
+.synced {
+  background-color: var(--color-exito-light);
+  color: var(--color-exito-texto);
+}
+
+.pending {
+  background-color: var(--color-alerta-light);
+  color: var(--color-alerta-texto);
+}
+
+.offline {
+  background-color: var(--color-peligro-light);
+  color: var(--color-peligro-texto);
+}
+
+/* --- Inner elements --- */
+
+.icon {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.label {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.caret {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+/* --- Expanded details panel --- */
+
+.details {
+  background-color: #ffffff;
+  border: 1px solid var(--color-borde, #E2E8F0);
+  border-top: none;
+  padding: 8px 12px;
+  font-family: var(--font-family);
+  font-size: 12px;
+  animation: slideDown 0.2s ease-out;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.detailList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.detailItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--color-borde, #E2E8F0);
+}
+
+.detailItem:last-child {
+  border-bottom: none;
+}
+
+.detailTable {
+  font-weight: 600;
+  color: var(--color-texto);
+  min-width: 100px;
+}
+
+.detailCount {
+  color: var(--color-texto-secundario, #5A6A7E);
+  font-size: 11px;
+}
+
+.detailOps {
+  color: var(--color-texto-secundario, #5A6A7E);
+  font-size: 11px;
+  margin-left: auto;
+}
+
+.detailEmpty {
+  margin: 0;
+  color: var(--color-texto-secundario, #5A6A7E);
+  font-style: italic;
+}

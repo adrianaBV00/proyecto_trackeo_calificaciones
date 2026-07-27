@@ -1,0 +1,341 @@
+/* CentroConfiguracionScreen - CSS Module */
+/* Layout: Header + Onboarding + Cards Grid por categoría */
+
+.screen {
+  padding: var(--spacing-lg);
+  max-width: 900px;
+  margin: 0 auto;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+/* ===== Header ===== */
+.header {
+  margin-bottom: 0;
+}
+
+.title {
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: var(--font-weight-titulo);
+  color: var(--color-texto);
+  margin: 0 0 4px;
+}
+
+.subtitle {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto-secundario);
+  margin: 0;
+}
+
+/* ===== Onboarding Checklist ===== */
+.onboarding {
+  background: linear-gradient(135deg, rgba(27, 58, 92, 0.06), rgba(245, 166, 35, 0.06));
+  border: 1px solid var(--color-borde);
+  border-radius: var(--border-radius);
+  padding: var(--spacing-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.onboardingHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.onboardingIcon {
+  color: var(--color-acento);
+}
+
+.onboardingText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.onboardingTitle {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 600;
+  color: var(--color-texto);
+}
+
+.onboardingProgress {
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: var(--color-texto-secundario);
+}
+
+.progressBar {
+  height: 8px;
+  background: var(--color-borde);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--color-exito);
+  border-radius: 4px;
+  transition: width 0.4s ease;
+}
+
+.checklistItems {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.checklistItem {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: 6px 12px;
+  border: 1px solid var(--color-borde);
+  border-radius: 20px;
+  background: var(--color-fondo-card);
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-texto-secundario);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.checklistItem:hover {
+  border-color: var(--color-primario);
+  color: var(--color-primario);
+}
+
+.checklistDone {
+  border-color: var(--color-exito);
+  background: rgba(22, 163, 74, 0.06);
+  color: var(--color-exito);
+}
+
+.checkIcon {
+  color: var(--color-exito);
+}
+
+.uncheckIcon {
+  color: var(--color-borde);
+}
+
+.checklistLabel {
+  white-space: nowrap;
+}
+
+/* ===== Wizard CTA ===== */
+.wizardCta {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md) var(--spacing-lg);
+  background: var(--color-primario);
+  border: none;
+  border-radius: var(--border-radius);
+  color: #fff;
+  cursor: pointer;
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+  min-height: var(--min-touch-target);
+}
+
+.wizardCta:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.wizardCtaText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+
+.wizardCtaTitle {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 700;
+}
+
+.wizardCtaSub {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+/* ===== Category ===== */
+.category {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.categoryTitle {
+  font-family: var(--font-family);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-texto);
+  margin: 0;
+}
+
+/* ===== Cards Grid ===== */
+.cardsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--spacing-md);
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md) var(--spacing-lg);
+  background: var(--color-fondo-card);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  min-height: 72px;
+  text-align: left;
+  position: relative;
+}
+
+.card:hover {
+  border-color: var(--color-primario);
+  box-shadow: 0 4px 12px rgba(27, 58, 92, 0.1);
+  transform: translateY(-2px);
+}
+
+.cardIconCircle {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(27, 58, 92, 0.08);
+  color: var(--color-primario);
+  transition: background var(--transition-fast);
+}
+
+.cardIconDone {
+  background: rgba(22, 163, 74, 0.1);
+  color: var(--color-exito);
+}
+
+.cardText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.cardTitle {
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-texto);
+}
+
+.cardSubtitle {
+  font-family: var(--font-family);
+  font-size: 12px;
+  color: var(--color-texto-secundario);
+}
+
+.cardCheck {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  color: var(--color-exito);
+}
+
+/* ===== Section Detail View ===== */
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+}
+
+.backButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-primario);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.backButton:hover {
+  background: rgba(27, 58, 92, 0.08);
+}
+
+.sectionHeaderText {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  color: var(--color-primario);
+}
+
+.sectionTitle {
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: var(--font-weight-titulo);
+  color: var(--color-texto);
+  margin: 0;
+}
+
+.sectionContent {
+  background: var(--color-fondo-card);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  padding: var(--spacing-lg);
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .screen {
+    padding: var(--spacing-md);
+    gap: var(--spacing-md);
+  }
+
+  .title {
+    font-size: 1.25rem;
+  }
+
+  .cardsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .onboarding {
+    padding: var(--spacing-md);
+  }
+
+  .checklistItems {
+    flex-direction: column;
+  }
+
+  .wizardCta {
+    padding: var(--spacing-md);
+  }
+
+  .sectionContent {
+    padding: var(--spacing-md);
+  }
+}

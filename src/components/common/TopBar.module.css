@@ -1,0 +1,134 @@
+/* TopBar - Global Header */
+
+.topBar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(248, 249, 252, 0.85);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--color-borde);
+}
+
+/* ===== Desktop Bar ===== */
+.desktopBar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-sm) var(--spacing-lg);
+  min-height: 52px;
+}
+
+.pageTitle {
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: var(--font-weight-titulo);
+  color: var(--color-texto);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.badgeGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+/* Pending badge — clickable */
+.pendingBadge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 600;
+  color: #92400e;
+  background: var(--color-acento-light, rgba(245, 166, 35, 0.15));
+  padding: 5px 12px;
+  border-radius: 16px;
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  min-height: 32px;
+}
+
+.pendingBadge:hover {
+  background: rgba(245, 166, 35, 0.25);
+  transform: translateY(-1px);
+}
+
+/* ===== Mobile Bar ===== */
+.mobileBar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  min-height: 48px;
+}
+
+.periodoBadgeMobile {
+  font-family: var(--font-family);
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--color-primario);
+  padding: 4px 8px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+
+.pendingBadgeMobile {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 600;
+  color: #92400e;
+  background: var(--color-acento-light, rgba(245, 166, 35, 0.15));
+  padding: 4px 10px;
+  border-radius: 14px;
+  border: none;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+  min-height: 28px;
+}
+
+.pendingBadgeMobile:hover {
+  background: rgba(245, 166, 35, 0.25);
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: 50%;
+  background: var(--color-primario);
+  color: #fff;
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+}
+
+/* ===== Responsive ===== */
+@media (min-width: 769px) {
+  .desktopBar {
+    display: flex;
+  }
+  .mobileBar {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .desktopBar {
+    display: none;
+  }
+  .mobileBar {
+    display: flex;
+  }
+}

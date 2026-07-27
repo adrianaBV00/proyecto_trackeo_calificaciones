@@ -1,0 +1,378 @@
+/* GradeRegistrationScreen - CSS Module */
+
+.screen {
+  padding: var(--spacing-lg);
+  max-width: 1100px;
+  margin: 0 auto;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.titleIcon {
+  color: var(--color-primario);
+}
+
+.title {
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: var(--font-weight-titulo);
+  color: var(--color-texto);
+  margin: 0;
+  line-height: var(--line-height-titulo);
+}
+
+/* Tab Bar */
+.tabBar {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--color-fondo);
+  border-radius: var(--border-radius);
+  border: 1.5px solid var(--color-borde);
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  flex: 1;
+  min-height: var(--min-touch-target);
+  padding: 10px 12px;
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 500;
+  color: var(--color-texto-secundario);
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.tab:hover {
+  background: rgba(27, 58, 92, 0.05);
+  color: var(--color-primario);
+}
+
+.tabActive {
+  background: var(--color-primario);
+  color: #fff;
+  box-shadow: 0 2px 4px rgba(27, 58, 92, 0.2);
+}
+
+.tabActive:hover {
+  background: var(--color-primario);
+  color: #fff;
+}
+
+.tabLabel {
+  display: none;
+}
+
+/* Selectors / Filter Pills */
+.selectors {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  background-color: var(--color-fondo-card);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+}
+
+.filterGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.filterLabel {
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-texto);
+  opacity: 0.6;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.filterPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.filterPill {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 500;
+  color: var(--color-texto);
+  background: var(--color-fondo);
+  border: 1.5px solid var(--color-borde);
+  border-radius: 20px;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  min-height: var(--min-touch-target);
+  min-width: auto;
+}
+
+.filterPill:hover {
+  border-color: var(--color-primario);
+  color: var(--color-primario);
+}
+
+.filterPillActive {
+  background: var(--color-primario);
+  border-color: var(--color-primario);
+  color: #fff;
+}
+
+.filterPillActive:hover {
+  background: var(--color-primario-hover);
+  border-color: var(--color-primario-hover);
+}
+
+/* Form section */
+.formSection {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Voice mode container */
+.voiceContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-lg);
+  padding: var(--spacing-xl) var(--spacing-lg);
+}
+
+.voiceInfo {
+  text-align: center;
+  color: var(--color-texto-secundario);
+  font-size: var(--font-size-cuerpo);
+}
+
+.voiceInfo p {
+  margin: 4px 0;
+}
+
+/* Activities Section */
+.activitiesSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.activitiesTitle {
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-texto-secundario);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  margin: 0;
+}
+
+.activitiesGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--spacing-md);
+}
+
+/* Keyboard section with evidencia */
+.keyboardSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+.evidenciaSection {
+  padding: var(--spacing-md);
+  background: var(--color-fondo-card);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+}
+
+/* Mobile back button */
+.mobileBackButton {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin-top: var(--spacing-md);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 500;
+  color: var(--color-primario);
+  background: var(--color-fondo);
+  border: 1.5px solid var(--color-primario);
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  min-height: var(--min-touch-target);
+  transition: all var(--transition-fast);
+}
+
+.mobileBackButton:hover {
+  background: rgba(27, 58, 92, 0.05);
+}
+
+/* Edit Activity Modal */
+.editModalFooter {
+  display: flex;
+  gap: var(--spacing-sm);
+  justify-content: flex-end;
+}
+
+.editCancelButton {
+  padding: 10px 20px;
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 500;
+  color: var(--color-texto-secundario);
+  background: var(--color-fondo);
+  border: 1.5px solid var(--color-borde);
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  min-height: var(--min-touch-target);
+  transition: all var(--transition-fast);
+}
+
+.editCancelButton:hover {
+  border-color: var(--color-texto-secundario);
+}
+
+.editSaveButton {
+  padding: 10px 20px;
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 500;
+  color: #fff;
+  background: var(--color-primario);
+  border: none;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  min-height: var(--min-touch-target);
+  transition: all var(--transition-fast);
+}
+
+.editSaveButton:hover {
+  background: var(--color-primario-hover);
+}
+
+.editSaveButton:disabled,
+.editCancelButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.editForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.editField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.editLabel {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-texto);
+}
+
+.required {
+  color: var(--color-peligro);
+}
+
+.editInput {
+  padding: 10px 12px;
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto);
+  background: var(--color-fondo);
+  border: 1.5px solid var(--color-borde);
+  border-radius: 8px;
+  min-height: var(--min-touch-target);
+  transition: border-color var(--transition-fast);
+}
+
+.editInput:focus {
+  outline: none;
+  border-color: var(--color-primario);
+}
+
+.editCharCount {
+  font-size: 12px;
+  color: var(--color-texto-secundario);
+  text-align: right;
+}
+
+.editErrorMsg {
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: var(--color-peligro);
+  margin: 0;
+  padding: 8px 12px;
+  background: rgba(220, 38, 38, 0.05);
+  border-radius: 8px;
+}
+
+@media (min-width: 768px) {
+  .tabLabel {
+    display: inline;
+  }
+
+  .tab {
+    gap: var(--spacing-sm);
+  }
+}
+
+@media (max-width: 767px) {
+  .screen {
+    padding: var(--spacing-md);
+    gap: var(--spacing-sm);
+  }
+
+  .selectors {
+    padding: var(--spacing-sm);
+  }
+
+  .titleRow {
+    gap: var(--spacing-xs);
+  }
+
+  .tabBar {
+    gap: 2px;
+    padding: 3px;
+  }
+
+  .tab {
+    padding: 8px;
+    min-height: var(--min-touch-target);
+  }
+
+  .activitiesGrid {
+    grid-template-columns: 1fr;
+  }
+}

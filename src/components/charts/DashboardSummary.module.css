@@ -1,0 +1,74 @@
+/* DashboardSummary - CSS Module */
+
+.container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-md);
+}
+
+.summaryCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-lg);
+  background-color: var(--color-fondo-card);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  text-align: center;
+  min-height: 120px;
+}
+
+.summaryIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  margin-bottom: var(--spacing-sm);
+}
+
+.summaryIconPrimario {
+  background-color: rgba(30, 58, 95, 0.1);
+  color: var(--color-primario);
+}
+
+.summaryIconAcento {
+  background-color: rgba(255, 217, 61, 0.2);
+  color: var(--color-texto);
+}
+
+.summaryValue {
+  font-family: var(--font-family);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--color-primario);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.summaryLabel {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: var(--font-weight-cuerpo);
+  color: var(--color-texto);
+  margin: var(--spacing-xs) 0 0;
+  opacity: 0.7;
+}
+
+@media (max-width: 768px) {
+  .container {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-sm);
+  }
+
+  .summaryCard {
+    padding: var(--spacing-md);
+    min-height: 100px;
+  }
+
+  .summaryValue {
+    font-size: 24px;
+  }
+}

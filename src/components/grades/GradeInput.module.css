@@ -1,0 +1,152 @@
+/* GradeInput - CSS Module */
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--border-radius);
+  transition: background-color var(--transition-fast);
+  flex-wrap: wrap;
+}
+
+.row:hover {
+  background-color: rgba(30, 58, 95, 0.03);
+}
+
+.confirmed {
+  background-color: rgba(34, 197, 94, 0.08);
+}
+
+.studentInfo {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  flex: 1;
+  min-width: 0;
+}
+
+.studentNumber {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 600;
+  color: var(--color-primario);
+  min-width: 28px;
+  text-align: center;
+}
+
+.studentName {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.existingBadge {
+  font-family: var(--font-family);
+  font-size: 12px;
+  color: var(--color-alerta-texto);
+  background-color: rgba(245, 158, 11, 0.1);
+  padding: 2px 8px;
+  border-radius: 8px;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.inputWrapper {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  position: relative;
+}
+
+.gradeInput {
+  width: 72px;
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-sm) var(--spacing-sm);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 600;
+  text-align: center;
+  color: var(--color-texto);
+  background-color: var(--color-fondo-card);
+  border: 2px solid #E5E7EB;
+  border-radius: var(--border-radius);
+  outline: none;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  -moz-appearance: textfield;
+}
+
+.gradeInput::-webkit-outer-spin-button,
+.gradeInput::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.gradeInput:focus {
+  border-color: var(--color-primario);
+  box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.15);
+}
+
+.inputError {
+  border-color: var(--color-peligro);
+}
+
+.inputError:focus {
+  border-color: var(--color-peligro);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+}
+
+.inputSuccess {
+  border-color: var(--color-exito-texto);
+  background-color: rgba(34, 197, 94, 0.05);
+}
+
+.confirmIcon {
+  color: var(--color-exito-texto);
+  display: flex;
+  align-items: center;
+  animation: fadeIn var(--transition-fast);
+}
+
+.errorMessage {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-family);
+  font-size: 12px;
+  color: var(--color-peligro-texto);
+  width: 100%;
+  padding-left: 36px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (max-width: 768px) {
+  .row {
+    padding: var(--spacing-sm);
+    gap: var(--spacing-sm);
+  }
+
+  .studentInfo {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .studentName {
+    font-size: var(--font-size-cuerpo);
+  }
+
+  .gradeInput {
+    width: 64px;
+  }
+
+  .existingBadge {
+    display: none;
+  }
+}

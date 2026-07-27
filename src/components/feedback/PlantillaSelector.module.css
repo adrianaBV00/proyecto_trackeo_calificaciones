@@ -1,0 +1,170 @@
+/* PlantillaSelector - CSS Module */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 600;
+  color: var(--color-texto);
+  margin: 0;
+}
+
+/* Grid de plantillas */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--spacing-md);
+}
+
+/* Card de plantilla */
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  background: var(--color-fondo-card);
+  border: 2px solid rgba(30, 58, 95, 0.1);
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+  min-height: var(--min-touch-target);
+  text-align: center;
+}
+
+.card:hover {
+  border-color: rgba(30, 58, 95, 0.25);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+.cardSelected {
+  border-color: var(--color-primario);
+  background: rgba(27, 58, 92, 0.04);
+  box-shadow: 0 2px 8px rgba(27, 58, 92, 0.12);
+}
+
+/* Categorias */
+.cardpositiva .cardIcon {
+  color: var(--color-exito);
+}
+
+.cardmejora .cardIcon {
+  color: var(--color-alerta);
+}
+
+.cardurgente .cardIcon {
+  color: var(--color-peligro);
+}
+
+.cardpersonalizada .cardIcon {
+  color: var(--color-primario);
+}
+
+.cardIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(30, 58, 95, 0.06);
+}
+
+.cardTitle {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-texto);
+  line-height: 1.3;
+}
+
+.cardCategoria {
+  font-family: var(--font-family);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-texto-secundario);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Preview */
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  background: rgba(27, 58, 92, 0.03);
+  border: 1px solid rgba(30, 58, 95, 0.1);
+  border-radius: var(--border-radius);
+}
+
+.previewTitle {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 600;
+  color: var(--color-texto);
+  margin: 0;
+}
+
+.previewText {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto);
+  line-height: 1.6;
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.confirmButton {
+  align-self: flex-start;
+  padding: var(--spacing-sm) var(--spacing-lg);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 600;
+  color: white;
+  background: var(--color-primario);
+  border: none;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  min-height: var(--min-touch-target);
+  transition: background var(--transition-fast), transform var(--transition-fast);
+}
+
+.confirmButton:hover {
+  background: var(--color-primario-hover, #153150);
+  transform: translateY(-1px);
+}
+
+.confirmButton:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: var(--spacing-sm);
+  }
+
+  .card {
+    padding: var(--spacing-sm);
+  }
+
+  .cardTitle {
+    font-size: 12px;
+  }
+}

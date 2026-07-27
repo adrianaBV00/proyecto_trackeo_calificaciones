@@ -1,0 +1,183 @@
+/* ModoClaseVivoScreen - CSS Module */
+/* Pantalla integrada: Temporizador + Selector Aleatorio + Panel Puntos */
+/* Layout: 3 columnas en desktop (≥768px), vertical stack en móvil */
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 100%;
+  padding: var(--spacing-md);
+  background-color: var(--color-fondo);
+  overflow-y: auto;
+}
+
+/* Header */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+  flex-shrink: 0;
+}
+
+.headerInfo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.title {
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: var(--font-weight-titulo);
+  color: var(--color-texto);
+  margin: 0;
+  line-height: var(--line-height-titulo);
+}
+
+.subtitle {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: var(--font-weight-cuerpo);
+  color: var(--color-texto-secundario);
+  margin: 0;
+}
+
+/* Botón cerrar */
+.closeButton {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: 10px 16px;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--border-radius);
+  background: #fff;
+  color: var(--color-texto);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 44px;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.closeButton:hover:not(:disabled) {
+  border-color: var(--color-peligro);
+  color: var(--color-peligro);
+  background: rgba(220, 38, 38, 0.04);
+}
+
+.closeButton:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.closeButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Layout de zonas: móvil = vertical stack */
+.zonas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  flex: 1;
+}
+
+.zonaTemporizador,
+.zonaSelector,
+.zonaPuntos {
+  background: #fff;
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-sm);
+  padding: var(--spacing-md);
+  display: flex;
+  flex-direction: column;
+}
+
+.zonaTemporizador {
+  flex-shrink: 0;
+}
+
+.zonaSelector {
+  flex-shrink: 0;
+}
+
+.zonaPuntos {
+  flex: 1;
+  min-height: 200px;
+}
+
+/* Empty & loading states */
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  gap: var(--spacing-md);
+  flex: 1;
+}
+
+.emptyIcon {
+  color: var(--color-texto-secundario);
+  opacity: 0.5;
+}
+
+.emptyText {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto-secundario);
+  text-align: center;
+  margin: 0;
+  padding: var(--spacing-lg);
+}
+
+/* Responsive: Tablet/Desktop (≥768px) - 3 columnas */
+@media (min-width: 768px) {
+  .screen {
+    padding: var(--spacing-lg);
+    overflow: hidden;
+  }
+
+  .zonas {
+    flex-direction: row;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .zonaTemporizador {
+    flex: 1;
+    min-width: 0;
+    overflow-y: auto;
+  }
+
+  .zonaSelector {
+    flex: 1;
+    min-width: 0;
+    overflow-y: auto;
+  }
+
+  .zonaPuntos {
+    flex: 1;
+    min-width: 0;
+    overflow-y: auto;
+  }
+}
+
+/* Responsive: Desktop (≥1280px) */
+@media (min-width: 1280px) {
+  .screen {
+    padding: var(--spacing-lg) 48px;
+    max-width: 1400px;
+  }
+
+  .zonaTemporizador,
+  .zonaSelector,
+  .zonaPuntos {
+    padding: var(--spacing-lg);
+  }
+}
