@@ -159,3 +159,26 @@
     gap: var(--spacing-sm);
   }
 }
+
+/* Origin badge for linked events */
+.originBadge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: rgba(245, 166, 35, 0.08);
+  border: 1px solid rgba(245, 166, 35, 0.3);
+  border-radius: 10px;
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 13px;
+  color: var(--color-texto, #1A2332);
+}
+
+.originIcon {
+  font-size: 14px;
+}
+
+.originText {
+  font-weight: 500;
+  color: var(--color-acento-interactivo, #B45309);
+}

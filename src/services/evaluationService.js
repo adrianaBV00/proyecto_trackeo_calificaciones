@@ -136,6 +136,35 @@ export async function updateEvaluation(id, { nombre, fecha, ponderacion, periodo
   }
 
   await db.evaluaciones.update(id, updates);
+
+  // ── Sync linked calendar event ────────────────────────────────────────────
+  // If nombre or fecha changed, update ALL eventosCalendario records that reference this evaluación
+  // (handles potential duplicates from legacy bridge bug)
+  if (updates.nombre || updates.fecha) {
+    try {
+      const linkedEvents = await db.eventosCalendario
+        .where('evaluacionId')
+        .equals(id)
+        .toArray();
+
+      if (linkedEvents.length > 1) {
+        // Cleanup duplicates: keep only the first, delete the rest
+        for (let i = 1; i < linkedEvents.length; i++) {
+          await db.eventosCalendario.delete(linkedEvents[i].id);
+        }
+      }
+
+      if (linkedEvents.length > 0) {
+        const eventUpdates = { updatedAt: new Date().toISOString() };
+        if (updates.nombre) eventUpdates.nombre = updates.nombre;
+        if (updates.fecha) eventUpdates.fecha = updates.fecha;
+        await db.eventosCalendario.update(linkedEvents[0].id, eventUpdates);
+      }
+    } catch {
+      // Non-blocking: calendar sync failure shouldn't break evaluation update
+    }
+  }
+
   return {};
 }
 
@@ -229,6 +258,17 @@ export async function deleteEvaluation(id) {
     .where('evaluacionId')
     .equals(id)
     .delete();
+
+  // Eliminar evento de calendario vinculado (si existe)
+  try {
+    const linkedEvent = await db.eventosCalendario
+      .where('evaluacionId')
+      .equals(id)
+      .first();
+    if (linkedEvent) {
+      await db.eventosCalendario.delete(linkedEvent.id);
+    }
+  } catch { /* non-blocking */ }
 
   // Eliminar la evaluación
   await db.evaluaciones.delete(id);

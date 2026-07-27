@@ -395,3 +395,26 @@ export async function isDateInSchoolPeriod(groupId, date) {
   }
   return { inPeriod: true };
 }
+
+
+/**
+ * Limpia eventos huérfanos del calendario.
+ * Un evento es huérfano si tiene evaluacionId pero la evaluación ya no existe en db.evaluaciones.
+ * @returns {Promise<number>} Cantidad de eventos eliminados
+ */
+export async function cleanupOrphanedEvents() {
+  const allEvents = await db.eventosCalendario.toArray();
+  let removed = 0;
+
+  for (const event of allEvents) {
+    if (event.evaluacionId) {
+      const evalExists = await db.evaluaciones.get(event.evaluacionId);
+      if (!evalExists) {
+        await db.eventosCalendario.delete(event.id);
+        removed++;
+      }
+    }
+  }
+
+  return removed;
+}

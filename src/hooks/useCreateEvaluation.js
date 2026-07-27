@@ -127,8 +127,9 @@ export function useCreateEvaluation() {
 
         const evalId = await createEvaluation({ ...data, temaId, periodoId: finalPeriodoId });
 
-        // Crear evento en calendario — no bloqueante
-        if (data.fecha) {
+        // Crear evento en calendario — solo si el caller no maneja su propio evento
+        // (PlaneacionSemanalScreen ya crea el evento y lo vincula con evaluacionId)
+        if (data.fecha && !data._skipCalendarEvent) {
           try {
             await createEventFromEvaluation(
               { id: evalId, nombre: data.nombre, fecha: data.fecha },

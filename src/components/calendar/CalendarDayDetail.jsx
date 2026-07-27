@@ -80,6 +80,14 @@ export default function CalendarDayDetail({
               ? topicsMap[event.temaId]
               : null;
 
+            // Evento vinculado: creado desde Mis Actividades o Planeación — solo lectura
+            const isLinked = !!(event.evaluacionId || event.asignatura);
+            const originLabel = event.evaluacionId
+              ? 'Mis Actividades'
+              : event.asignatura
+                ? `Planeación (${event.asignatura})`
+                : null;
+
             return (
               <div key={event.id} className={styles.eventCard} role="listitem">
                 <div
@@ -101,25 +109,32 @@ export default function CalendarDayDetail({
                     {event.descripcion && (
                       <span className={styles.eventDesc}>{event.descripcion}</span>
                     )}
+                    {isLinked && (
+                      <span className={styles.linkedBadge}>🔗 Edita en {originLabel}</span>
+                    )}
                   </div>
                 </div>
                 <div className={styles.eventActions}>
-                  <button
-                    className={styles.actionButton}
-                    onClick={() => onEdit(event)}
-                    aria-label={`Editar ${event.nombre}`}
-                    type="button"
-                  >
-                    <PencilSimple size={18} weight="regular" />
-                  </button>
-                  <button
-                    className={`${styles.actionButton} ${styles.deleteButton}`}
-                    onClick={() => onDelete(event)}
-                    aria-label={`Eliminar ${event.nombre}`}
-                    type="button"
-                  >
-                    <Trash size={18} weight="regular" />
-                  </button>
+                  {!isLinked && (
+                    <>
+                      <button
+                        className={styles.actionButton}
+                        onClick={() => onEdit(event)}
+                        aria-label={`Editar ${event.nombre}`}
+                        type="button"
+                      >
+                        <PencilSimple size={18} weight="regular" />
+                      </button>
+                      <button
+                        className={`${styles.actionButton} ${styles.deleteButton}`}
+                        onClick={() => onDelete(event)}
+                        aria-label={`Eliminar ${event.nombre}`}
+                        type="button"
+                      >
+                        <Trash size={18} weight="regular" />
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
             );

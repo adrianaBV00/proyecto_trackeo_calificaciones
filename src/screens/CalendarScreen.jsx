@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   Plus,
@@ -19,7 +19,7 @@ import {
   CalendarEventForm,
 } from '../components/calendar';
 import { useAppContext, useGroupContext } from '../context';
-import { createEvent, updateEvent, deleteEvent } from '../services';
+import { createEvent, updateEvent, deleteEvent, cleanupOrphanedEvents } from '../services';
 import { db } from '../data/db.js';
 import {
   TYPE_LABELS,
@@ -110,6 +110,11 @@ export default function CalendarScreen() {
 
   // Toast
   const [toast, setToast] = useState(null);
+
+  // Cleanup orphaned events on mount (one-time)
+  useEffect(() => {
+    cleanupOrphanedEvents().catch(() => {});
+  }, []);
 
   // Mapa de temas
   const topicsMap = useMemo(() => {
@@ -271,12 +276,24 @@ export default function CalendarScreen() {
   }
 
   function handleEditEvent(event) {
+    // Linked events (from Mis Actividades or Planeación) are read-only here
+    if (event.evaluacionId || event.asignatura) {
+      const origin = event.evaluacionId ? 'Mis Actividades' : 'Planeación Semanal';
+      setToast({ message: `Este evento se edita desde ${origin}`, variant: 'warning' });
+      return;
+    }
     setEditingEvent(event);
     setPrefilledDate(null);
     setShowEventModal(true);
   }
 
   function handleDeleteRequest(event) {
+    // Block delete for linked events too
+    if (event.evaluacionId || event.asignatura) {
+      const origin = event.evaluacionId ? 'Mis Actividades' : 'Planeación Semanal';
+      setToast({ message: `Para eliminar este evento, hazlo desde ${origin}`, variant: 'warning' });
+      return;
+    }
     setDeleteTarget(event);
   }
 

@@ -56,26 +56,26 @@ export default function CalificacionesScreen() {
     areasOptions,
   } = useCalificacionesSpreadsheet();
 
-  // Captura rápida siempre activa (celdas responden a single-click)
-  const quickCapture = true;
-
   // Hook de navegación por teclado
   const {
     focusedCell,
+    autoEditOnFocus,
+    setAutoEditOnFocus,
     handleCellKeyDown,
     handleCellSaved,
     columnComplete,
-  } = useKeyboardNavigation({ students: spreadsheetStudents, evaluations, gradesMap, quickCapture });
+  } = useKeyboardNavigation({ students: spreadsheetStudents, evaluations, gradesMap });
 
-  // Wrapper de saveGrade que también avanza el foco tras guardar
+  // Wrapper de saveGrade que avanza el foco tras guardar y reset autoEdit
   const handleSaveGradeWithNav = useCallback((studentId, evaluationId, temaId, value) => {
     saveGrade(studentId, evaluationId, temaId, value);
+    setAutoEditOnFocus(false);
     const rowIndex = spreadsheetStudents.findIndex((s) => s.id === studentId);
     const colIndex = evaluations.findIndex((e) => e.id === evaluationId);
     if (rowIndex !== -1 && colIndex !== -1) {
       handleCellSaved(rowIndex, colIndex);
     }
-  }, [saveGrade, spreadsheetStudents, evaluations, handleCellSaved]);
+  }, [saveGrade, spreadsheetStudents, evaluations, handleCellSaved, setAutoEditOnFocus]);
 
   /** Construye metadata para el encabezado del PDF desde los filtros activos */
   const pdfMetadata = useMemo(() => {
@@ -382,7 +382,7 @@ export default function CalificacionesScreen() {
       </div>
 
       <p className={styles.helpHint}>
-        Toca cualquier celda para capturar. Usa Enter o Tab para avanzar al siguiente alumno.
+        Toca una celda o usa las flechas del teclado. Escribe un número para empezar. Enter baja al siguiente alumno.
       </p>
 
       {loading && (
@@ -411,6 +411,7 @@ export default function CalificacionesScreen() {
           savingCellKey={savingCellKey}
           onCellKeyDown={handleCellKeyDown}
           focusedCell={focusedCell}
+          autoEditOnFocus={autoEditOnFocus}
           columnComplete={columnComplete}
         />
       )}

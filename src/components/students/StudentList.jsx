@@ -33,8 +33,6 @@ export default function StudentList({
   const estudianteIds = students.map(s => s.id);
   const bapMap = useBAPStatus(estudianteIds);
 
-  const existingListNumbers = students.map(s => s.numeroDeLista);
-
   const handleOpenCreate = useCallback(() => {
     setEditingStudent(null);
     setShowForm(true);
@@ -131,7 +129,6 @@ export default function StudentList({
         onClose={handleCloseForm}
         onSubmit={handleSubmit}
         initialData={editingStudent}
-        existingListNumbers={existingListNumbers}
         loading={formLoading}
       />
 

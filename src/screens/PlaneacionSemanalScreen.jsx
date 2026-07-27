@@ -215,10 +215,23 @@ export default function PlaneacionSemanalScreen() {
           asignatura: data.asignatura,
           updatedAt: new Date().toISOString(),
         });
+
+        // Sync to linked evaluación if this event was bridged
+        if (editingEvent.evaluacionId) {
+          try {
+            const evalUpdates = { updatedAt: new Date().toISOString() };
+            if (data.nombre) evalUpdates.nombre = data.nombre.trim();
+            if (data.fecha) evalUpdates.fecha = data.fecha;
+            if (data.concepto !== undefined) evalUpdates.concepto = data.concepto || null;
+            await db.evaluaciones.update(editingEvent.evaluacionId, evalUpdates);
+          } catch { /* non-blocking */ }
+        }
+
         setToast({ message: 'Evento actualizado', variant: 'success' });
       } else {
+        const calEventId = crypto.randomUUID();
         await db.eventosCalendario.add({
-          id: crypto.randomUUID(),
+          id: calEventId,
           grupoId: activeGroupId,
           temaId: null,
           evaluacionId: null,
@@ -239,7 +252,7 @@ export default function PlaneacionSemanalScreen() {
         // ── Bridge: crear también como evaluación en Mis Actividades ──────────
         if (data.crearActividad) {
           try {
-            await submitEvaluation({
+            const result = await submitEvaluation({
               nombre: data.nombre.trim(),
               fecha: data.fecha,
               asignaturaId: data.asignaturaId || null,
@@ -249,14 +262,15 @@ export default function PlaneacionSemanalScreen() {
               periodoId: null,
               tipoEvaluacion: 'numerica',
               rubricaId: null,
+              _skipCalendarEvent: true, // Planeación already manages the calendar event
             }, null);
+            // Link the calendar event to the evaluación for bidirectional sync
+            if (result.ok && result.evalId) {
+              await db.eventosCalendario.update(calEventId, { evaluacionId: result.evalId, temaId: result.temaId });
+            }
             setToast({ message: 'Evento y actividad creados', variant: 'success' });
           } catch {
-            // La actividad falló pero el evento se guardó — informar sin bloquear
-            setToast({
-              message: 'Evento creado. No se pudo crear la actividad.',
-              variant: 'warning',
-            });
+            setToast({ message: 'Evento creado. No se pudo crear la actividad.', variant: 'warning' });
           }
         } else {
           setToast({ message: 'Evento creado', variant: 'success' });
@@ -276,7 +290,19 @@ export default function PlaneacionSemanalScreen() {
     if (!deleteTarget) return;
     try {
       setFormLoading(true);
+
+      // If the event is linked to an evaluación, also delete it and its calendar event
+      if (deleteTarget.evaluacionId) {
+        try {
+          // Delete the linked evaluación (cascades to calificaciones via service)
+          const { deleteEvaluation } = await import('../services/evaluationService.js');
+          await deleteEvaluation(deleteTarget.evaluacionId);
+        } catch { /* non-blocking: eval might already be gone */ }
+      }
+
+      // Delete the calendar event itself
       await deleteEvent(deleteTarget.id);
+
       setToast({ message: 'Evento eliminado', variant: 'success' });
       setDeleteTarget(null);
     } catch (error) {

@@ -6,18 +6,17 @@ import styles from './StudentForm.module.css';
 
 /**
  * Formulario para crear o editar un estudiante.
- * Valida nombre (max 100 chars) y número de lista (1-50, único en grupo).
+ * Solo pide el nombre completo — el número de lista se asigna
+ * automáticamente según el orden alfabético del grupo.
  */
 export default function StudentForm({
   isOpen,
   onClose,
   onSubmit,
   initialData = null,
-  existingListNumbers = [],
   loading = false,
 }) {
   const [nombreCompleto, setNombreCompleto] = useState('');
-  const [numeroDeLista, setNumeroDeLista] = useState('');
   const [errors, setErrors] = useState({});
 
   const isEditing = !!initialData;
@@ -26,10 +25,8 @@ export default function StudentForm({
     if (isOpen) {
       if (initialData) {
         setNombreCompleto(initialData.nombreCompleto || '');
-        setNumeroDeLista(String(initialData.numeroDeLista || ''));
       } else {
         setNombreCompleto('');
-        setNumeroDeLista('');
       }
       setErrors({});
     }
@@ -37,30 +34,12 @@ export default function StudentForm({
 
   function validate() {
     const newErrors = {};
-
     const trimmedName = nombreCompleto.trim();
     if (!trimmedName) {
       newErrors.nombreCompleto = 'El nombre completo es requerido';
     } else if (trimmedName.length > 100) {
       newErrors.nombreCompleto = 'El nombre no puede exceder 100 caracteres';
     }
-
-    const numLista = Number(numeroDeLista);
-    if (!numeroDeLista && numeroDeLista !== 0) {
-      newErrors.numeroDeLista = 'El número de lista es requerido';
-    } else if (!Number.isInteger(numLista) || numLista < 1 || numLista > 50) {
-      newErrors.numeroDeLista = 'El número de lista debe ser un entero entre 1 y 50';
-    } else {
-      // Verificar unicidad, excluyendo el número actual si se está editando
-      const numbersToCheck = isEditing
-        ? existingListNumbers.filter(n => n !== initialData.numeroDeLista)
-        : existingListNumbers;
-
-      if (numbersToCheck.includes(numLista)) {
-        newErrors.numeroDeLista = `El número de lista ${numLista} ya está asignado a otro estudiante`;
-      }
-    }
-
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   }
@@ -68,11 +47,8 @@ export default function StudentForm({
   function handleSubmit(e) {
     e.preventDefault();
     if (!validate()) return;
-
-    onSubmit({
-      nombreCompleto: nombreCompleto.trim(),
-      numeroDeLista: Number(numeroDeLista),
-    });
+    // Solo envía nombreCompleto — el servicio asigna numeroDeLista automáticamente
+    onSubmit({ nombreCompleto: nombreCompleto.trim() });
   }
 
   const title = isEditing ? 'Editar estudiante' : 'Agregar estudiante';
@@ -105,19 +81,8 @@ export default function StudentForm({
           error={errors.nombreCompleto}
           required
           maxLength={100}
-          helperText="Máximo 100 caracteres"
-        />
-        <Input
-          label="Número de lista"
-          type="number"
-          value={numeroDeLista}
-          onChange={(e) => setNumeroDeLista(e.target.value)}
-          placeholder="Ej. 1"
-          error={errors.numeroDeLista}
-          required
-          min={1}
-          max={50}
-          helperText="Valor entre 1 y 50, único dentro del grupo"
+          autoFocus
+          helperText="El número de lista se asigna automáticamente por orden alfabético"
         />
       </form>
     </Modal>
@@ -132,6 +97,5 @@ StudentForm.propTypes = {
     nombreCompleto: PropTypes.string,
     numeroDeLista: PropTypes.number,
   }),
-  existingListNumbers: PropTypes.arrayOf(PropTypes.number),
   loading: PropTypes.bool,
 };

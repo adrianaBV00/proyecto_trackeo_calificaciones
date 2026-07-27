@@ -5,12 +5,14 @@ import styles from './CalificacionesCell.module.css';
 
 /**
  * Celda individual del spreadsheet de calificaciones.
- * - Modo lectura: muestra valor numérico con fondo de color según umbrales.
- * - Modo edición: activado con doble clic (o single-click si quickCapture=true).
- * - Guardar con Enter o blur, validar rango antes de guardar.
- * - Indicador de error para valores inválidos (shake + borde rojo).
- * - Indicador visual de guardado en progreso.
- * - Emite eventos de teclado (Enter, Tab, Shift+Tab) al handler onKeyDown para navegación.
+ * Accesibilidad por teclado:
+ * - autoEdit=true → se abre en edición al montar (post-save auto-advance)
+ * - Escribir un dígito (0-9 o .) en modo lectura → abre edición con ese carácter
+ * - Enter en edición → guarda + emite keyDown para que el hook avance
+ * - Tab/Shift+Tab → guarda + emite para mover horizontalmente
+ * - Flechas en modo lectura → emite al hook para navegar
+ * - Escape → cancela edición
+ * - Click → abre edición
  */
 export default function CalificacionesCell({
   studentId,
@@ -20,6 +22,7 @@ export default function CalificacionesCell({
   umbrales,
   onSave,
   isSaving = false,
+  autoEdit = false,
   onKeyDown: onKeyDownProp,
   cellRef,
 }) {
@@ -28,11 +31,10 @@ export default function CalificacionesCell({
   const [hasError, setHasError] = useState(false);
   const inputRef = useRef(null);
   const errorTimerRef = useRef(null);
+  // Track whether we already handled this autoEdit=true to prevent loops
+  const autoEditHandledRef = useRef(false);
 
-  // Determinar color de la celda
   const color = getColorForValue(value, umbrales);
-
-  // Mapa de clase CSS por color
   const colorClassMap = {
     verde: styles.celdaVerde,
     amarillo: styles.celdaAmarillo,
@@ -40,25 +42,30 @@ export default function CalificacionesCell({
     neutro: styles.celdaNeutro,
   };
 
-  // Activar modo edición
-  const activateEditing = useCallback(() => {
+  // ─── Activate editing ───────────────────────────────────────────────────────
+  const activateEditing = useCallback((initialChar) => {
     if (isSaving) return;
     setIsEditing(true);
-    setInputValue(value != null ? String(value) : '');
+    if (initialChar !== undefined) {
+      setInputValue(initialChar);
+    } else {
+      setInputValue(value != null ? String(value) : '');
+    }
     setHasError(false);
   }, [isSaving, value]);
 
-  // Click handler: siempre activa edición con single-click para facilitar captura
-  const handleClick = useCallback(() => {
-    activateEditing();
-  }, [activateEditing]);
+  // Auto-edit: only fire once per autoEdit=true transition
+  useEffect(() => {
+    if (autoEdit && !isEditing && !isSaving && !autoEditHandledRef.current) {
+      autoEditHandledRef.current = true;
+      activateEditing();
+    }
+    if (!autoEdit) {
+      autoEditHandledRef.current = false;
+    }
+  }, [autoEdit, isEditing, isSaving, activateEditing]);
 
-  // Double-click handler: también activa edición (compatibilidad)
-  const handleDoubleClick = useCallback(() => {
-    activateEditing();
-  }, [activateEditing]);
-
-  // Focus y seleccionar texto al entrar en edición
+  // Focus input when entering edit mode
   useEffect(() => {
     if (isEditing && inputRef.current) {
       inputRef.current.focus();
@@ -66,72 +73,40 @@ export default function CalificacionesCell({
     }
   }, [isEditing]);
 
-  // Limpiar timer al desmontar
+  // Cleanup timer
   useEffect(() => {
-    return () => {
-      if (errorTimerRef.current) {
-        clearTimeout(errorTimerRef.current);
-      }
-    };
+    return () => { if (errorTimerRef.current) clearTimeout(errorTimerRef.current); };
   }, []);
 
-  // Limpiar error al escribir
+  // ─── Input handlers ─────────────────────────────────────────────────────────
   const handleChange = useCallback((e) => {
     setInputValue(e.target.value);
-    if (hasError) {
-      setHasError(false);
-      if (errorTimerRef.current) {
-        clearTimeout(errorTimerRef.current);
-        errorTimerRef.current = null;
-      }
-    }
+    if (hasError) { setHasError(false); if (errorTimerRef.current) { clearTimeout(errorTimerRef.current); errorTimerRef.current = null; } }
   }, [hasError]);
 
-  // Lógica de guardado
   const handleSave = useCallback(() => {
     const trimmed = inputValue.trim();
-
-    // Campo vacío → no guardar, solo salir
-    if (trimmed === '') {
-      setIsEditing(false);
-      return;
-    }
-
+    if (trimmed === '') { setIsEditing(false); return; }
     const parsed = parseFloat(trimmed);
-
-    // Validar con la función del servicio
     if (!isValidGradeValue(parsed)) {
       setHasError(true);
-      // Limpiar error después de 2 segundos
-      errorTimerRef.current = setTimeout(() => {
-        setHasError(false);
-        errorTimerRef.current = null;
-      }, 2000);
+      errorTimerRef.current = setTimeout(() => { setHasError(false); errorTimerRef.current = null; }, 2000);
       return;
     }
-
-    // Guardar y salir de edición
     setIsEditing(false);
     onSave(studentId, evaluationId, temaId, parsed);
   }, [inputValue, onSave, studentId, evaluationId, temaId]);
 
-  // Gestión de teclas en modo edición
-  const handleKeyDown = useCallback((e) => {
+  // Keyboard in EDIT mode
+  const handleEditKeyDown = useCallback((e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
       handleSave();
-      // Emitir evento al handler de navegación para que mueva foco tras guardar
-      if (onKeyDownProp) {
-        onKeyDownProp(e);
-      }
+      if (onKeyDownProp) onKeyDownProp(e);
     } else if (e.key === 'Tab') {
       e.preventDefault();
-      // Guardar antes de moverse
       handleSave();
-      // Emitir evento al handler de navegación (Tab o Shift+Tab)
-      if (onKeyDownProp) {
-        onKeyDownProp(e);
-      }
+      if (onKeyDownProp) onKeyDownProp(e);
     } else if (e.key === 'Escape') {
       e.preventDefault();
       setIsEditing(false);
@@ -139,19 +114,37 @@ export default function CalificacionesCell({
     }
   }, [handleSave, onKeyDownProp]);
 
-  // Blur → guardar
-  const handleBlur = useCallback(() => {
-    handleSave();
-  }, [handleSave]);
+  const handleBlur = useCallback(() => { handleSave(); }, [handleSave]);
 
-  // Clase base de la celda
+  // Keyboard in READ mode
+  const handleReadKeyDown = useCallback((e) => {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.key)) {
+      if (onKeyDownProp) onKeyDownProp(e);
+      return;
+    }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      activateEditing();
+      return;
+    }
+    // Typing a digit or dot starts editing with that character
+    if (/^[0-9.]$/.test(e.key)) {
+      e.preventDefault();
+      activateEditing(e.key);
+    }
+  }, [onKeyDownProp, activateEditing]);
+
+  // Click
+  const handleClick = useCallback(() => { activateEditing(); }, [activateEditing]);
+
+  // ─── Render ─────────────────────────────────────────────────────────────────
   const celdaClasses = [
     styles.celda,
     value != null ? colorClassMap[color] : styles.celdaEmpty,
     isSaving ? styles.saving : '',
   ].filter(Boolean).join(' ');
 
-  // Modo edición
+  // Edit mode
   if (isEditing) {
     return (
       <div className={`${styles.celda} ${styles.celdaNeutro}`} ref={cellRef}>
@@ -164,28 +157,27 @@ export default function CalificacionesCell({
           className={`${styles.input} ${hasError ? styles.inputError : ''}`}
           value={inputValue}
           onChange={handleChange}
-          onKeyDown={handleKeyDown}
+          onKeyDown={handleEditKeyDown}
           onBlur={handleBlur}
-          aria-label={`Calificación de ${studentId}`}
+          aria-label={`Calificación`}
           aria-invalid={hasError}
         />
       </div>
     );
   }
 
-  // Construir aria-label descriptivo con indicador de accesibilidad
+  // Read mode
   const { label: accessibilityLabel } = getAccessibilityIndicator(color);
   const ariaLabel = value != null
-    ? `Calificación ${value}${accessibilityLabel ? `, ${accessibilityLabel}` : ''}. Clic para editar.`
-    : 'Sin calificación. Clic para agregar.';
+    ? `${value}${accessibilityLabel ? `, ${accessibilityLabel}` : ''}. Clic o Enter para editar.`
+    : 'Sin calificación. Clic o escribe un número.';
 
-  // Modo lectura
   return (
     <div
       ref={cellRef}
       className={celdaClasses}
       onClick={handleClick}
-      onDoubleClick={handleDoubleClick}
+      onKeyDown={handleReadKeyDown}
       role="gridcell"
       tabIndex={0}
       aria-label={ariaLabel}
@@ -210,11 +202,7 @@ CalificacionesCell.propTypes = {
   umbrales: PropTypes.object.isRequired,
   onSave: PropTypes.func.isRequired,
   isSaving: PropTypes.bool,
-  /** Handler de teclado para navegación (Enter, Tab, Shift+Tab). Recibe el evento de teclado. */
+  autoEdit: PropTypes.bool,
   onKeyDown: PropTypes.func,
-  /** Ref del DOM para la celda exterior (usado por navegación por teclado) */
-  cellRef: PropTypes.oneOfType([
-    PropTypes.func,
-    PropTypes.shape({ current: PropTypes.any }),
-  ]),
+  cellRef: PropTypes.oneOfType([PropTypes.func, PropTypes.shape({ current: PropTypes.any })]),
 };

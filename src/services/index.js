@@ -121,6 +121,7 @@ export {
   getEventsByWeek,
   getEventsByDate,
   createEventFromEvaluation,
+  cleanupOrphanedEvents,
   getSchoolPeriod,
   setSchoolPeriod,
   isDateInSchoolPeriod

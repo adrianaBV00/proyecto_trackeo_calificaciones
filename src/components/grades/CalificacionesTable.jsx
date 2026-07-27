@@ -22,6 +22,7 @@ export default function CalificacionesTable({
   savingCellKey,
   onCellKeyDown,
   focusedCell,
+  autoEditOnFocus = false,
   columnComplete,
 }) {
   // Hooks deben ir ANTES de cualquier return condicional
@@ -140,6 +141,7 @@ export default function CalificacionesTable({
                       umbrales={umbrales}
                       onSave={onSaveGrade}
                       isSaving={savingCellKey === cellKey}
+                      autoEdit={autoEditOnFocus && focusedCell?.row === rowIndex && focusedCell?.col === colIndex}
                       onKeyDown={makeCellKeyDownHandler(rowIndex, colIndex)}
                       cellRef={getCellRefCallback(rowIndex, colIndex)}
                     />
@@ -164,13 +166,8 @@ CalificacionesTable.propTypes = {
   }).isRequired,
   onSaveGrade: PropTypes.func.isRequired,
   savingCellKey: PropTypes.string,
-  /** Handler de teclado para navegación entre celdas */
   onCellKeyDown: PropTypes.func,
-  /** Celda actualmente enfocada { row, col } */
-  focusedCell: PropTypes.shape({
-    row: PropTypes.number,
-    col: PropTypes.number,
-  }),
-  /** Indica si la columna está completa (flash visual) */
+  focusedCell: PropTypes.shape({ row: PropTypes.number, col: PropTypes.number }),
+  autoEditOnFocus: PropTypes.bool,
   columnComplete: PropTypes.bool,
 };

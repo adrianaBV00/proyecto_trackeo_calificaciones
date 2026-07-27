@@ -2,89 +2,116 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import { findNextEmptyInColumn, moveWithinRow } from '../services/spreadsheetNavigationService';
 
 /**
- * Hook para gestionar navegación por teclado en el grid de calificaciones.
+ * Hook de navegación por teclado para el grid de calificaciones.
  *
- * Comportamiento:
- * - handleCellKeyDown: gestiona Tab (forward), Shift+Tab (backward) y Enter (delegado a save)
- * - handleCellSaved: tras guardar, busca la siguiente celda vacía en la columna;
- *   si no hay más, dispara el indicador columnComplete brevemente (~1.5s)
+ * Mejoras de accesibilidad para maestros:
+ * - Flechas ↑↓←→ mueven entre celdas en modo lectura
+ * - Enter guarda y baja a la siguiente fila (flujo natural: misma evaluación, siguiente alumno)
+ * - Tab/Shift+Tab mueven horizontalmente (misma fila, siguiente/anterior evaluación)
+ * - Typing a digit/dot while a cell is focused starts editing immediately (no click needed)
+ * - After save, auto-advances to next empty cell in column and opens it for editing
  *
- * @param {{ students: Array, evaluations: Array, gradesMap: Object, quickCapture: boolean }} gridState
- * @returns {{
- *   focusedCell: { row: number, col: number } | null,
- *   setFocusedCell: Function,
- *   handleCellKeyDown: (e: KeyboardEvent, row: number, col: number) => void,
- *   handleCellSaved: (row: number, col: number) => void,
- *   columnComplete: boolean
- * }}
+ * @param {{ students: Array, evaluations: Array, gradesMap: Object }} gridState
  */
 export function useKeyboardNavigation(gridState) {
   const { students, evaluations, gradesMap } = gridState;
 
   const [focusedCell, setFocusedCell] = useState(null);
+  const [autoEditOnFocus, setAutoEditOnFocus] = useState(false);
   const [columnComplete, setColumnComplete] = useState(false);
   const columnCompleteTimerRef = useRef(null);
 
-  // Limpiar timer al desmontar
   useEffect(() => {
     return () => {
-      if (columnCompleteTimerRef.current) {
-        clearTimeout(columnCompleteTimerRef.current);
-      }
+      if (columnCompleteTimerRef.current) clearTimeout(columnCompleteTimerRef.current);
     };
   }, []);
 
+  const totalRows = students.length;
+  const totalCols = evaluations.length;
+
   /**
-   * Gestiona eventos de teclado en una celda del grid.
-   * - Tab → avanza a la siguiente columna en la misma fila
-   * - Shift+Tab → retrocede a la columna anterior en la misma fila
-   * - Enter → no-op aquí (se delega a handleCellSaved tras guardar)
-   * @param {KeyboardEvent} e - Evento de teclado
-   * @param {number} row - Fila actual (0-based)
-   * @param {number} col - Columna actual (0-based)
+   * Gestiona eventos de teclado cuando una celda está enfocada (en modo lectura).
+   * Las celdas en modo edición manejan sus propias teclas internamente.
    */
   const handleCellKeyDown = useCallback((e, row, col) => {
-    const totalCols = evaluations.length;
+    // ─── Arrow keys: navigate between cells ───────────────────────────────
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (row < totalRows - 1) {
+        setFocusedCell({ row: row + 1, col });
+        setAutoEditOnFocus(false);
+      }
+      return;
+    }
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (row > 0) {
+        setFocusedCell({ row: row - 1, col });
+        setAutoEditOnFocus(false);
+      }
+      return;
+    }
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      if (col < totalCols - 1) {
+        setFocusedCell({ row, col: col + 1 });
+        setAutoEditOnFocus(false);
+      }
+      return;
+    }
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      if (col > 0) {
+        setFocusedCell({ row, col: col - 1 });
+        setAutoEditOnFocus(false);
+      }
+      return;
+    }
 
+    // ─── Tab / Shift+Tab: move within row ─────────────────────────────────
     if (e.key === 'Tab') {
       e.preventDefault();
       const direction = e.shiftKey ? 'backward' : 'forward';
       const nextCol = moveWithinRow(col, totalCols, direction);
-
       if (nextCol !== null) {
         setFocusedCell({ row, col: nextCol });
+        setAutoEditOnFocus(false);
       }
-      // Si nextCol es null, el foco se queda en la celda actual (borde)
+      return;
     }
-    // Enter se maneja externamente via handleCellSaved después del guardado
-  }, [evaluations]);
+
+    // ─── Enter: save is handled by cell, but in read mode it opens editing ──
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      // Signal the cell to open editing
+      setFocusedCell({ row, col });
+      setAutoEditOnFocus(true);
+      return;
+    }
+  }, [totalRows, totalCols]);
 
   /**
-   * Se invoca después de guardar una calificación exitosamente.
-   * Busca la siguiente celda vacía en la misma columna (evaluación).
-   * Si no hay más celdas vacías, activa el indicador columnComplete por ~1.5s.
-   * @param {number} row - Fila donde se guardó la calificación
-   * @param {number} col - Columna donde se guardó la calificación
+   * Called after a grade is saved.
+   * Moves to the next row (same column) and auto-opens for editing.
+   * If column is complete, flashes the indicator.
    */
   const handleCellSaved = useCallback((row, col) => {
     const studentIds = students.map(s => s.id);
     const evaluationId = evaluations[col]?.id;
-
     if (!evaluationId) return;
 
+    // Try next row in same column (wrap not needed — just go to next empty or next row)
     const nextRow = findNextEmptyInColumn(gradesMap, studentIds, evaluationId, row);
 
     if (nextRow !== null) {
       setFocusedCell({ row: nextRow, col });
+      setAutoEditOnFocus(true); // auto-open for editing
     } else {
-      // Columna completa — flash visual
+      // Column complete
       setColumnComplete(true);
-
-      // Limpiar timer previo si existe
-      if (columnCompleteTimerRef.current) {
-        clearTimeout(columnCompleteTimerRef.current);
-      }
-
+      setAutoEditOnFocus(false);
+      if (columnCompleteTimerRef.current) clearTimeout(columnCompleteTimerRef.current);
       columnCompleteTimerRef.current = setTimeout(() => {
         setColumnComplete(false);
         columnCompleteTimerRef.current = null;
@@ -95,9 +122,11 @@ export function useKeyboardNavigation(gridState) {
   return {
     focusedCell,
     setFocusedCell,
+    autoEditOnFocus,
+    setAutoEditOnFocus,
     handleCellKeyDown,
     handleCellSaved,
-    columnComplete
+    columnComplete,
   };
 }
 

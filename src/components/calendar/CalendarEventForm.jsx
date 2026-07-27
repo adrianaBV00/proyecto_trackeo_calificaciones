@@ -83,7 +83,8 @@ export default function CalendarEventForm({
       fechaFin: useDateRange && fechaFin ? fechaFin : null,
       hora: null,
       descripcion: descripcion.trim() || null,
-      temaId: null,
+      // Preserve temaId from the original event when editing (don't overwrite linked events)
+      temaId: initialData?.temaId !== undefined ? initialData.temaId : null,
     });
   }
 
@@ -108,6 +109,20 @@ export default function CalendarEventForm({
         required
         maxLength={100}
       />
+
+      {/* Badge de origen — si el evento viene de otra pantalla */}
+      {initialData && (initialData.evaluacionId || initialData.asignatura) && (
+        <div className={styles.originBadge}>
+          <span className={styles.originIcon}>🔗</span>
+          <span className={styles.originText}>
+            {initialData.evaluacionId
+              ? 'Creado desde Mis Actividades'
+              : initialData.asignatura
+                ? `Creado desde Planeación (${initialData.asignatura})`
+                : 'Evento vinculado'}
+          </span>
+        </div>
+      )}
 
       {/* Tipo de día — switch compacto */}
       <div className={styles.tipoDiaRow}>
