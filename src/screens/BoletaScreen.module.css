@@ -1,0 +1,107 @@
+/* BoletaScreen.module.css */
+
+.screen {
+  padding: var(--spacing-lg);
+  max-width: 700px;
+  margin: 0 auto;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+.header { display: flex; flex-direction: column; gap: 2px; }
+.title { font-family: var(--font-family); font-size: var(--font-size-titulo); font-weight: 700; color: var(--color-texto); margin: 0; }
+.subtitle { font-family: var(--font-family); font-size: 14px; color: var(--color-texto-secundario); margin: 0; }
+
+/* Filters */
+.filters { display: flex; gap: var(--spacing-md); flex-wrap: wrap; }
+.filterGroup { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 160px; }
+.filterLabel { font-family: var(--font-family); font-size: 13px; font-weight: 600; color: var(--color-texto); }
+
+.select {
+  font-family: var(--font-family); font-size: 15px; padding: 10px 36px 10px 14px;
+  border: 1.5px solid var(--color-borde); border-radius: 12px; color: var(--color-texto);
+  background: #fff; min-height: 44px; cursor: pointer;
+  appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 256 256'%3E%3Cpath fill='%235A6A7E' d='m213.66 101.66-80 80a8 8 0 0 1-11.32 0l-80-80a8 8 0 0 1 11.32-11.32L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32Z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
+}
+.select:focus { outline: none; border-color: var(--color-primario); box-shadow: 0 0 0 3px rgba(27,58,92,0.1); }
+
+.content { display: flex; flex-direction: column; gap: var(--spacing-lg); }
+
+/* Boleta header */
+.boletaHeader {
+  background: var(--color-fondo-card); border-radius: 16px; padding: 20px;
+  box-shadow: var(--shadow);
+}
+.studentInfo { display: flex; align-items: center; gap: var(--spacing-md); }
+.avatar {
+  width: 48px; height: 48px; border-radius: 50%;
+  background: var(--color-primario); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-family); font-size: 20px; font-weight: 700; flex-shrink: 0;
+}
+.studentName { font-family: var(--font-family); font-size: 18px; font-weight: 700; color: var(--color-texto); margin: 0; }
+.studentMeta { font-family: var(--font-family); font-size: 13px; color: var(--color-texto-secundario); }
+
+/* Summary row */
+.summaryRow { display: flex; gap: var(--spacing-md); flex-wrap: wrap; align-items: stretch; }
+.summaryCard {
+  flex: 1; min-width: 120px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; padding: 20px 16px; border-radius: 16px;
+  background: var(--color-fondo-card); box-shadow: var(--shadow); text-align: center;
+}
+.summaryValue { font-family: var(--font-family); font-size: 32px; font-weight: 800; color: var(--color-primario); }
+.summaryLabel { font-family: var(--font-family); font-size: 12px; font-weight: 600; color: var(--color-texto-secundario); text-transform: uppercase; letter-spacing: 0.3px; }
+
+/* Card colors */
+.card_verde { border: 2px solid var(--color-exito); background: var(--color-exito-light); }
+.card_verde .summaryValue { color: #166534; }
+.card_amarillo { border: 2px solid var(--color-alerta); background: var(--color-alerta-light); }
+.card_amarillo .summaryValue { color: #854D0E; }
+.card_rojo { border: 2px solid var(--color-peligro); background: var(--color-peligro-light); }
+.card_rojo .summaryValue { color: #991B1B; }
+
+/* Umbral badge */
+.umbralBadge {
+  display: flex; align-items: center; justify-content: center;
+  padding: 12px 20px; border-radius: 16px; min-width: 140px;
+}
+.umbralText { font-family: var(--font-family); font-size: 14px; font-weight: 700; }
+.umbral_verde { background: var(--color-exito); color: #fff; }
+.umbral_amarillo { background: var(--color-alerta); color: #fff; }
+.umbral_rojo { background: var(--color-peligro); color: #fff; }
+.umbral_neutro { background: var(--color-borde); color: var(--color-texto-secundario); }
+
+/* Section */
+.section { background: var(--color-fondo-card); border-radius: 16px; padding: var(--spacing-lg); box-shadow: var(--shadow); }
+.sectionTitle { font-family: var(--font-family); font-size: 16px; font-weight: 700; color: var(--color-texto); margin: 0 0 var(--spacing-md); }
+
+/* Asignaturas list */
+.asigList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.asigItem {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px; border-radius: 12px; background: var(--color-fondo);
+  transition: background 150ms ease;
+}
+.asigItem:hover { background: rgba(27,58,92,0.04); }
+.asigName { font-family: var(--font-family); font-size: 15px; font-weight: 500; color: var(--color-texto); }
+.asigGrade {
+  font-family: var(--font-family); font-size: 20px; font-weight: 800;
+  padding: 4px 14px; border-radius: 10px; min-width: 50px; text-align: center;
+}
+.grade_verde { background: rgba(22,163,74,0.15); color: #166534; }
+.grade_amarillo { background: rgba(233,154,30,0.15); color: #854D0E; }
+.grade_rojo { background: rgba(220,38,38,0.15); color: #991B1B; }
+.grade_neutro { background: var(--color-fondo); color: var(--color-texto-secundario); }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .screen { padding: var(--spacing-md); }
+  .filters { flex-direction: column; }
+  .filterGroup { min-width: unset; }
+  .summaryRow { flex-direction: column; }
+  .summaryValue { font-size: 28px; }
+}

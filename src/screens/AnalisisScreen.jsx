@@ -1,124 +1,266 @@
-import { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useState, useEffect, useMemo, useCallback } from 'react';
+import {
+  Radar,
+  RadarChart,
+  PolarGrid,
+  PolarAngleAxis,
+  PolarRadiusAxis,
+  ResponsiveContainer,
+  Tooltip,
+} from 'recharts';
 import {
   ChartBar,
-  TrendUp,
-  SquaresFour,
-  FilePdf,
-  Warning,
   PlusCircle,
-  Student,
-  ListDashes,
-  Notebook,
+  FloppyDisk,
+  X,
+  Smiley,
+  SmileyMeh,
+  SmileySad,
+  CalendarCheck,
+  ArrowRight,
 } from '@phosphor-icons/react';
-import { useAppContext, useGroupContext } from '../context';
-import { EmptyState, LoadingSpinner, Card, Button, Toast } from '../components/common';
+import { useNavigate } from 'react-router-dom';
+import { useAppContext } from '../context/AppContext.jsx';
+import { useGroupContext } from '../context/GroupContext.jsx';
+import { EmptyState, LoadingSpinner, Toast } from '../components/common';
 import {
-  DashboardSummary,
-  DistributionPieChart,
-  DomainBarChart,
-  ProgressLineChart,
-} from '../components/charts';
-import { BoletaRapida, NotaRapida } from '../components/students';
-import { useDashboardData } from '../hooks/useDashboardData.js';
-import { useDomainData } from '../hooks/useDomainData.js';
-import { useProgressData } from '../hooks/useProgressData.js';
-import { COLORS, DOMAIN_LEVELS, DOMAIN_THRESHOLDS } from '../data/constants.js';
+  getUmbralesColor,
+  getColorForValue,
+} from '../services/calificacionesSpreadsheetService.js';
+import { getAttendanceHistory } from '../services/attendanceService.js';
+import { getPeriodosGlobales } from '../services/periodosGlobalesService.js';
+import { db } from '../data/db.js';
 import styles from './AnalisisScreen.module.css';
 
-const TABS = [
-  { id: 'grupo', label: 'Grupo', icon: SquaresFour },
-  { id: 'dominio', label: 'Dominio', icon: ChartBar },
-  { id: 'progreso', label: 'Progreso', icon: TrendUp },
-  { id: 'boleta', label: 'Boleta', icon: Notebook },
-];
-
-/** Obtiene la etiqueta del nivel de dominio. */
-function getLevelLabel(level) {
-  switch (level) {
-    case DOMAIN_LEVELS.DESTACADO: return 'Destacado';
-    case DOMAIN_LEVELS.EN_DESARROLLO: return 'En desarrollo';
-    case DOMAIN_LEVELS.REQUIERE_APOYO: return 'Requiere apoyo';
-    default: return 'Sin evaluaciones';
-  }
-}
-
-/** Obtiene el color del nivel de dominio. */
-function getLevelColor(level) {
-  switch (level) {
-    case DOMAIN_LEVELS.DESTACADO: return COLORS.EXITO;
-    case DOMAIN_LEVELS.EN_DESARROLLO: return COLORS.ALERTA;
-    case DOMAIN_LEVELS.REQUIERE_APOYO: return COLORS.PELIGRO;
-    default: return '#D1D5DB';
-  }
-}
-
-/** Determina el nivel de dominio a partir del valor numérico. */
-function getGradeLevel(valor) {
-  if (valor >= DOMAIN_THRESHOLDS.DESTACADO) return DOMAIN_LEVELS.DESTACADO;
-  if (valor >= DOMAIN_THRESHOLDS.EN_DESARROLLO) return DOMAIN_LEVELS.EN_DESARROLLO;
-  return DOMAIN_LEVELS.REQUIERE_APOYO;
-}
-
 /**
- * Pantalla unificada de Análisis.
- * Tabs: Grupo (dashboard resumen), Dominio (barras por tema), Progreso (línea individual).
+ * Pantalla de Análisis y Gráficas — vista por grupo y periodo.
+ * Diseñada para maestros de primaria: visual, rápida, amigable.
  */
 export default function AnalisisScreen() {
+  const { activeGroupId } = useAppContext();
+  const { group } = useGroupContext();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const initialTab = TABS.some(t => t.id === searchParams.get('tab'))
-    ? searchParams.get('tab')
-    : 'grupo';
-  const [activeTab, setActiveTab] = useState(initialTab);
 
-  const { activeGroupId, activePeriodoId, activeTopicId, setActiveTopicId } = useAppContext();
-  const { group, students, topics } = useGroupContext();
+  // ─── State ──────────────────────────────────────────────────────────────────
+  const [periodoId, setPeriodoId] = useState('');
+  const [periodosOptions, setPeriodosOptions] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [umbrales, setUmbrales] = useState({ verde: 8, amarillo: 6 });
 
-  // Estado para boleta tab
-  const [boletaStudentId, setBoletaStudentId] = useState('');
+  // Data
+  const [asignaturas, setAsignaturas] = useState([]);
+  const [areas, setAreas] = useState([]);
+  const [radarData, setRadarData] = useState([]);
+  const [promedioGeneral, setPromedioGeneral] = useState(null);
+  const [totalEvals, setTotalEvals] = useState(0);
+  const [heatmapData, setHeatmapData] = useState([]);
+  const [attendance, setAttendance] = useState(null);
 
-  // Hooks de datos
-  const dashboard = useDashboardData(activeGroupId, activePeriodoId, topics, group, students);
-  const domain = useDomainData(activeTopicId, students);
-  const progress = useProgressData(activeGroupId, topics);
+  // Observaciones
+  const [observaciones, setObservaciones] = useState('');
+  const [showObsEditor, setShowObsEditor] = useState(false);
+  const [obsText, setObsText] = useState('');
+  const [savingObs, setSavingObs] = useState(false);
 
-  // Cargar datos según tab activo — usar deps primitivas para evitar loops
+  const [toast, setToast] = useState(null);
+
+  // ─── Load periodos ──────────────────────────────────────────────────────────
   useEffect(() => {
-    if (activeTab === 'grupo') dashboard.loadData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab, activeGroupId, activePeriodoId]);
-
-  useEffect(() => {
-    if (activeTab === 'dominio') {
-      domain.loadData();
-      domain.resetSelection();
+    async function load() {
+      try {
+        const periodos = await getPeriodosGlobales();
+        setPeriodosOptions(periodos.map(p => ({
+          id: String(p.id), nombre: p.nombre,
+          fechaInicio: p.fechaInicio, fechaFin: p.fechaFin,
+        })));
+        if (periodos.length > 0) {
+          const hoy = new Date().toISOString().split('T')[0];
+          const activo = periodos.find(p => hoy >= p.fechaInicio && hoy <= p.fechaFin);
+          setPeriodoId(String((activo || periodos[0]).id));
+        }
+      } catch {
+        setPeriodosOptions([]);
+      }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab, activeTopicId]);
+    load();
+  }, []);
 
+  // ─── Load umbrales ──────────────────────────────────────────────────────────
   useEffect(() => {
-    if (activeTab === 'progreso') progress.loadData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab, progress.selectedStudentId, progress.selectedTopicId]);
+    getUmbralesColor().then(setUmbrales).catch(() => {});
+  }, []);
 
+  // ─── Load main data ─────────────────────────────────────────────────────────
   useEffect(() => {
-    progress.resetSelection();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeGroupId]);
+    if (!activeGroupId || !periodoId) {
+      setRadarData([]); setPromedioGeneral(null);
+      setHeatmapData([]); setAttendance(null); setTotalEvals(0);
+      return;
+    }
 
-  // Mostrar errores de dominio/progreso como toast
-  const activeError = domain.error || progress.error;
+    let cancelled = false;
 
-  /** Renderiza la diferencia vs grupo con color. */
-  function renderDifference(diff) {
-    if (diff === null || diff === undefined) return null;
-    const sign = diff > 0 ? '+' : '';
-    const cls = diff > 0 ? styles.statPositive : diff < 0 ? styles.statNegative : styles.statNeutral;
-    return <span className={cls}>{sign}{diff} vs grupo</span>;
-  }
+    async function loadAll() {
+      setLoading(true);
+      try {
+        const [asigs, areasDB, temas, allEvals, allGrades, students] = await Promise.all([
+          db.asignaturas.toArray(),
+          db.areasEvaluacion.toArray(),
+          db.temas.where('grupoId').equals(activeGroupId).toArray(),
+          db.evaluaciones.toArray(),
+          db.calificaciones.toArray(),
+          db.estudiantes.where('grupoId').equals(activeGroupId).and(s => s.activo === true).toArray(),
+        ]);
 
-  // Sin grupo activo
+        if (cancelled) return;
+        setAsignaturas(asigs);
+        setAreas(areasDB);
+
+        const temaIds = temas.map(t => t.id);
+
+        // Evaluaciones del grupo en el periodo
+        const evalsPeriodo = allEvals.filter(
+          e => temaIds.includes(e.temaId) && (e.periodoId === periodoId || String(e.periodoId) === periodoId)
+        );
+        setTotalEvals(evalsPeriodo.length);
+
+        const evalIds = evalsPeriodo.map(e => e.id);
+        const studentIds = students.map(s => s.id);
+
+        // Calificaciones
+        const grades = allGrades.filter(
+          g => evalIds.includes(g.evaluacionId) && studentIds.includes(g.estudianteId)
+        );
+
+        // Promedio general
+        const allValues = grades.filter(g => g.valor !== null && g.valor !== undefined).map(g => Number(g.valor));
+        setPromedioGeneral(allValues.length > 0
+          ? Math.round((allValues.reduce((s, v) => s + v, 0) / allValues.length) * 10) / 10
+          : null
+        );
+
+        // Radar por asignatura
+        const asigPromedios = asigs.map(asig => {
+          const temasAsig = temas.filter(t => String(t.asignaturaId) === String(asig.id));
+          const temasAsigIds = temasAsig.map(t => t.id);
+          const evalsAsig = evalsPeriodo.filter(e => temasAsigIds.includes(e.temaId));
+          const evalIdsAsig = evalsAsig.map(e => e.id);
+          const gradesAsig = grades.filter(g => evalIdsAsig.includes(g.evaluacionId));
+          const values = gradesAsig.filter(g => g.valor !== null).map(g => Number(g.valor));
+          const avg = values.length > 0
+            ? Math.round((values.reduce((s, v) => s + v, 0) / values.length) * 10) / 10
+            : 0;
+          return { asignatura: asig.nombre, promedio: avg, fullMark: 10 };
+        });
+        setRadarData(asigPromedios);
+
+        // Heatmap
+        const heatmap = asigs.map(asig => {
+          const temasAsig = temas.filter(t => String(t.asignaturaId) === String(asig.id));
+          const temasAsigIds = temasAsig.map(t => t.id);
+          const evalsAsig = evalsPeriodo.filter(e => temasAsigIds.includes(e.temaId));
+          const areaPromedios = {};
+          let totalAsig = 0;
+          let countAsig = 0;
+          for (const area of areasDB) {
+            const evalsArea = evalsAsig.filter(e => String(e.areaEvaluacionId) === String(area.id));
+            const evalIdsArea = evalsArea.map(e => e.id);
+            const gradesArea = grades.filter(g => evalIdsArea.includes(g.evaluacionId));
+            const values = gradesArea.filter(g => g.valor !== null).map(g => Number(g.valor));
+            const avg = values.length > 0
+              ? Math.round((values.reduce((s, v) => s + v, 0) / values.length) * 10) / 10
+              : null;
+            areaPromedios[String(area.id)] = avg;
+            if (avg !== null) { totalAsig += avg; countAsig++; }
+          }
+          const promedioFila = countAsig > 0 ? Math.round((totalAsig / countAsig) * 10) / 10 : null;
+          return { asignatura: asig.nombre, areas: areaPromedios, promedio: promedioFila };
+        });
+        setHeatmapData(heatmap);
+
+        // Asistencia
+        const periodo = periodosOptions.find(p => p.id === periodoId);
+        if (periodo?.fechaInicio && periodo?.fechaFin) {
+          try {
+            const records = await getAttendanceHistory(activeGroupId, {
+              startDate: periodo.fechaInicio, endDate: periodo.fechaFin,
+            });
+            const total = records.length;
+            if (total > 0) {
+              const presentes = records.filter(r => r.estado === 'presente').length;
+              const faltas = records.filter(r => r.estado === 'ausente').length;
+              const retardos = records.filter(r => r.estado === 'retardo').length;
+              const justificados = records.filter(r => r.estado === 'justificado').length;
+              setAttendance({ porcentaje: Math.round((presentes / total) * 100), faltas, retardos, justificados });
+            } else { setAttendance(null); }
+          } catch { setAttendance(null); }
+        } else { setAttendance(null); }
+
+        // Observaciones
+        try {
+          const obsRecord = await db.observacionesReporte
+            .where('[grupoId+estudianteId+bimestre]')
+            .equals([activeGroupId, '__grupo__', periodoId])
+            .first();
+          setObservaciones(obsRecord?.texto || '');
+        } catch { setObservaciones(''); }
+      } catch (error) {
+        console.error('Error al cargar análisis:', error);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    loadAll();
+    return () => { cancelled = true; };
+  }, [activeGroupId, periodoId, periodosOptions]);
+
+  // ─── Save observations ──────────────────────────────────────────────────────
+  const handleSaveObs = useCallback(async () => {
+    if (!activeGroupId || !periodoId) return;
+    setSavingObs(true);
+    try {
+      const existing = await db.observacionesReporte
+        .where('[grupoId+estudianteId+bimestre]')
+        .equals([activeGroupId, '__grupo__', periodoId])
+        .first();
+      if (existing) {
+        await db.observacionesReporte.update(existing.id, { texto: obsText, updatedAt: new Date().toISOString() });
+      } else {
+        await db.observacionesReporte.add({ grupoId: activeGroupId, estudianteId: '__grupo__', bimestre: periodoId, texto: obsText, updatedAt: new Date().toISOString() });
+      }
+      setObservaciones(obsText);
+      setShowObsEditor(false);
+      setToast({ message: 'Observaciones guardadas', variant: 'success' });
+    } catch {
+      setToast({ message: 'Error al guardar observaciones', variant: 'error' });
+    } finally { setSavingObs(false); }
+  }, [activeGroupId, periodoId, obsText]);
+
+  // ─── Derived ────────────────────────────────────────────────────────────────
+  const promedioColor = useMemo(() => {
+    if (promedioGeneral === null) return 'neutro';
+    return getColorForValue(promedioGeneral, umbrales);
+  }, [promedioGeneral, umbrales]);
+
+  const promedioMeta = useMemo(() => {
+    switch (promedioColor) {
+      case 'verde': return { emoji: Smiley, msg: 'El grupo va muy bien este periodo' };
+      case 'amarillo': return { emoji: SmileyMeh, msg: 'Hay áreas que mejorar, pero van avanzando' };
+      case 'rojo': return { emoji: SmileySad, msg: 'El grupo necesita refuerzo en este periodo' };
+      default: return { emoji: ChartBar, msg: 'Registra calificaciones para ver el promedio' };
+    }
+  }, [promedioColor]);
+
+  const colorClass = (value) => {
+    const c = getColorForValue(value, umbrales);
+    if (c === 'verde') return styles.cellVerde;
+    if (c === 'amarillo') return styles.cellAmarillo;
+    if (c === 'rojo') return styles.cellRojo;
+    return styles.cellNeutro;
+  };
+
+  // ─── No group ──────────────────────────────────────────────────────────────
   if (!activeGroupId) {
     return (
       <div className={styles.screen}>
@@ -129,308 +271,202 @@ export default function AnalisisScreen() {
 
   return (
     <div className={styles.screen}>
-      {/* Tab bar */}
-      <div className={styles.tabBar} role="tablist" aria-label="Sección de análisis">
-        {TABS.map(tab => {
-          const Icon = tab.icon;
-          return (
+      {/* ─── Header ───────────────────────────────────────────────────────── */}
+      <header className={styles.header}>
+        <h1 className={styles.title}>Análisis del Grupo</h1>
+        {group && <p className={styles.subtitle}>{group.nombre} — {group.grado}</p>}
+      </header>
+
+      {/* ─── Periodo pills ────────────────────────────────────────────────── */}
+      {periodosOptions.length > 0 && (
+        <div className={styles.periodoPills} role="group" aria-label="Seleccionar periodo">
+          {periodosOptions.map(p => (
             <button
-              key={tab.id}
-              role="tab"
-              aria-selected={activeTab === tab.id}
-              className={`${styles.tabButton} ${activeTab === tab.id ? styles.tabActive : ''}`}
-              onClick={() => setActiveTab(tab.id)}
+              key={p.id}
+              type="button"
+              className={`${styles.periodoPill} ${periodoId === p.id ? styles.periodoPillActive : ''}`}
+              onClick={() => setPeriodoId(p.id)}
+              disabled={loading}
+              aria-pressed={periodoId === p.id}
             >
-              <Icon size={20} weight={activeTab === tab.id ? 'bold' : 'regular'} />
-              <span className={styles.tabLabel}>{tab.label}</span>
+              {p.nombre}
             </button>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      )}
 
-      {/* === TAB: Grupo (Dashboard) === */}
-      {activeTab === 'grupo' && (
-        dashboard.loading ? <LoadingSpinner label="Cargando dashboard..." /> : (
-          !dashboard.distribution || dashboard.distribution.total === 0 ? (
-            <EmptyState
-              icon={Warning}
-              title="No hay datos disponibles"
-              message="Aún no se han registrado calificaciones para este grupo."
-              action={
-                <Button onClick={() => navigate('/calificaciones')}>
-                  <PlusCircle size={20} /> Iniciar registro
-                </Button>
-              }
-            />
-          ) : (
-            <div className={styles.content}>
-              <div className={styles.dashHeader}>
-                <h2 className={styles.sectionTitle}>Dashboard — {group?.nombre}</h2>
-                <button className={styles.exportButton} onClick={dashboard.handleExportPDF} aria-label="Exportar PDF">
-                  <FilePdf size={20} weight="regular" /> Exportar PDF
-                </button>
+      {loading && <LoadingSpinner label="Cargando análisis..." />}
+
+      {!loading && !periodoId && (
+        <EmptyState icon={ChartBar} title="Selecciona un periodo" message="Elige un periodo para ver cómo va tu grupo." />
+      )}
+
+      {!loading && periodoId && totalEvals === 0 && (
+        <EmptyState
+          icon={ChartBar}
+          title="Sin evaluaciones en este periodo"
+          message="Agrega actividades y registra calificaciones para ver el análisis aquí."
+          action={
+            <button type="button" className={styles.ctaBtn} onClick={() => navigate('/calificaciones')}>
+              Ir a Calificaciones <ArrowRight size={16} weight="bold" />
+            </button>
+          }
+        />
+      )}
+
+      {!loading && periodoId && totalEvals > 0 && (
+        <div className={styles.content}>
+
+          {/* ─── Top row: Promedio + Asistencia ─────────────────────────────── */}
+          <div className={styles.topRow}>
+            {/* Promedio */}
+            <section className={styles.promedioCard} data-color={promedioColor}>
+              {(() => { const Icon = promedioMeta.emoji; return <Icon size={36} weight="regular" className={styles.promedioIcon} />; })()}
+              <span className={styles.promedioValue}>
+                {promedioGeneral !== null ? promedioGeneral.toFixed(1) : '—'}
+              </span>
+              <span className={styles.promedioLabel}>Promedio General</span>
+              <span className={styles.promedioMsg}>{promedioMeta.msg}</span>
+            </section>
+
+            {/* Asistencia */}
+            {attendance ? (
+              <section className={styles.attendanceSection}>
+                <div className={styles.attendanceHeader}>
+                  <CalendarCheck size={20} weight="regular" />
+                  <h2 className={styles.attendanceTitle}>Asistencia</h2>
+                </div>
+                <div className={styles.attendanceGrid}>
+                  <div className={`${styles.attendanceCard} ${styles.attendanceCardMain}`}>
+                    <span className={styles.attendanceValue}>{attendance.porcentaje}%</span>
+                    <span className={styles.attendanceLabel}>Asistencia</span>
+                  </div>
+                  <div className={styles.attendanceCard}>
+                    <span className={styles.attendanceValue}>{attendance.faltas}</span>
+                    <span className={styles.attendanceLabel}>Faltas</span>
+                  </div>
+                  <div className={styles.attendanceCard}>
+                    <span className={styles.attendanceValue}>{attendance.retardos}</span>
+                    <span className={styles.attendanceLabel}>Retardos</span>
+                  </div>
+                  {attendance.justificados > 0 && (
+                    <div className={styles.attendanceCard}>
+                      <span className={styles.attendanceValue}>{attendance.justificados}</span>
+                      <span className={styles.attendanceLabel}>Justificados</span>
+                    </div>
+                  )}
+                </div>
+              </section>
+            ) : (
+              <section className={styles.attendanceSection}>
+                <div className={styles.attendanceHeader}>
+                  <CalendarCheck size={20} weight="regular" />
+                  <h2 className={styles.attendanceTitle}>Asistencia</h2>
+                </div>
+                <p className={styles.attendanceEmpty}>Sin registros de asistencia en este periodo.</p>
+              </section>
+            )}
+          </div>
+
+          {/* ─── Radar Chart ─────────────────────────────────────────────────── */}
+          {radarData.length > 0 && (
+            <section className={styles.section}>
+              <h2 className={styles.sectionTitle}>Promedio por Asignatura</h2>
+              <p className={styles.sectionHint}>Entre más amplia el área, mejor va esa asignatura (máximo 10).</p>
+              <div className={styles.chartContainer}>
+                <ResponsiveContainer width="100%" height={300}>
+                  <RadarChart data={radarData} outerRadius="70%">
+                    <PolarGrid stroke="#E2E8F0" />
+                    <PolarAngleAxis dataKey="asignatura" tick={{ fontSize: 11, fill: '#1A2332' }} />
+                    <PolarRadiusAxis domain={[0, 10]} tick={{ fontSize: 10 }} axisLine={false} />
+                    <Tooltip formatter={(value) => [`${value}`, 'Promedio']} contentStyle={{ borderRadius: 12, fontSize: 13, border: '1px solid #E2E8F0' }} />
+                    <Radar name="Promedio" dataKey="promedio" stroke="#1B3A5C" fill="#1B3A5C" fillOpacity={0.2} strokeWidth={2} dot={{ r: 3, fill: '#1B3A5C' }} />
+                  </RadarChart>
+                </ResponsiveContainer>
               </div>
-              <DashboardSummary average={dashboard.average} studentCount={students.length} />
-              <DistributionPieChart distribution={dashboard.distribution} />
+            </section>
+          )}
 
-              {dashboard.areasOportunidad.length > 0 && (
-                <div className={styles.opportunitySection}>
-                  <h3 className={styles.sectionTitle}>Áreas de Oportunidad</h3>
-                  <div className={styles.opportunityList}>
-                    {dashboard.areasOportunidad.map((item) => (
-                      <button
-                        key={item.topic.id}
-                        className={`${styles.opportunityItem} ${dashboard.selectedOpTopic === item.topic.id ? styles.opportunityItemActive : ''}`}
-                        onClick={() => dashboard.handleOpportunityClick(item)}
-                        aria-expanded={dashboard.selectedOpTopic === item.topic.id}
-                      >
-                        <span className={styles.opportunityName}>{item.topic.nombre}</span>
-                        <span className={styles.opportunityAverage}>Prom: {item.average.toFixed(1)}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {dashboard.selectedOpTopic && (
-                <div className={styles.supportPanel}>
-                  <h3 className={styles.supportTitle}>Estudiantes que requieren apoyo (promedio ≤ 6)</h3>
-                  {dashboard.loadingSupportStudents ? <LoadingSpinner /> : dashboard.supportStudents.length > 0 ? (
-                    <ul className={styles.supportList}>
-                      {dashboard.supportStudents.map(({ student, average: avg }) => (
-                        <li key={student.id} className={styles.supportItem}>
-                          <span>{student.nombreCompleto}</span>
-                          <span className={styles.supportAvg}>{avg.toFixed(1)}</span>
-                        </li>
+          {/* ─── Heatmap ─────────────────────────────────────────────────────── */}
+          {heatmapData.length > 0 && areas.length > 0 && (
+            <section className={styles.section}>
+              <h2 className={styles.sectionTitle}>Desglose por Área de Evaluación</h2>
+              <p className={styles.sectionHint}>Promedio del grupo en cada asignatura × área. El color indica el nivel según los umbrales configurados.</p>
+              <div className={styles.heatmapWrapper}>
+                <table className={styles.heatmapTable}>
+                  <thead>
+                    <tr>
+                      <th className={styles.heatmapCorner}>Asignatura</th>
+                      {areas.map(area => (
+                        <th key={area.id} className={styles.heatmapColHeader}>{area.nombre}</th>
                       ))}
-                    </ul>
-                  ) : <p className={styles.emptyText}>No hay estudiantes con promedio ≤ 6 en este tema.</p>}
-                </div>
-              )}
-            </div>
-          )
-        )
-      )}
-
-      {/* === TAB: Dominio === */}
-      {activeTab === 'dominio' && (
-        <div className={styles.content}>
-          <div className={styles.filters}>
-            <div className={styles.filterGroup}>
-              <label htmlFor="domain-topic-select" className={styles.filterLabel}>Tema:</label>
-              <select
-                id="domain-topic-select"
-                className={styles.select}
-                value={activeTopicId || ''}
-                onChange={(e) => setActiveTopicId(e.target.value || null)}
-                aria-label="Seleccionar tema"
-              >
-                <option value="">Selecciona un tema</option>
-                {topics.map(t => <option key={t.id} value={t.id}>{t.nombre}</option>)}
-              </select>
-            </div>
-          </div>
-
-          {!activeTopicId ? (
-            <EmptyState icon={ChartBar} title="Selecciona un tema" message="Elige un tema para ver el nivel de dominio de cada estudiante." />
-          ) : domain.loading ? (
-            <LoadingSpinner label="Cargando datos de dominio..." />
-          ) : domain.chartData.length === 0 ? (
-            <EmptyState icon={Student} title="Sin datos" message="No hay estudiantes activos o calificaciones en este tema." />
-          ) : (
-            <>
-              <DomainBarChart
-                data={domain.chartData}
-                onStudentClick={domain.handleStudentClick}
-                selectedStudentId={domain.selectedStudent?.id || null}
-              />
-              {domain.selectedStudent && (
-                <Card className={styles.detailPanel}>
-                  <div className={styles.detailHeader}>
-                    <Student size={24} weight="regular" />
-                    <h3 className={styles.detailName}>{domain.selectedStudent.name}</h3>
-                    <span
-                      className={styles.levelBadge}
-                      style={{ backgroundColor: getLevelColor(domain.selectedStudent.level), color: '#FFF' }}
-                    >
-                      {getLevelLabel(domain.selectedStudent.level)}
-                    </span>
-                  </div>
-                  {domain.selectedStudent.average !== null && (
-                    <p className={styles.detailAverage}>Promedio: <strong>{domain.selectedStudent.average}</strong></p>
-                  )}
-                  {domain.evalsLoading ? <LoadingSpinner label="Cargando evaluaciones..." /> : domain.evaluations.length === 0 ? (
-                    <p className={styles.emptyText}>Sin evaluaciones registradas.</p>
-                  ) : (
-                    <div className={styles.evaluationList}>
-                      <h4 className={styles.evaluationListTitle}>Evaluaciones</h4>
-                      <ul className={styles.evaluations}>
-                        {domain.evaluations.map(ev => (
-                          <li key={ev.id} className={styles.evaluationItem}>
-                            <span className={styles.evalName}>{ev.evaluationName}</span>
-                            <span className={styles.evalDate}>
-                              {new Date(ev.fecha).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' })}
-                            </span>
-                            <span className={styles.evalGrade} style={{ color: getLevelColor(getGradeLevel(ev.valor)) }}>
-                              {ev.valor}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </Card>
-              )}
-            </>
-          )}
-        </div>
-      )}
-
-      {/* === TAB: Progreso === */}
-      {activeTab === 'progreso' && (
-        <div className={styles.content}>
-          <div className={styles.filters}>
-            <div className={styles.filterGroup}>
-              <label htmlFor="progress-student" className={styles.filterLabel}>Estudiante:</label>
-              <select
-                id="progress-student"
-                className={styles.select}
-                value={progress.selectedStudentId}
-                onChange={(e) => progress.setSelectedStudentId(e.target.value)}
-                aria-label="Seleccionar estudiante"
-              >
-                <option value="">Selecciona un estudiante</option>
-                {students.map(s => (
-                  <option key={s.id} value={s.id}>{s.numeroDeLista}. {s.nombreCompleto}</option>
-                ))}
-              </select>
-            </div>
-            <div className={styles.filterGroup}>
-              <label htmlFor="progress-topic" className={styles.filterLabel}>Tema:</label>
-              <select
-                id="progress-topic"
-                className={styles.select}
-                value={progress.selectedTopicId}
-                onChange={(e) => progress.setSelectedTopicId(e.target.value)}
-                aria-label="Filtrar por tema"
-              >
-                <option value="">Todos los temas</option>
-                {topics.map(t => <option key={t.id} value={t.id}>{t.nombre}</option>)}
-              </select>
-            </div>
-          </div>
-
-          {!progress.selectedStudentId ? (
-            <EmptyState icon={TrendUp} title="Selecciona un estudiante" message="Elige un estudiante para ver su progreso a lo largo del tiempo." />
-          ) : progress.loading ? (
-            <LoadingSpinner label="Cargando progreso..." />
-          ) : progress.insufficientData ? (
-            <div className={styles.insufficientData}>
-              <ListDashes size={48} color={COLORS.ALERTA} weight="regular" />
-              <h2 className={styles.insufficientTitle}>Datos insuficientes</h2>
-              <p className={styles.emptyText}>Se necesitan al menos 2 calificaciones para generar el gráfico.</p>
-              {progress.availableGrades.length > 0 && (
-                <ul className={styles.gradesList}>
-                  {progress.availableGrades.map((grade, i) => (
-                    <li key={i} className={styles.gradeItem}>
-                      <span>{grade.topicName} — {grade.evaluationName}</span>
-                      <span className={styles.gradeValue}>{grade.valor}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          ) : (
-            <>
-              {progress.alerts.length > 0 && (
-                <div className={styles.alertPanel} role="alert">
-                  <Warning size={24} weight="bold" className={styles.alertIcon} />
-                  <div className={styles.alertContent}>
-                    <p className={styles.alertTitle}>Tendencia descendente detectada</p>
-                    {progress.alerts.map((a, i) => (
-                      <p key={i} className={styles.alertMessage}>{a.topicName}: {a.grades.join(' → ')}</p>
+                      <th className={styles.heatmapColHeader}>Prom.</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {heatmapData.map(row => (
+                      <tr key={row.asignatura}>
+                        <td className={styles.heatmapRowHeader}>{row.asignatura}</td>
+                        {areas.map(area => {
+                          const val = row.areas[String(area.id)];
+                          return (
+                            <td key={area.id} className={`${styles.heatmapCell} ${colorClass(val)}`}>
+                              {val !== null ? val.toFixed(1) : '—'}
+                            </td>
+                          );
+                        })}
+                        <td className={`${styles.heatmapCell} ${colorClass(row.promedio)} ${styles.heatmapCellBold}`}>
+                          {row.promedio !== null ? row.promedio.toFixed(1) : '—'}
+                        </td>
+                      </tr>
                     ))}
-                  </div>
-                </div>
-              )}
-              {progress.stats && progress.stats.generalAverage !== null && (
-                <div className={styles.statsPanel}>
-                  <div className={styles.statCard}>
-                    <p className={styles.statValue}>{progress.stats.generalAverage}</p>
-                    <p className={styles.statLabel}>Promedio general</p>
-                    {progress.stats.generalDifference !== null && (
-                      <p className={styles.statDifference}>{renderDifference(progress.stats.generalDifference)}</p>
-                    )}
-                  </div>
-                  {progress.stats.topicStats.filter(ts => ts.average !== null).slice(0, 3).map(ts => (
-                    <div key={ts.topicId} className={styles.statCard}>
-                      <p className={styles.statValue}>{ts.average}</p>
-                      <p className={styles.statLabel}>{ts.topicName}</p>
-                      {ts.difference !== null && (
-                        <p className={styles.statDifference}>{renderDifference(ts.difference)}</p>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-              <ProgressLineChart
-                data={progress.chartData}
-                topics={
-                  progress.selectedTopicId
-                    ? topics.filter(t => t.id === progress.selectedTopicId)
-                    : topics.filter(t => progress.chartData.some(d => d[t.nombre] != null))
-                }
-                descendingSegments={progress.descendingSegments}
-                selectedTopicId={progress.selectedTopicId || null}
-              />
-            </>
+                  </tbody>
+                </table>
+              </div>
+            </section>
           )}
-        </div>
-      )}
 
-      {/* === TAB: Boleta === */}
-      {activeTab === 'boleta' && (
-        <div className={styles.content}>
-          <div className={styles.filters}>
-            <div className={styles.filterGroup}>
-              <label htmlFor="boleta-student-select" className={styles.filterLabel}>Estudiante:</label>
-              <select
-                id="boleta-student-select"
-                className={styles.select}
-                value={boletaStudentId}
-                onChange={(e) => setBoletaStudentId(e.target.value)}
-                aria-label="Seleccionar estudiante para boleta"
-              >
-                <option value="">Selecciona un estudiante</option>
-                {students.map(s => (
-                  <option key={s.id} value={s.id}>{s.numeroDeLista}. {s.nombreCompleto}</option>
-                ))}
-              </select>
+          {/* ─── Observaciones ────────────────────────────────────────────────── */}
+          <section className={styles.section}>
+            <div className={styles.obsSectionHeader}>
+              <h2 className={styles.sectionTitle}>Observaciones del Periodo</h2>
+              {!showObsEditor && (
+                <button type="button" className={styles.obsAddBtn} onClick={() => { setObsText(observaciones); setShowObsEditor(true); }}>
+                  <PlusCircle size={18} weight="bold" />
+                  {observaciones ? 'Editar' : 'Agregar'}
+                </button>
+              )}
             </div>
-          </div>
 
-          {!boletaStudentId ? (
-            <EmptyState icon={Notebook} title="Selecciona un estudiante" message="Elige un estudiante para ver su boleta rápida con promedios y asistencia." />
-          ) : (
-            <>
-              <BoletaRapida
-                studentId={boletaStudentId}
-                groupId={activeGroupId}
-              />
-              <NotaRapida
-                estudianteId={boletaStudentId}
-                grupoId={activeGroupId}
-                nombreEstudiante={students.find(s => s.id === boletaStudentId)?.nombreCompleto || ''}
-                temas={topics}
-                visible={true}
-                mode="timeline"
-              />
-            </>
-          )}
+            {!showObsEditor && observaciones && <p className={styles.obsText}>{observaciones}</p>}
+            {!showObsEditor && !observaciones && <p className={styles.obsEmpty}>Sin observaciones para este periodo. Agrega notas sobre el avance del grupo.</p>}
+
+            {showObsEditor && (
+              <div className={styles.obsEditor}>
+                <textarea
+                  className={styles.obsTextarea}
+                  value={obsText}
+                  onChange={(e) => setObsText(e.target.value)}
+                  placeholder="Ej: El grupo mejoró en matemáticas. Necesitan refuerzo en lectura comprensiva..."
+                  rows={4}
+                  maxLength={1000}
+                  autoFocus
+                />
+                <div className={styles.obsActions}>
+                  <button type="button" className={styles.obsCancelBtn} onClick={() => setShowObsEditor(false)} disabled={savingObs}>
+                    <X size={16} /> Cancelar
+                  </button>
+                  <button type="button" className={styles.obsSaveBtn} onClick={handleSaveObs} disabled={savingObs}>
+                    <FloppyDisk size={16} /> {savingObs ? 'Guardando...' : 'Guardar'}
+                  </button>
+                </div>
+              </div>
+            )}
+          </section>
         </div>
       )}
 
-      {/* Toast de error */}
-      {activeError && <Toast message={activeError} variant="error" onDismiss={() => {}} />}
+      {toast && <Toast message={toast.message} variant={toast.variant} onDismiss={() => setToast(null)} />}
     </div>
   );
 }

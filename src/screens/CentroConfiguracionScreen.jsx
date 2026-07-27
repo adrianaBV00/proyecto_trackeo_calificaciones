@@ -19,11 +19,10 @@ import {
   SeccionCicloEscolar,
   SeccionGrupos,
   SeccionAsignaturas,
-  SeccionAreasEvaluacion,
-  SeccionPonderaciones,
   SeccionUmbral,
   SeccionDatosEscuela,
 } from '../components/configuracion';
+import SeccionEvaluacionPonderaciones from '../components/configuracion/SeccionEvaluacionPonderaciones.jsx';
 import useConfigStatus from '../hooks/useConfigStatus.js';
 import styles from './CentroConfiguracionScreen.module.css';
 
@@ -49,27 +48,19 @@ const SECCIONES_CICLO = [
   },
   {
     id: 'asignaturas',
-    title: 'Materias y Campos Formativos',
-    subtitle: 'Asignaturas y cómo se agrupan en la boleta',
+    title: 'Campos Formativos',
+    subtitle: 'Materias que evalúas (Español, Matemáticas, etc.)',
     icon: BookOpen,
     statusKey: 'asignaturas',
     Component: SeccionAsignaturas,
   },
   {
-    id: 'areas',
-    title: '¿Cómo evalúas?',
-    subtitle: 'Examen, Tareas, Participación, Proyectos...',
+    id: 'evaluacion',
+    title: 'Evaluación y Ponderaciones',
+    subtitle: '¿Cómo evalúas y cuánto vale cada actividad por materia?',
     icon: ClipboardText,
     statusKey: 'areas',
-    Component: SeccionAreasEvaluacion,
-  },
-  {
-    id: 'ponderaciones',
-    title: 'Ponderaciones',
-    subtitle: '¿Cuánto vale cada tipo de actividad? (deben sumar 100%)',
-    icon: ClipboardText,
-    statusKey: 'ponderaciones',
-    Component: SeccionPonderaciones,
+    Component: SeccionEvaluacionPonderaciones,
   },
   {
     id: 'temas',

@@ -1,4 +1,4 @@
-/* Logo component */
+/* Logo Tracky360 */
 .logo {
   display: flex;
   align-items: center;
@@ -6,19 +6,20 @@
 }
 
 .icon {
-  width: 32px;
-  height: 32px;
-  background: var(--color-primario);
-  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  background: linear-gradient(135deg, var(--color-primario) 0%, #2B5080 100%);
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 2px 6px rgba(27, 58, 92, 0.2);
 }
 
 .iconSmall {
   width: 28px;
   height: 28px;
-  border-radius: 7px;
+  border-radius: 8px;
 }
 
 .text {
@@ -26,7 +27,7 @@
   font-size: var(--font-size-titulo);
   font-weight: 700;
   color: var(--color-primario);
-  letter-spacing: -0.5px;
+  letter-spacing: -0.3px;
 }
 
 .textSmall {
@@ -35,4 +36,5 @@
 
 .accent {
   color: var(--color-acento);
+  font-weight: 800;
 }

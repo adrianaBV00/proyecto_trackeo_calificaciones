@@ -10,6 +10,7 @@ export { default as SeccionTemas } from './SeccionTemas';
 export { default as SeccionPonderaciones } from './SeccionPonderaciones';
 export { default as SeccionAreasEvaluacion } from './SeccionAreasEvaluacion';
 export { default as SeccionUmbral } from './SeccionUmbral';
+export { default as SeccionEvaluacionPonderaciones } from './SeccionEvaluacionPonderaciones';
 export { default as SeccionDatosEscuela } from './SeccionDatosEscuela';
 
 // Componentes auxiliares

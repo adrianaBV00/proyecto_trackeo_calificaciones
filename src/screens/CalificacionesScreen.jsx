@@ -421,12 +421,6 @@ export default function CalificacionesScreen() {
           <a href="/analisis" className={styles.postCaptureLink}>
             📊 Ver análisis del grupo
           </a>
-          <a href="/mapa-calor" className={styles.postCaptureLink}>
-            🗺️ Ver dominio por concepto
-          </a>
-          <a href="/reportes-padres" className={styles.postCaptureLink}>
-            📝 Generar reportes para padres
-          </a>
         </div>
       )}
 

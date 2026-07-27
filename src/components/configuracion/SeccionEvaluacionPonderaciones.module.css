@@ -1,0 +1,77 @@
+/* SeccionEvaluacionPonderaciones.module.css */
+
+.container { display: flex; flex-direction: column; gap: var(--spacing-lg); }
+
+/* Steps */
+.step { display: flex; flex-direction: column; gap: var(--spacing-md); }
+.stepTitle { font-family: var(--font-family); font-size: 16px; font-weight: 700; color: var(--color-texto); margin: 0; display: flex; align-items: center; gap: 10px; }
+.stepNumber { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--color-primario); color: #fff; font-size: 14px; font-weight: 700; flex-shrink: 0; }
+.stepHint { font-family: var(--font-family); font-size: 13px; color: var(--color-texto-secundario); margin: 0; line-height: 1.5; }
+
+/* Add form */
+.addForm { display: flex; gap: var(--spacing-sm); align-items: flex-start; }
+.inputWrapper { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.input { font-family: var(--font-family); font-size: 15px; padding: 10px 14px; border: 1.5px solid var(--color-borde); border-radius: 12px; background: #fff; color: var(--color-texto); min-height: 44px; transition: border-color 150ms ease; }
+.input:focus { outline: none; border-color: var(--color-primario); box-shadow: 0 0 0 3px rgba(27,58,92,0.1); }
+.inputError { border-color: var(--color-peligro) !important; }
+.fieldError { font-family: var(--font-family); font-size: 12px; color: var(--color-peligro); }
+.btnAgregar { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-family); font-size: 14px; font-weight: 600; padding: 10px 18px; min-height: 44px; background: var(--color-primario); color: #fff; border: none; border-radius: 12px; cursor: pointer; white-space: nowrap; transition: background 150ms ease; }
+.btnAgregar:hover:not(:disabled) { background: var(--color-primario-hover); }
+.btnAgregar:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Area chips */
+.areaChips { display: flex; flex-wrap: wrap; gap: 8px; }
+.areaChip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--color-fondo); border: 1.5px solid var(--color-borde); border-radius: 20px; font-family: var(--font-family); font-size: 14px; font-weight: 500; color: var(--color-texto); }
+.chipDelete { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: none; background: transparent; color: var(--color-texto-secundario); border-radius: 50%; cursor: pointer; transition: color 150ms ease, background 150ms ease; }
+.chipDelete:hover { color: var(--color-peligro); background: rgba(220,38,38,0.1); }
+.chipConfirm { display: flex; gap: 4px; }
+.chipYes { font-size: 12px; font-weight: 600; padding: 2px 8px; background: var(--color-peligro); color: #fff; border: none; border-radius: 8px; cursor: pointer; }
+.chipNo { font-size: 12px; font-weight: 500; padding: 2px 8px; background: transparent; color: var(--color-texto-secundario); border: 1px solid var(--color-borde); border-radius: 8px; cursor: pointer; }
+
+/* Materia pills */
+.materiaPills { display: flex; flex-wrap: wrap; gap: 8px; }
+.materiaPill { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; min-height: 40px; font-family: var(--font-family); font-size: 14px; font-weight: 500; color: var(--color-texto-secundario); background: #fff; border: 1.5px solid var(--color-borde); border-radius: 20px; cursor: pointer; transition: all 150ms ease; }
+.materiaPill:hover { border-color: var(--color-primario); color: var(--color-primario); }
+.materiaPillActive { background: var(--color-primario); border-color: var(--color-primario); color: #fff; font-weight: 600; }
+.materiaPillActive:hover { background: var(--color-primario-hover); color: #fff; }
+.materiaPillDone { border-color: var(--color-exito); color: var(--color-exito); }
+.pillCheck { flex-shrink: 0; }
+
+/* Pesos section */
+.pesosSection { display: flex; flex-direction: column; gap: var(--spacing-md); padding-top: var(--spacing-sm); }
+.pesosGrid { display: flex; flex-direction: column; gap: 8px; }
+.pesoItem { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: 12px; min-height: 44px; }
+.pesoLabel { font-family: var(--font-family); font-size: 15px; font-weight: 500; color: var(--color-texto); }
+.pesoInputWrapper { display: flex; align-items: center; gap: 6px; }
+.pesoInput { font-family: var(--font-family); font-size: 15px; width: 70px; padding: 8px; border: 1.5px solid var(--color-borde); border-radius: 8px; text-align: center; min-height: 36px; transition: border-color 150ms ease; }
+.pesoInput:focus { outline: none; border-color: var(--color-primario); box-shadow: 0 0 0 2px rgba(27,58,92,0.1); }
+.pesoUnit { font-family: var(--font-family); font-size: 14px; color: var(--color-texto-secundario); font-weight: 500; }
+
+/* Suma row */
+.sumaRow { display: flex; align-items: center; gap: var(--spacing-sm); padding: 8px 14px; background: var(--color-fondo); border-radius: 8px; }
+.sumaLabel { font-family: var(--font-family); font-size: 15px; font-weight: 500; color: var(--color-texto); }
+.sumaValue { font-family: var(--font-family); font-size: 15px; font-weight: 700; }
+.sumaValid { color: var(--color-exito); }
+.sumaInvalid { color: var(--color-peligro); }
+.sumaHint { font-family: var(--font-family); font-size: 12px; color: var(--color-peligro); margin-left: auto; }
+.sumaOk { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-family); font-size: 12px; color: var(--color-exito); font-weight: 600; margin-left: auto; }
+
+/* Save button */
+.btnGuardar { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--font-family); font-size: 14px; font-weight: 600; padding: 10px 20px; min-height: 44px; background: var(--color-primario); color: #fff; border: none; border-radius: 12px; cursor: pointer; align-self: flex-end; transition: background 150ms ease; }
+.btnGuardar:hover:not(:disabled) { background: var(--color-primario-hover); }
+.btnGuardar:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Messages */
+.errorMessage { font-family: var(--font-family); font-size: 14px; color: var(--color-peligro); background: rgba(220,38,38,0.08); padding: 10px 14px; border-radius: 8px; margin: 0; }
+.successMessage { font-family: var(--font-family); font-size: 14px; color: var(--color-exito); background: rgba(22,163,74,0.08); padding: 10px 14px; border-radius: 8px; margin: 0; }
+.hintText { font-family: var(--font-family); font-size: 14px; color: var(--color-texto-secundario); text-align: center; padding: var(--spacing-lg); margin: 0; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .addForm { flex-direction: column; }
+  .btnAgregar { width: 100%; justify-content: center; }
+  .pesoItem { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .pesoInputWrapper { align-self: flex-end; }
+  .btnGuardar { width: 100%; }
+  .materiaPill { flex: 1; text-align: center; justify-content: center; }
+}

@@ -11,7 +11,6 @@ import {
   X,
   CalendarBlank,
   Calendar,
-  FileText,
   CaretDown,
   CaretRight,
   SignOut,
@@ -50,9 +49,7 @@ const NAV_SECTIONS = [
     label: 'Reportes',
     items: [
       { path: '/calificaciones', label: 'Calificaciones', Icon: PencilSimple },
-      { path: '/analisis', label: 'Análisis y Gráficas', Icon: ChartLine, hasAlertBadge: true },
-      { path: '/mapa-calor', label: 'Dominio por Concepto', Icon: ChartLine },
-      { path: '/reportes-padres', label: 'Reportes Padres', Icon: FileText },
+      { path: '/analisis', label: 'Análisis', Icon: ChartLine },
     ],
   },
 ];

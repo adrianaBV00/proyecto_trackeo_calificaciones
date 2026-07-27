@@ -6,15 +6,13 @@ import Navigation from './Navigation';
 
 // Lazy loading de pantallas para optimizar carga inicial
 const HomeScreen = lazy(() => import('../screens/HomeScreen'));
-const AnalisisScreen = lazy(() => import('../screens/AnalisisScreen'));
+const AnalisisUnifiedScreen = lazy(() => import('../screens/AnalisisUnifiedScreen'));
 const FeedbackScreen = lazy(() => import('../screens/FeedbackScreen'));
 const GroupManagementScreen = lazy(() => import('../screens/GroupManagementScreen'));
 const TopicManagementScreen = lazy(() => import('../screens/TopicManagementScreen'));
 const AttendanceScreen = lazy(() => import('../screens/AttendanceScreen'));
 const CalendarScreen = lazy(() => import('../screens/CalendarScreen'));
 const PlaneacionSemanalScreen = lazy(() => import('../screens/PlaneacionSemanalScreen'));
-const ReportePadreScreen = lazy(() => import('../screens/ReportePadreScreen'));
-const HeatmapScreen = lazy(() => import('../screens/HeatmapScreen'));
 const ReportesScreen = lazy(() => import('../screens/ReportesScreen'));
 const ImportacionScreen = lazy(() => import('../screens/ImportacionScreen'));
 const WizardCicloScreen = lazy(() => import('../screens/WizardCicloScreen'));
@@ -53,7 +51,9 @@ export default function AppRouter() {
                     <Routes>
                       <Route path="/" element={<HomeScreen />} />
                       <Route path="/calificaciones" element={<CalificacionesScreen />} />
-                      <Route path="/analisis" element={<AnalisisScreen />} />
+                      <Route path="/analisis" element={<AnalisisUnifiedScreen />} />
+                      <Route path="/reporte-alumno" element={<Navigate to="/analisis" replace />} />
+                      <Route path="/boleta" element={<Navigate to="/analisis" replace />} />
                       <Route path="/retroalimentacion" element={<FeedbackScreen />} />
                       <Route path="/grupos/:groupId/alumnos" element={<GroupManagementScreen />} />
                       <Route path="/grupos" element={<Navigate to="/configuracion" replace />} />
@@ -65,11 +65,12 @@ export default function AppRouter() {
                       <Route path="/configuracion/ponderaciones" element={<Navigate to="/configuracion" replace />} />
                       <Route path="/configuracion" element={<CentroConfiguracionScreen />} />
                       <Route path="/planeacion" element={<PlaneacionSemanalScreen />} />
-                      <Route path="/reportes-padres" element={<ReportePadreScreen />} />
                       <Route path="/importacion" element={<ImportacionScreen />} />
                       <Route path="/nuevo-ciclo" element={<WizardCicloScreen />} />
-                      <Route path="/mapa-calor" element={<HeatmapScreen />} />
                       <Route path="/reportes" element={<ReportesScreen />} />
+                      {/* Redirecciones de rutas eliminadas */}
+                      <Route path="/reportes-padres" element={<Navigate to="/analisis" replace />} />
+                      <Route path="/mapa-calor" element={<Navigate to="/analisis" replace />} />
                       {/* Redirecciones de rutas antiguas */}
                       <Route path="/config-ponderaciones" element={<Navigate to="/configuracion" replace />} />
                       <Route path="/periodo-config" element={<Navigate to="/configuracion" replace />} />

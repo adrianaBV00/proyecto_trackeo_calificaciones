@@ -41,7 +41,7 @@ export default function TopBar() {
   const { activeGroupId, activePeriodoId, setActivePeriodoId } = useAppContext();
 
   // Título de la pantalla actual
-  const currentTitle = ROUTE_TITLES[location.pathname] || 'AVANCE360';
+  const currentTitle = ROUTE_TITLES[location.pathname] || 'Tracky360';
 
   // User data reactiva desde la sesión
   const userData = useLiveQuery(async () => {

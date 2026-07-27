@@ -524,12 +524,12 @@ export default function SeccionAsignaturas() {
   return (
     <div className={styles.container}>
       <p className={styles.sectionHelper}>
-        Administra tus asignaturas (ESP, MAT, etc.) y Campos Formativos (agrupaciones de asignaturas que se promedian juntas en la boleta).
+        Administra los campos formativos que evalúas (Español, Matemáticas, Ciencias Naturales, etc.)
       </p>
 
-      {/* Sub-sección: Asignaturas */}
+      {/* Campos Formativos */}
       <div className={styles.subsection}>
-        <h3 className={styles.subsectionTitle}>Asignaturas</h3>
+        <h3 className={styles.subsectionTitle}>Campos Formativos</h3>
 
         <form className={styles.addForm} onSubmit={handleCrearAsignatura}>
           <div className={styles.inputWrapper}>
@@ -541,10 +541,10 @@ export default function SeccionAsignaturas() {
                 setNombreAsignatura(e.target.value);
                 if (asignaturaFieldError) setAsignaturaFieldError('');
               }}
-              placeholder="Nombre de la asignatura (ej: Español, Matemáticas)"
+              placeholder="Nombre del campo formativo (ej: Español, Matemáticas)"
               maxLength={80}
               disabled={loading}
-              aria-label="Nombre de la asignatura"
+              aria-label="Nombre del campo formativo"
             />
             {asignaturaFieldError && (
               <span className={styles.fieldError}>{asignaturaFieldError}</span>
@@ -554,100 +554,20 @@ export default function SeccionAsignaturas() {
             type="submit"
             className={styles.btnAgregar}
             disabled={loading || !nombreAsignatura.trim()}
-            aria-label="Crear asignatura"
+            aria-label="Crear campo formativo"
           >
             <Plus size={20} weight="regular" />
-            Crear asignatura
+            Agregar
           </button>
         </form>
 
         {asignaturaError && <p className={styles.errorMessage}>{asignaturaError}</p>}
 
-        <ul className={styles.list} aria-label="Lista de asignaturas">
-          {asignaturas.length === 0 && !loading && (
-            <li className={styles.emptyState}>No hay asignaturas registradas</li>
-          )}
-          {asignaturas.map((asig) => renderAsignaturaItem(asig))}
-        </ul>
-      </div>
-
-      <hr className={styles.divider} />
-
-      {/* Sub-sección: Campos Formativos */}
-      <div className={styles.subsection}>
-        <h3 className={styles.subsectionTitle}>Campos Formativos</h3>
-
-        {!showAgrupacionForm && !editingAgrupacionId && (
-          <button
-            type="button"
-            className={styles.btnAgregar}
-            onClick={handleShowAgrupacionForm}
-            disabled={loading || asignaturas.length < 2}
-            aria-label="Crear campo formativo"
-          >
-            <Plus size={20} weight="regular" />
-            Crear campo formativo
-          </button>
-        )}
-
-        {showAgrupacionForm && (
-          <form className={styles.agrupacionForm} onSubmit={handleCrearAgrupacion}>
-            <div className={styles.inputWrapper}>
-              <input
-                type="text"
-                className={`${styles.input} ${agrupacionFieldError ? styles.inputError : ''}`}
-                value={nombreAgrupacion}
-                onChange={(e) => {
-                  setNombreAgrupacion(e.target.value);
-                  if (agrupacionFieldError) setAgrupacionFieldError('');
-                }}
-                placeholder="Nombre del campo formativo (ej: Lenguajes, Saberes y Pensamiento Científico)"
-                maxLength={80}
-                disabled={loading}
-                aria-label="Nombre del campo formativo"
-                autoFocus
-              />
-              {agrupacionFieldError && (
-                <span className={styles.fieldError}>{agrupacionFieldError}</span>
-              )}
-            </div>
-
-            <p className={styles.selectionHint}>
-              Selecciona las asignaturas que pertenecen a este campo ({selectedAsignaturaIds.length} seleccionadas)
-            </p>
-
-            <div className={styles.checkboxList} role="group" aria-label="Seleccionar asignaturas para agrupar">
-              {asignaturas.map((asig) => renderAsignaturaCheckbox(asig, false))}
-            </div>
-
-            <div className={styles.formActions}>
-              <button
-                type="button"
-                className={styles.btnCancelar}
-                onClick={handleCancelAgrupacionForm}
-                disabled={loading}
-              >
-                Cancelar
-              </button>
-              <button
-                type="submit"
-                className={styles.btnAgregar}
-                disabled={loading}
-              >
-                <Plus size={20} weight="regular" />
-                Crear agrupación
-              </button>
-            </div>
-          </form>
-        )}
-
-        {agrupacionError && <p className={styles.errorMessage}>{agrupacionError}</p>}
-
         <ul className={styles.list} aria-label="Lista de campos formativos">
-          {agrupaciones.length === 0 && !loading && !showAgrupacionForm && (
+          {asignaturas.length === 0 && !loading && (
             <li className={styles.emptyState}>No hay campos formativos registrados</li>
           )}
-          {agrupaciones.map((agrup) => renderAgrupacionItem(agrup))}
+          {asignaturas.map((asig) => renderAsignaturaItem(asig))}
         </ul>
       </div>
 
