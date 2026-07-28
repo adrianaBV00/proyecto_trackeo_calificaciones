@@ -11,7 +11,6 @@ import {
   CheckCircle,
   Circle,
   ArrowLeft,
-  ListChecks,
 } from '@phosphor-icons/react';
 
 import {
@@ -61,14 +60,6 @@ const SECCIONES_CICLO = [
     icon: ClipboardText,
     statusKey: 'areas',
     Component: SeccionEvaluacionPonderaciones,
-  },
-  {
-    id: 'temas',
-    title: 'Mis Actividades',
-    subtitle: 'Exámenes, tareas, proyectos que evalúas',
-    icon: ListChecks,
-    statusKey: 'temas',
-    navigateTo: '/mis-actividades',
   },
 ];
 

@@ -12,6 +12,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@aws-sdk/client-cognito-identity-provider": "^3.1096.0",
     "@phosphor-icons/react": "2.1.10",
     "dexie": "4.4.4",
     "dexie-react-hooks": "^4.4.0",

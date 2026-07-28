@@ -215,7 +215,10 @@ db.version(5).stores({
   sesionesClaseVivo: 'id, grupoId, fecha, [grupoId+fecha]',
 
   // Alertas de alumnos en riesgo (Task 7.6)
-  alertasRiesgo: '++id, estudianteId, grupoId, tipo, fechaDeteccion, revisada'
+  alertasRiesgo: '++id, estudianteId, grupoId, tipo, fechaDeteccion, revisada',
+
+  // Plantillas personalizadas (from v4 — must persist)
+  plantillasPersonalizadas: '++id, titulo, contenido, fechaCreacion'
 });
 
 // Version 6: Tabla notasAlumno para notas rápidas por alumno

@@ -22,12 +22,55 @@ export async function hashPasswordPublic(input) {
  */
 
 /**
- * Genera un hash SHA-256 de la contraseña y lo retorna como string hexadecimal.
+ * Genera un hash seguro con PBKDF2 + salt aleatorio.
+ * Retorna `salt:hash` como string para almacenar ambos juntos.
  * @param {string} password - Contraseña en texto plano
- * @returns {Promise<string>} Hash hexadecimal
+ * @returns {Promise<string>} Formato: `{salt_hex}:{hash_hex}`
  */
 async function hashPassword(password) {
-  return hashPasswordPublic(password);
+  const encoder = new TextEncoder();
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const keyMaterial = await crypto.subtle.importKey(
+    'raw', encoder.encode(password), 'PBKDF2', false, ['deriveBits']
+  );
+  const hashBuffer = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+    keyMaterial, 256
+  );
+  const saltHex = Array.from(salt).map(b => b.toString(16).padStart(2, '0')).join('');
+  const hashHex = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+  return `${saltHex}:${hashHex}`;
+}
+
+/**
+ * Verifica una contraseña contra un hash PBKDF2 almacenado.
+ * También soporta el formato antiguo (SHA-256 sin salt) para migración gradual.
+ * @param {string} password - Contraseña en texto plano
+ * @param {string} storedHash - Hash almacenado (formato `salt:hash` o hash plano legacy)
+ * @returns {Promise<boolean>}
+ */
+async function verifyPassword(password, storedHash) {
+  if (!storedHash) return false;
+
+  // Formato nuevo: salt:hash (PBKDF2)
+  if (storedHash.includes(':')) {
+    const [saltHex, expectedHashHex] = storedHash.split(':');
+    const salt = new Uint8Array(saltHex.match(/.{2}/g).map(b => parseInt(b, 16)));
+    const encoder = new TextEncoder();
+    const keyMaterial = await crypto.subtle.importKey(
+      'raw', encoder.encode(password), 'PBKDF2', false, ['deriveBits']
+    );
+    const hashBuffer = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+      keyMaterial, 256
+    );
+    const hashHex = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+    return hashHex === expectedHashHex;
+  }
+
+  // Formato legacy: SHA-256 sin salt (migración gradual)
+  const legacyHash = await hashPasswordPublic(password);
+  return legacyHash === storedHash;
 }
 
 /**
@@ -126,10 +169,16 @@ export async function login({ email, password }) {
     throw new Error('Correo o contraseña incorrectos');
   }
 
-  // Verificar contraseña
-  const passwordHash = await hashPassword(password);
-  if (passwordHash !== user.passwordHash) {
+  // Verificar contraseña (soporta PBKDF2 y legacy SHA-256)
+  const passwordValid = await verifyPassword(password, user.passwordHash);
+  if (!passwordValid) {
     throw new Error('Correo o contraseña incorrectos');
+  }
+
+  // Si el hash es formato legacy, migrar a PBKDF2 silenciosamente
+  if (!user.passwordHash.includes(':')) {
+    const newHash = await hashPassword(password);
+    await db.sesionUsuario.update(user.id, { passwordHash: newHash });
   }
 
   // Generar token y activar sesión
@@ -144,22 +193,33 @@ export async function login({ email, password }) {
     }
   }
 
-  // Si el último usuario activo era OTRO, limpiar todas las tablas de datos
-  // para que el nuevo usuario no vea información ajena
-  const lastUserId = activeSessions.length > 0 ? activeSessions[0].id : null;
+  // Verificar si el ÚLTIMO usuario que usó la app es diferente al actual.
+  // Usamos un registro en configuracion para rastrear esto (persiste aunque se haga logout).
+  let lastUserId = null;
+  try {
+    const lastUserRecord = await db.configuracion.get('last_logged_user_id');
+    lastUserId = lastUserRecord?.valor || null;
+  } catch { /* tabla no existe todavía */ }
+
   if (lastUserId && lastUserId !== user.id) {
+    // Usuario diferente → limpiar TODAS las tablas de datos del usuario anterior
     const tablesToClear = [
       'grupos', 'estudiantes', 'temas', 'evaluaciones', 'calificaciones',
       'asistencias', 'eventosCalendario', 'conductaRegistros', 'planeacionCeldas',
       'planeacionVinculos', 'avisos', 'bapRegistros', 'bapObservaciones',
       'notasAlumno', 'observacionesReporte', 'observacionesMapaCalor',
       'ciclosEscolares', 'periodosGlobales', 'asignaturas', 'areasEvaluacion',
-      'ponderaciones', 'configuracion',
+      'ponderaciones',
     ];
     for (const tableName of tablesToClear) {
       try { if (db[tableName]) await db[tableName].clear(); } catch { /* skip */ }
     }
   }
+
+  // Guardar el ID del usuario actual como último loggeado
+  try {
+    await db.configuracion.put({ clave: 'last_logged_user_id', valor: user.id });
+  } catch { /* skip */ }
 
   // Si Cognito está configurado, autenticar también en la nube para obtener JWT
   if (isCognitoConfigured()) {
@@ -172,21 +232,25 @@ export async function login({ email, password }) {
         expiresAt: Date.now() + (cognitoResult.expiresIn * 1000),
       };
     } catch (cognitoErr) {
-      // Si el usuario no existe en Cognito, registrarlo automáticamente
-      if (cognitoErr.message.includes('incorrectos') || cognitoErr.message.includes('No authorized')) {
+      // User doesn't exist in Cognito yet — try to register silently
+      if (!user.cognitoSub) {
         try {
-          await cognitoSignUp({ email: normalizedEmail, password, nombre: user.nombre || '' });
-          // Intentar login nuevamente (auto-confirmed pools login immediately)
-          try {
-            const retryResult = await cognitoSignIn({ email: normalizedEmail, password });
-            cognitoTokens = {
-              idToken: retryResult.idToken,
-              accessToken: retryResult.accessToken,
-              refreshToken: retryResult.refreshToken,
-              expiresAt: Date.now() + (retryResult.expiresIn * 1000),
-            };
-          } catch { /* user might need email confirmation first */ }
-        } catch { /* signup failed — continue in offline mode */ }
+          const signUpResult = await cognitoSignUp({ email: normalizedEmail, password, nombre: user.nombre || '' });
+          // Save the Cognito sub for future reference
+          await db.sesionUsuario.update(user.id, { cognitoSub: signUpResult.userSub });
+          // If pool has auto-confirm, try login again
+          if (signUpResult.confirmed) {
+            try {
+              const retryResult = await cognitoSignIn({ email: normalizedEmail, password });
+              cognitoTokens = {
+                idToken: retryResult.idToken,
+                accessToken: retryResult.accessToken,
+                refreshToken: retryResult.refreshToken,
+                expiresAt: Date.now() + (retryResult.expiresIn * 1000),
+              };
+            } catch { /* login retry failed — continue offline */ }
+          }
+        } catch { /* signup failed — continue offline */ }
       }
       // Continue without Cognito tokens (offline mode)
     }
@@ -374,8 +438,8 @@ export async function changePassword({ passwordActual, passwordNueva, confirmaci
   }
 
   // Verificar contraseña actual contra hash almacenado
-  const currentHash = await hashPassword(passwordActual);
-  if (currentHash !== activeSession.passwordHash) {
+  const currentValid = await verifyPassword(passwordActual, activeSession.passwordHash);
+  if (!currentValid) {
     throw new Error('La contraseña actual es incorrecta');
   }
 

@@ -314,7 +314,7 @@ export async function clonarGrupos(grupoIds) {
     id: crypto.randomUUID(),
     nombre: grupo.nombre,
     grado: grupo.grado,
-    syncStatus: 'pending',
+    syncStatus: 0,
     _origenId: grupo.id, // referencia temporal para clonar alumnos/temas
   }));
   await db.grupos.bulkAdd(nuevosGrupos.map(({ _origenId, ...g }) => g));
@@ -335,7 +335,7 @@ export async function clonarEstudiantes(grupoOrigenId, grupoDestinoId) {
     nombreCompleto: est.nombreCompleto,
     numeroDeLista: est.numeroDeLista,
     activo: true,
-    syncStatus: 'pending',
+    syncStatus: 0,
   }));
   await db.estudiantes.bulkAdd(nuevosEstudiantes);
   return nuevosEstudiantes;
@@ -353,7 +353,7 @@ export async function clonarTemas(grupoOrigenId, grupoDestinoId) {
     id: crypto.randomUUID(),
     grupoId: grupoDestinoId,
     nombre: tema.nombre,
-    syncStatus: 'pending',
+    syncStatus: 0,
   }));
   await db.temas.bulkAdd(nuevosTemas);
   return nuevosTemas;
@@ -369,7 +369,7 @@ export async function crearGruposNuevos(datosGrupos) {
     id: crypto.randomUUID(),
     nombre: g.nombre,
     grado: g.grado,
-    syncStatus: 'pending',
+    syncStatus: 0,
   }));
   await db.grupos.bulkAdd(nuevosGrupos);
   return nuevosGrupos;
@@ -386,7 +386,7 @@ export async function crearTemasNuevos(grupoId, nombresTemas) {
     id: crypto.randomUUID(),
     grupoId,
     nombre,
-    syncStatus: 'pending',
+    syncStatus: 0,
   }));
   await db.temas.bulkAdd(nuevosTemas);
   return nuevosTemas;
@@ -405,7 +405,7 @@ export async function importarEstudiantesCSV(grupoId, estudiantes) {
     nombreCompleto: est.nombreCompleto,
     numeroDeLista: est.numeroDeLista,
     activo: true,
-    syncStatus: 'pending',
+    syncStatus: 0,
   }));
   await db.estudiantes.bulkAdd(nuevosEstudiantes);
   return nuevosEstudiantes;
@@ -494,26 +494,43 @@ export function parsearCSVEstudiantes(csvText) {
   const lineas = csvText.trim().split('\n');
   const estudiantes = [];
 
-  for (let i = 0; i < lineas.length; i++) {
+  if (lineas.length === 0) return estudiantes;
+
+  // Detectar encabezado y columna de nombre
+  const firstLine = lineas[0].toLowerCase().trim();
+  const nameKeywords = ['nombre', 'alumno', 'estudiante', 'name', 'nombre completo', 'nombre alumno'];
+  const numKeywords = ['lista', 'numero', 'número', 'num', 'no.', 'no', '#'];
+
+  let hasHeader = nameKeywords.some(k => firstLine.includes(k)) || numKeywords.some(k => firstLine.includes(k));
+  let nameColIndex = 0;
+  let numColIndex = -1;
+
+  if (hasHeader) {
+    const headerCols = lineas[0].split(/[,;]/).map(c => c.trim().toLowerCase().replace(/^["']|["']$/g, ''));
+    for (let i = 0; i < headerCols.length; i++) {
+      if (nameKeywords.some(k => headerCols[i].includes(k))) { nameColIndex = i; break; }
+    }
+    for (let i = 0; i < headerCols.length; i++) {
+      if (i !== nameColIndex && numKeywords.some(k => headerCols[i].includes(k))) { numColIndex = i; break; }
+    }
+  }
+
+  const startIndex = hasHeader ? 1 : 0;
+
+  for (let i = startIndex; i < lineas.length; i++) {
     const linea = lineas[i].trim();
     if (!linea) continue;
 
-    // Saltar encabezado si lo hay
-    if (i === 0 && (linea.toLowerCase().includes('nombre') || linea.toLowerCase().includes('alumno'))) {
-      continue;
-    }
+    const separator = linea.includes(';') ? ';' : ',';
+    const partes = linea.split(separator).map(p => p.trim().replace(/^["']|["']$/g, ''));
 
-    const partes = linea.split(',').map(p => p.trim().replace(/^["']|["']$/g, ''));
+    const nombre = (partes[nameColIndex] || '').trim();
+    const numero = numColIndex >= 0 ? parseInt(partes[numColIndex], 10) : NaN;
 
-    if (partes.length >= 2) {
+    if (nombre) {
       estudiantes.push({
-        nombreCompleto: partes[0],
-        numeroDeLista: parseInt(partes[1], 10) || (estudiantes.length + 1),
-      });
-    } else if (partes.length === 1 && partes[0]) {
-      estudiantes.push({
-        nombreCompleto: partes[0],
-        numeroDeLista: estudiantes.length + 1,
+        nombreCompleto: nombre,
+        numeroDeLista: !isNaN(numero) ? numero : (estudiantes.length + 1),
       });
     }
   }
@@ -583,7 +600,7 @@ export async function registrarPeriodosEnCalendario(periodos, cicloFechaInicio, 
     fechaFin: cicloFechaInicio,
     tipo: 'periodo',
     nombre: `Inicio de ciclo ${cicloLabel}`,
-    syncStatus: 'pending',
+    syncStatus: 0,
   });
 
   periodos.forEach((periodo) => {
@@ -596,7 +613,7 @@ export async function registrarPeriodosEnCalendario(periodos, cicloFechaInicio, 
       fechaFin: periodo.fechaInicio,
       tipo: 'periodo',
       nombre: `Inicio de ${periodo.nombre}`,
-      syncStatus: 'pending',
+      syncStatus: 0,
     });
     eventos.push({
       id: crypto.randomUUID(),
@@ -607,7 +624,7 @@ export async function registrarPeriodosEnCalendario(periodos, cicloFechaInicio, 
       fechaFin: periodo.fechaFin,
       tipo: 'periodo',
       nombre: `Fin de ${periodo.nombre}`,
-      syncStatus: 'pending',
+      syncStatus: 0,
     });
   });
 
@@ -620,7 +637,7 @@ export async function registrarPeriodosEnCalendario(periodos, cicloFechaInicio, 
     fechaFin: cicloFechaFin,
     tipo: 'periodo',
     nombre: `Fin de ciclo ${cicloLabel}`,
-    syncStatus: 'pending',
+    syncStatus: 0,
   });
 
   await db.eventosCalendario.bulkAdd(eventos);

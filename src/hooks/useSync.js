@@ -31,6 +31,10 @@ export function useSync(authToken = null) {
   useEffect(() => {
     tokenRef.current = authToken;
     updateSyncToken(authToken);
+    // Trigger immediate sync when token becomes available
+    if (authToken && mountedRef.current) {
+      runSync(authToken);
+    }
   }, [authToken]);
 
   // Enable auto-sync on mount, disable on unmount

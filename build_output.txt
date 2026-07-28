@@ -1,0 +1,109 @@
+[36mvite v8.1.5 [32mbuilding client environment for production...[36m[39m
+[2Ktransforming...✓ 5706 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/registerSW.js                                          0.13 kB
+dist/manifest.webmanifest                                   0.63 kB
+dist/index.html                                             1.82 kB │ gzip:   0.77 kB
+dist/assets/AnalisisUnifiedScreen-CYDFOuUS.css              1.04 kB │ gzip:   0.48 kB
+dist/assets/TopicManagementScreen-DcyOp5T0.css              2.95 kB │ gzip:   0.92 kB
+dist/assets/BoletaScreen-BuX0sDpZ.css                       5.02 kB │ gzip:   1.44 kB
+dist/assets/HomeScreen-OLSMxxDc.css                         5.19 kB │ gzip:   1.24 kB
+dist/assets/GroupManagementScreen-Bz4zbsb6.css              5.30 kB │ gzip:   1.37 kB
+dist/assets/AnalisisScreen-DaKkZf-S.css                     7.82 kB │ gzip:   1.80 kB
+dist/assets/ReporteAlumnoScreen-CJlAzRd4.css                8.44 kB │ gzip:   2.07 kB
+dist/assets/FeedbackScreen-D7LAlsFj.css                     9.06 kB │ gzip:   1.92 kB
+dist/assets/topics-CsDr7Z9W.css                            11.55 kB │ gzip:   2.53 kB
+dist/assets/CalendarScreen-vaSvDT-r.css                    16.52 kB │ gzip:   3.30 kB
+dist/assets/WizardCicloScreen-BwoRXVDO.css                 16.63 kB │ gzip:   2.71 kB
+dist/assets/students-DwV9UK4c.css                          17.51 kB │ gzip:   3.42 kB
+dist/assets/ImportacionScreen-XYlYAuAA.css                 18.68 kB │ gzip:   3.27 kB
+dist/assets/PlaneacionSemanalScreen-DjXIIFCg.css           24.34 kB │ gzip:   4.33 kB
+dist/assets/ReportesScreen-DVEL1um1.css                    26.04 kB │ gzip:   4.59 kB
+dist/assets/AttendanceScreen-yqOn4kA8.css                  26.14 kB │ gzip:   4.62 kB
+dist/assets/index-BujGlcJs.css                             47.06 kB │ gzip:   8.15 kB
+dist/assets/CalificacionesScreen-BwtiMjd-.css              66.02 kB │ gzip:  10.31 kB
+dist/assets/CentroConfiguracionScreen-D4UUAPVM.css         72.52 kB │ gzip:   8.47 kB
+dist/assets/data-CvxWeiEn.js                                0.05 kB │ gzip:   0.06 kB
+dist/assets/awsConfig-DTWKTkTf.js                           0.43 kB │ gzip:   0.33 kB
+dist/assets/LoginScreen-CQyczJw7.js                         0.53 kB │ gzip:   0.37 kB
+dist/assets/RegisterScreen-DqrKyYDo.js                      0.71 kB │ gzip:   0.47 kB
+dist/assets/useConfigStatus-DVt3lbwR.js                     0.86 kB │ gzip:   0.46 kB
+dist/assets/preload-helper-Czpn1I53.js                      1.19 kB │ gzip:   0.67 kB
+dist/assets/rolldown-runtime-DAXXjFlN.js                    1.26 kB │ gzip:   0.70 kB
+dist/assets/CaretLeft.es-ByhF2egJ.js                        1.35 kB │ gzip:   0.55 kB
+dist/assets/ArrowRight.es-BSmB4eHz.js                       1.58 kB │ gzip:   0.63 kB
+dist/assets/Plus.es-o4wJ2EKC.js                             1.58 kB │ gzip:   0.59 kB
+dist/assets/Check.es-DMT3tpuU.js                            1.59 kB │ gzip:   0.60 kB
+dist/assets/ArrowLeft.es-D-zq-umJ.js                        1.59 kB │ gzip:   0.63 kB
+dist/assets/useCreateEvaluation-BENLxiY9.js                 1.60 kB │ gzip:   0.83 kB
+dist/assets/Copy.es-CXPtyubE.js                             1.84 kB │ gzip:   0.63 kB
+dist/assets/ChartBar.es-DWeoHkoX.js                         1.87 kB │ gzip:   0.70 kB
+dist/assets/PlusCircle.es-QpAaccD7.js                       2.03 kB │ gzip:   0.72 kB
+dist/assets/NoteBlank.es-D7p0wj_m.js                        2.07 kB │ gzip:   0.72 kB
+dist/assets/UploadSimple.es-CD7kljBK.js                     2.09 kB │ gzip:   0.70 kB
+dist/assets/ArrowCounterClockwise.es-d4STQyoV.js            2.14 kB │ gzip:   0.80 kB
+dist/assets/Info.es-Ca0-c5NR.js                             2.25 kB │ gzip:   0.82 kB
+dist/assets/Notebook.es-D09dV2Uy.js                         2.30 kB │ gzip:   0.80 kB
+dist/assets/dexie-react-hooks-B6_UNQf_.js                   2.31 kB │ gzip:   1.02 kB
+dist/assets/UserCircle.es-DUJ89zUo.js                       2.58 kB │ gzip:   0.98 kB
+dist/assets/ClockCounterClockwise.es-BW-zaak6.js            2.67 kB │ gzip:   1.07 kB
+dist/assets/attendanceService-NHqBYWYo.js                   2.68 kB │ gzip:   0.95 kB
+dist/assets/constants--T2DWRAg.js                           2.86 kB │ gzip:   1.41 kB
+dist/assets/calificacionesSpreadsheetService-B1y_wDDK.js    2.86 kB │ gzip:   1.17 kB
+dist/assets/Upload.es-DWiwLADH.js                           2.93 kB │ gzip:   0.96 kB
+dist/assets/FloppyDisk.es-MNIuIF_n.js                       2.96 kB │ gzip:   0.92 kB
+dist/assets/Camera.es-CCyXDcqq.js                           3.11 kB │ gzip:   1.03 kB
+dist/assets/Users.es-DYqL5CN9.js                            3.18 kB │ gzip:   1.14 kB
+dist/assets/Student.es-B2v4IkZm.js                          3.58 kB │ gzip:   1.21 kB
+dist/assets/Spinner.es-5bY4cT3V.js                          3.93 kB │ gzip:   1.25 kB
+dist/assets/FilePdf.es-LdETGvLC.js                          4.20 kB │ gzip:   1.38 kB
+dist/assets/deepLinkService-DsPbngxq.js                     4.30 kB │ gzip:   1.57 kB
+dist/assets/asignaturaService-8PKNsp4F.js                   4.31 kB │ gzip:   1.39 kB
+dist/assets/Lightbulb.es-DvBiSJAG.js                        4.39 kB │ gzip:   1.46 kB
+dist/assets/Exam.es-DNQrN3-r.js                             4.47 kB │ gzip:   1.41 kB
+dist/assets/Books.es-BPLQKd-e.js                            4.53 kB │ gzip:   1.55 kB
+dist/assets/TopicManagementScreen-B3E_hESi.js               4.98 kB │ gzip:   1.94 kB
+dist/assets/csvImportService-DRIfieWP.js                    5.09 kB │ gzip:   1.86 kB
+dist/assets/AnalisisUnifiedScreen-CdgR6_-X.js               6.73 kB │ gzip:   2.02 kB
+dist/assets/cicloEscolarService-D5ODD0Ni.js                 6.86 kB │ gzip:   2.15 kB
+dist/assets/BoletaScreen-njj8Orr-.js                        6.93 kB │ gzip:   2.42 kB
+dist/assets/WhatsappLogo.es-DZc32U0P.js                     6.99 kB │ gzip:   2.02 kB
+dist/assets/importacionOficialService-Dl781GrE.js           7.50 kB │ gzip:   3.03 kB
+dist/assets/useVoiceRecognition-BH10oDoP.js                 8.98 kB │ gzip:   3.11 kB
+dist/assets/IconBase.es-IDceD5oQ.js                         9.19 kB │ gzip:   3.61 kB
+dist/assets/GroupManagementScreen-6_VYDLsi.js              10.21 kB │ gzip:   3.50 kB
+dist/assets/HomeScreen-Cu1WVbgK.js                         10.74 kB │ gzip:   3.34 kB
+dist/assets/src-DkLWGDme.js                                17.24 kB │ gzip:   7.31 kB
+dist/assets/topics-IzGgca77.js                             18.27 kB │ gzip:   5.32 kB
+dist/assets/ReporteAlumnoScreen-DmhsUuHn.js                20.23 kB │ gzip:   6.58 kB
+dist/assets/AnalisisScreen-Bge0l1Y2.js                     20.65 kB │ gzip:   5.91 kB
+dist/assets/purify.es-DuRL7t6i.js                          26.87 kB │ gzip:  10.45 kB
+dist/assets/jspdf.plugin.autotable-BmrjvoVy.js             29.71 kB │ gzip:   9.46 kB
+dist/assets/WizardCicloScreen-DxDl1HDX.js                  30.31 kB │ gzip:   8.23 kB
+dist/assets/ImportacionScreen-BOPecoKV.js                  31.96 kB │ gzip:   9.45 kB
+dist/assets/PlaneacionSemanalScreen-nVV9OVqT.js            32.18 kB │ gzip:   9.54 kB
+dist/assets/students-DPr551sq.js                           36.13 kB │ gzip:  11.04 kB
+dist/assets/AttendanceScreen-DbJX8Yi5.js                   36.31 kB │ gzip:  10.21 kB
+dist/assets/FeedbackScreen-Dtaf3g8Y.js                     38.24 kB │ gzip:  12.10 kB
+dist/assets/CalendarScreen-BG1R-Gb7.js                     41.96 kB │ gzip:  12.42 kB
+dist/assets/CalendarBlank.es-DfDq74pJ.js                   43.63 kB │ gzip:  15.44 kB
+dist/assets/services-Ca-_YzVA.js                           47.05 kB │ gzip:  12.77 kB
+dist/assets/CentroConfiguracionScreen-CkBk3czi.js         110.34 kB │ gzip:  28.22 kB
+dist/assets/db-D7t5Kzi5.js                                115.03 kB │ gzip:  32.70 kB
+dist/assets/CalificacionesScreen-Z7kq6Fo1.js              115.50 kB │ gzip:  31.32 kB
+dist/assets/ReportesScreen-Dg4ZlYIy.js                    147.88 kB │ gzip:  38.74 kB
+dist/assets/index.es-Dl2oIuWs.js                          151.37 kB │ gzip:  48.91 kB
+dist/assets/html2canvas-CNGsUNfu.js                       199.56 kB │ gzip:  46.78 kB
+dist/assets/RadarChart-Dqq8HmZl.js                        336.84 kB │ gzip:  97.95 kB
+dist/assets/index-DRgEzMfG.js                             354.02 kB │ gzip: 104.04 kB
+dist/assets/jspdf.es.min-dZtc-DF-.js                      399.93 kB │ gzip: 129.87 kB
+
+[32m✓ built in 2.12s[39m
+
+PWA v1.3.0
+mode      generateSW
+precache  100 entries (2904.55 KiB)
+files generated
+  dist/sw.js
+  dist/workbox-5a76e2bc.js

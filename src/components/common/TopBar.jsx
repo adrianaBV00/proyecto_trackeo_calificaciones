@@ -43,10 +43,10 @@ export default function TopBar() {
   // Título de la pantalla actual
   const currentTitle = ROUTE_TITLES[location.pathname] || 'Tracky360';
 
-  // User data reactiva desde la sesión
+  // User data reactiva desde la sesión activa
   const userData = useLiveQuery(async () => {
     try {
-      const session = await db.sesionUsuario.toCollection().first();
+      const session = await db.sesionUsuario.where('activa').equals(1).first();
       return session || null;
     } catch {
       return null;

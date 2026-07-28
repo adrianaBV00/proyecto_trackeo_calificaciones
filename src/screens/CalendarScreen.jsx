@@ -90,7 +90,16 @@ export default function CalendarScreen() {
   const { topics } = useGroupContext();
   const navigate = useNavigate();
 
-  const today = useMemo(() => new Date(), []);
+  // Recalcular "hoy" cuando la ventana vuelve al foco (maestro deja tab abierto toda la noche)
+  const [today, setToday] = useState(() => new Date());
+  useEffect(() => {
+    const refresh = () => setToday(new Date());
+    window.addEventListener('focus', refresh);
+    // También refrescar cada hora por si deja el tab activo
+    const interval = setInterval(refresh, 60 * 60 * 1000);
+    return () => { window.removeEventListener('focus', refresh); clearInterval(interval); };
+  }, []);
+
   const todayKey = useMemo(() => formatDateKey(today), [today]);
   const tomorrowKey = useMemo(() => getNextDay(todayKey), [todayKey]);
   const nextWeekStart = useMemo(() => getNextWeekStart(todayKey), [todayKey]);

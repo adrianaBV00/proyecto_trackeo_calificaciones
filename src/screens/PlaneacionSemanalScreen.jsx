@@ -246,7 +246,7 @@ export default function PlaneacionSemanalScreen() {
           asignatura: data.asignatura,
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
-          syncStatus: 'pending',
+          syncStatus: 0,
         });
 
         // ── Bridge: crear también como evaluación en Mis Actividades ──────────

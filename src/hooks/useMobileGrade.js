@@ -147,7 +147,7 @@ export function useMobileGrade(evaluacionId) {
         const updates = {
           retroalimentacion: feedback || '',
           updatedAt: now,
-          syncStatus: 'pending'
+          syncStatus: 0
         };
 
         if (valor !== null && !isNaN(valor)) {
@@ -172,7 +172,7 @@ export function useMobileGrade(evaluacionId) {
               fechaRegistro: now,
               createdAt: now,
               updatedAt: now,
-              syncStatus: 'pending'
+              syncStatus: 0
             });
             calificacionIdRef.current = newId;
           }
@@ -188,7 +188,7 @@ export function useMobileGrade(evaluacionId) {
             fechaRegistro: now,
             createdAt: now,
             updatedAt: now,
-            syncStatus: 'pending'
+            syncStatus: 0
           });
           calificacionIdRef.current = newId;
         }

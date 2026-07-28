@@ -391,7 +391,7 @@ export default function SeccionGrupos() {
         message={
           <span>
             ¿Estás seguro de eliminar el grupo{' '}
-            <strong>{deleteTarget?.nombre}</strong>?
+            <strong>{deleteTarget?.grado} {deleteTarget?.nombre}</strong>?
             {deleteStudentCount > 0 && (
               <>
                 <br /><br />

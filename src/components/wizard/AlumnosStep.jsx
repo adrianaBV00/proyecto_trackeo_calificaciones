@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { Student, UploadSimple, Copy } from '@phosphor-icons/react';
-import { getGruposExistentes, getEstudiantesPorGrupo, parsearCSVEstudiantes } from '../../services/cicloEscolarService';
+import { getGruposExistentes, getEstudiantesPorGrupo } from '../../services/cicloEscolarService';
+import { parseCSV } from '../../services/csvImportService';
 import styles from './WizardSteps.module.css';
 
 /**
@@ -22,7 +23,11 @@ export default function AlumnosStep({ data, onUpdate, grupos }) {
 
     const reader = new FileReader();
     reader.onload = (e) => {
-      const estudiantes = parsearCSVEstudiantes(e.target.result);
+      const rows = parseCSV(e.target.result);
+      const estudiantes = rows.map((r, i) => ({
+        nombreCompleto: r.nombreCompleto,
+        numeroDeLista: r.numeroDeLista ? parseInt(r.numeroDeLista, 10) : (i + 1),
+      }));
       const updated = {
         ...alumnosPorGrupo,
         [grupoKey]: { lista: estudiantes, clonarDe: null },
