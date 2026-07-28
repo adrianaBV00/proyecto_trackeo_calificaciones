@@ -1,0 +1,173 @@
+/* CalendarMonthView - CSS Module */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+}
+
+.monthLabel {
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: var(--font-weight-titulo);
+  color: var(--color-texto);
+  text-transform: capitalize;
+  margin: 0;
+  text-align: center;
+  flex: 1;
+}
+
+.navButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--min-touch-target);
+  height: var(--min-touch-target);
+  border: none;
+  background: var(--color-fondo-card);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  color: var(--color-primario);
+  transition: background var(--transition-fast);
+}
+
+.navButton:hover {
+  background: var(--color-acento-light);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.weekdayHeader {
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-primario);
+  text-align: center;
+  padding: var(--spacing-xs) 0;
+  text-transform: capitalize;
+}
+
+.dayCell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 48px;
+  padding: var(--spacing-xs);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+  border: none;
+  background: transparent;
+}
+
+.dayCell:hover {
+  background: rgba(30, 58, 95, 0.05);
+}
+
+.dayNumber {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: var(--font-weight-cuerpo);
+  color: var(--color-texto);
+  line-height: 1;
+}
+
+.otherMonth .dayNumber {
+  color: #9ca3af;
+}
+
+.today {
+  background: rgba(30, 58, 95, 0.08);
+}
+
+.today .dayNumber {
+  font-weight: 700;
+  color: var(--color-primario);
+}
+
+.selected {
+  background: var(--color-primario);
+}
+
+.selected .dayNumber {
+  color: #fff;
+}
+
+.selected:hover {
+  background: var(--color-primario-light);
+}
+
+.eventDots {
+  display: flex;
+  gap: 2px;
+  margin-top: 2px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 100%;
+}
+
+.eventDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.dotPrimario {
+  background: var(--color-primario);
+}
+
+.dotAlerta {
+  background: var(--color-alerta);
+}
+
+.dotAcento {
+  background: var(--color-acento);
+}
+
+.dotPeligro {
+  background: var(--color-peligro);
+}
+
+.noClasesDay {
+  background: rgba(220, 38, 38, 0.04);
+}
+
+.noClasesDay .dayNumber {
+  color: var(--color-peligro);
+}
+
+.selected.noClasesDay {
+  background: var(--color-primario);
+}
+
+.selected.noClasesDay .dayNumber {
+  color: #fff;
+}
+
+@media (max-width: 768px) {
+  .dayCell {
+    min-height: 40px;
+    padding: 2px;
+  }
+
+  .dayNumber {
+    font-size: 13px;
+  }
+
+  .weekdayHeader {
+    font-size: 11px;
+  }
+}

@@ -1,0 +1,293 @@
+/* StudentImportTable Component - CSS Module */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+/* Table header */
+.tableHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.tableTitle {
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: var(--font-weight-titulo);
+  color: var(--color-texto);
+  margin: 0;
+}
+
+/* Table */
+.tableWrapper {
+  overflow-x: auto;
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  background-color: var(--color-fondo-card);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+}
+
+.table th {
+  text-align: left;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background-color: var(--color-primario);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.table th:first-child {
+  border-top-left-radius: var(--border-radius);
+}
+
+.table th:last-child {
+  border-top-right-radius: var(--border-radius);
+}
+
+.thNumber {
+  width: 50px;
+}
+
+.thName {
+  min-width: 200px;
+}
+
+.thListNum {
+  width: 120px;
+}
+
+.thActions {
+  width: 60px;
+  text-align: center !important;
+}
+
+.table td {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  vertical-align: middle;
+}
+
+.tdNumber {
+  font-weight: 500;
+  color: var(--color-primario);
+  text-align: center;
+}
+
+.tdActions {
+  text-align: center;
+}
+
+/* Row error state */
+.rowError {
+  background-color: rgba(239, 68, 68, 0.04);
+}
+
+.tdError {
+  padding: var(--spacing-xs) var(--spacing-sm) var(--spacing-sm);
+  border-bottom: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.rowErrorMessage {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  color: var(--color-peligro-texto);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Cell inputs */
+.cellInput {
+  width: 100%;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 8px;
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto);
+  background-color: transparent;
+  transition: border-color var(--transition-fast);
+  min-height: var(--min-touch-target);
+}
+
+.cellInput:focus {
+  outline: none;
+  border-color: var(--color-primario);
+  box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.15);
+}
+
+.cellInputSmall {
+  max-width: 90px;
+}
+
+/* Partial (OCR unreadable) indicators */
+.cellPartial {
+  border-color: var(--color-alerta-texto);
+  background-color: rgba(245, 158, 11, 0.06);
+}
+
+/* Remove button */
+.removeButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--min-touch-target);
+  height: var(--min-touch-target);
+  border: none;
+  background: none;
+  color: var(--color-peligro);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.removeButton:hover {
+  background-color: rgba(239, 68, 68, 0.08);
+}
+
+.removeButton:focus-visible {
+  outline: 3px solid var(--color-acento);
+  outline-offset: 2px;
+}
+
+/* Actions */
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+  padding-top: var(--spacing-md);
+}
+
+.emptyMessage {
+  text-align: center;
+  color: var(--color-texto);
+  opacity: 0.6;
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  padding: var(--spacing-xl) 0;
+}
+
+/* Import Summary */
+.summary {
+  background-color: var(--color-fondo-card);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  padding: var(--spacing-xl);
+}
+
+.summaryHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-lg);
+}
+
+.summaryIcon {
+  color: var(--color-exito-texto);
+}
+
+.summaryTitle {
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: var(--font-weight-titulo);
+  color: var(--color-texto);
+  margin: 0;
+}
+
+.summaryStats {
+  display: flex;
+  gap: var(--spacing-xl);
+  margin-bottom: var(--spacing-lg);
+}
+
+.statItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.statValue {
+  font-size: 28px;
+  font-weight: var(--font-weight-titulo);
+  color: var(--color-primario);
+}
+
+.statError {
+  color: var(--color-peligro-texto);
+}
+
+.statLabel {
+  font-size: 13px;
+  color: var(--color-texto);
+  opacity: 0.7;
+}
+
+/* Error summary */
+.errorSummary {
+  background-color: rgba(239, 68, 68, 0.04);
+  border-radius: var(--border-radius);
+  padding: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+}
+
+.errorSummaryTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  color: var(--color-peligro-texto);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 600;
+  margin: 0 0 var(--spacing-sm) 0;
+}
+
+.errorList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.errorItem {
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: var(--color-texto);
+}
+
+.errorRow {
+  font-weight: 600;
+  color: var(--color-peligro-texto);
+}
+
+.summaryActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .tableWrapper {
+    margin: 0 calc(-1 * var(--spacing-md));
+    border-radius: 0;
+  }
+
+  .summaryStats {
+    justify-content: center;
+  }
+}

@@ -1,0 +1,154 @@
+/* ChecklistHistory - CSS Module */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.headerIcon {
+  color: var(--color-primario);
+  flex-shrink: 0;
+}
+
+.title {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 600;
+  color: var(--color-texto);
+  margin: 0;
+  flex: 1;
+}
+
+.promedio {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 700;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: var(--border-radius-sm);
+}
+
+/* Table */
+.tableWrapper {
+  overflow-x: auto;
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  background-color: var(--color-fondo-card);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+}
+
+.table thead {
+  background-color: var(--color-fondo);
+}
+
+.headerCell {
+  padding: var(--spacing-sm) var(--spacing-md);
+  text-align: left;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--color-texto-secundario);
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.row {
+  border-bottom: 1px solid var(--color-borde);
+  transition: background-color var(--transition-fast);
+}
+
+.row:hover {
+  background-color: var(--color-superficie-hover);
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.cell {
+  padding: var(--spacing-sm) var(--spacing-md);
+  vertical-align: middle;
+}
+
+.fecha {
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto);
+  font-weight: 500;
+}
+
+.porcentaje {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 2px var(--spacing-sm);
+  border-radius: var(--border-radius-sm);
+  min-width: 48px;
+  text-align: center;
+}
+
+.totalEstudiantes {
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto-secundario);
+}
+
+/* Color classes for percentages */
+.porcentajeAlto {
+  background-color: var(--color-exito-light);
+  color: var(--color-exito-texto);
+}
+
+.porcentajeMedio {
+  background-color: var(--color-alerta-light);
+  color: var(--color-alerta-texto);
+}
+
+.porcentajeBajo {
+  background-color: var(--color-peligro-light);
+  color: var(--color-peligro-texto);
+}
+
+/* Empty state */
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-xl);
+  gap: var(--spacing-sm);
+}
+
+.emptyIcon {
+  color: var(--color-texto-secundario);
+}
+
+.emptyText {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto-secundario);
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .header {
+    flex-wrap: wrap;
+  }
+
+  .promedio {
+    font-size: 12px;
+  }
+
+  .headerCell,
+  .cell {
+    padding: var(--spacing-sm) var(--spacing-sm);
+  }
+}

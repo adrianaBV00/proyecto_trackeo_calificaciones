@@ -1,0 +1,91 @@
+/* ==============================================
+   Responsive - Media Queries
+   Trackeo de Calificaciones PWA
+   Mobile-first approach
+
+   Breakpoints:
+   - Mobile:  390px (base)
+   - Tablet:  768px
+   - Desktop: 1280px
+   ============================================== */
+
+/* ---- Base (mobile 390px+) ---- */
+.container {
+  width: 100%;
+  max-width: 100%;
+  padding-inline: var(--spacing-md);
+  margin-inline: auto;
+}
+
+/* Grids responsive */
+.grid {
+  display: grid;
+  gap: var(--spacing-md);
+  grid-template-columns: 1fr;
+}
+
+/* Ocultar en mobile, mostrar en tablet+ */
+.hide-mobile {
+  display: none;
+}
+
+/* Mostrar solo en mobile */
+.show-mobile {
+  display: block;
+}
+
+/* ---- Tablet (768px+) ---- */
+@media (min-width: 768px) {
+  .container {
+    max-width: 720px;
+    padding-inline: var(--spacing-lg);
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .grid-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .hide-mobile {
+    display: block;
+  }
+
+  .show-mobile {
+    display: none;
+  }
+
+  .hide-tablet {
+    display: none;
+  }
+}
+
+/* ---- Desktop (1280px+) ---- */
+@media (min-width: 1280px) {
+  .container {
+    max-width: 1200px;
+    padding-inline: var(--spacing-xl);
+  }
+
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .grid-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .grid-4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .hide-tablet {
+    display: block;
+  }
+
+  .hide-desktop {
+    display: none;
+  }
+}

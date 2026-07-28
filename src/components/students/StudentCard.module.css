@@ -1,0 +1,119 @@
+/* StudentCard Component - CSS Module */
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  background-color: var(--color-fondo-card);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  padding: var(--spacing-md) var(--spacing-lg);
+  transition: box-shadow var(--transition-base);
+}
+
+.card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.info {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  flex: 1;
+  min-width: 0;
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: var(--color-primario);
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: var(--font-weight-titulo);
+  color: var(--color-texto);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.listNumber {
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: var(--color-primario);
+  font-weight: 500;
+}
+
+.status {
+  flex-shrink: 0;
+}
+
+.badge {
+  display: inline-block;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: 20px;
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.active {
+  background-color: rgba(34, 197, 94, 0.12);
+  color: var(--color-exito-texto);
+}
+
+.inactive {
+  background-color: rgba(239, 68, 68, 0.12);
+  color: var(--color-peligro-texto);
+}
+
+.actions {
+  display: flex;
+  gap: var(--spacing-xs);
+  flex-shrink: 0;
+}
+
+/* Responsive: Stack on mobile */
+@media (max-width: 768px) {
+  .card {
+    flex-wrap: wrap;
+    padding: var(--spacing-md);
+  }
+
+  .info {
+    width: 100%;
+  }
+
+  .status {
+    order: -1;
+    position: absolute;
+    top: var(--spacing-md);
+    right: var(--spacing-md);
+  }
+
+  .card {
+    position: relative;
+  }
+
+  .actions {
+    width: 100%;
+    justify-content: flex-end;
+    margin-top: var(--spacing-xs);
+  }
+}

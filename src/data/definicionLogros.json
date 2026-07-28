@@ -1,0 +1,58 @@
+[
+  {
+    "id": "racha_asistencia_3",
+    "nombre": "Racha de 3 días",
+    "descripcion": "3 días seguidos pasando lista",
+    "icono": "🔥",
+    "tipo": "racha",
+    "meta": 3
+  },
+  {
+    "id": "racha_asistencia_5",
+    "nombre": "Racha de 5 días",
+    "descripcion": "5 días seguidos pasando lista",
+    "icono": "⚡",
+    "tipo": "racha",
+    "meta": 5
+  },
+  {
+    "id": "racha_asistencia_10",
+    "nombre": "Racha de 10 días",
+    "descripcion": "10 días seguidos pasando lista",
+    "icono": "🏆",
+    "tipo": "racha",
+    "meta": 10
+  },
+  {
+    "id": "primera_calificacion",
+    "nombre": "Primera calificación",
+    "descripcion": "Primera calificación registrada",
+    "icono": "⭐",
+    "tipo": "hito",
+    "meta": 1
+  },
+  {
+    "id": "evaluaciones_semana",
+    "nombre": "Semana completa",
+    "descripcion": "Todas las evaluaciones calificadas en una semana",
+    "icono": "✅",
+    "tipo": "hito",
+    "meta": 1
+  },
+  {
+    "id": "primer_reporte",
+    "nombre": "Primer reporte",
+    "descripcion": "Primer reporte enviado a padres",
+    "icono": "📨",
+    "tipo": "hito",
+    "meta": 1
+  },
+  {
+    "id": "uso_continuo_7",
+    "nombre": "7 días activo",
+    "descripcion": "7 días usando la app",
+    "icono": "📅",
+    "tipo": "racha",
+    "meta": 7
+  }
+]

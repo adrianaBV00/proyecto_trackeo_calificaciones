@@ -1,0 +1,292 @@
+/* PlaneacionEventForm.module.css */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md, 16px);
+}
+
+/* ─── Banner informativo ────────────────────────────────────────────────────── */
+.prefilledInfo {
+  display: flex;
+  gap: var(--spacing-md, 16px);
+  padding: var(--spacing-md, 16px);
+  background: rgba(27, 58, 92, 0.05);
+  border-radius: var(--border-radius, 12px);
+  border: 1px solid var(--color-borde, #E2E8F0);
+}
+
+.prefilledItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.prefilledLabel {
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-texto-secundario, #5A6A7E);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.prefilledValue {
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-primario, #1B3A5C);
+  text-transform: capitalize;
+}
+
+/* ─── Generic field group ───────────────────────────────────────────────────── */
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fieldLabel {
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-texto, #1A2332);
+}
+
+.optional {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--color-texto-secundario, #5A6A7E);
+}
+
+.helperText {
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 12px;
+  color: var(--color-texto-secundario, #5A6A7E);
+  line-height: 1.4;
+}
+
+.configLink {
+  color: var(--color-primario, #1B3A5C);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ─── Área chips ────────────────────────────────────────────────────────────── */
+.areaChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.areaChip {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 16px;
+  min-height: 36px;
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-texto-secundario, #5A6A7E);
+  background: var(--color-fondo, #F8F9FC);
+  border: 1.5px solid var(--color-borde, #E2E8F0);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: color 150ms ease, background 150ms ease, border-color 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.areaChip:hover {
+  border-color: var(--color-primario, #1B3A5C);
+  color: var(--color-primario, #1B3A5C);
+  background: rgba(27, 58, 92, 0.04);
+}
+
+.areaChipActive {
+  background: var(--color-primario, #1B3A5C);
+  border-color: var(--color-primario, #1B3A5C);
+  color: #fff;
+  font-weight: 600;
+}
+
+.areaChipActive:hover {
+  background: var(--color-primario-hover, #143049);
+  border-color: var(--color-primario-hover, #143049);
+  color: #fff;
+}
+
+/* ─── Concepto input ────────────────────────────────────────────────────────── */
+.conceptoInput {
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 15px;
+  padding: 10px 14px;
+  border: 1.5px dashed var(--color-acento, #F5A623);
+  border-radius: 12px;
+  color: var(--color-texto, #1A2332);
+  background: rgba(245, 166, 35, 0.03);
+  min-height: 44px;
+  transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+}
+
+.conceptoInput:focus {
+  outline: none;
+  border-color: var(--color-acento, #F5A623);
+  background: rgba(245, 166, 35, 0.07);
+  box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.12);
+}
+
+.conceptoInput::placeholder {
+  color: var(--color-texto-secundario, #5A6A7E);
+  opacity: 0.7;
+}
+
+/* Chips de sugerencias de concepto */
+.conceptoChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.conceptoChip {
+  padding: 4px 12px;
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-acento-interactivo, #B45309);
+  background: rgba(245, 166, 35, 0.10);
+  border: 1px solid rgba(245, 166, 35, 0.30);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.conceptoChip:hover {
+  background: rgba(245, 166, 35, 0.20);
+  border-color: var(--color-acento, #F5A623);
+}
+
+.conceptoChipActive {
+  background: var(--color-acento, #F5A623);
+  border-color: var(--color-acento, #F5A623);
+  color: var(--color-primario, #1B3A5C);
+  font-weight: 600;
+}
+
+/* ─── Textarea ──────────────────────────────────────────────────────────────── */
+.textarea {
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 15px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--color-borde, #E2E8F0);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--color-texto, #1A2332);
+  resize: vertical;
+  min-height: 72px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.textarea:focus {
+  outline: none;
+  border-color: var(--color-primario, #1B3A5C);
+  box-shadow: 0 0 0 3px rgba(27, 58, 92, 0.1);
+}
+
+/* ─── Bridge banner ─────────────────────────────────────────────────────────── */
+.bridgeBanner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  background: rgba(245, 166, 35, 0.07);
+  border: 1.5px solid rgba(245, 166, 35, 0.35);
+  border-radius: 12px;
+}
+
+.bridgeBannerIcon {
+  color: var(--color-acento-interactivo, #B45309);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.bridgeBannerText {
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 13px;
+  color: var(--color-texto, #1A2332);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* ─── Bridge checkbox ───────────────────────────────────────────────────────── */
+.checkboxRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  background: rgba(27, 58, 92, 0.03);
+  border: 1.5px solid var(--color-borde, #E2E8F0);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+
+.checkboxRow:hover {
+  background: rgba(27, 58, 92, 0.06);
+  border-color: var(--color-primario, #1B3A5C);
+}
+
+.checkboxRowActive {
+  background: rgba(27, 58, 92, 0.06);
+  border-color: var(--color-primario, #1B3A5C);
+}
+
+.checkbox {
+  margin-top: 2px;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  accent-color: var(--color-primario, #1B3A5C);
+  cursor: pointer;
+}
+
+.checkboxLabel {
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 14px;
+  color: var(--color-texto, #1A2332);
+  line-height: 1.4;
+}
+
+.checkboxLabelBold {
+  font-weight: 600;
+  color: var(--color-primario, #1B3A5C);
+}
+
+.bridgeHint {
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 12px;
+  color: var(--color-texto-secundario, #5A6A7E);
+  line-height: 1.5;
+  padding: 0 4px;
+  margin-top: -8px;
+}
+
+/* ─── Actions ───────────────────────────────────────────────────────────────── */
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-sm, 8px);
+  padding-top: var(--spacing-sm, 8px);
+  border-top: 1px solid var(--color-borde, #E2E8F0);
+  margin-top: 4px;
+}
+
+/* ─── Responsive ────────────────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+  .prefilledInfo {
+    flex-direction: column;
+    gap: var(--spacing-sm, 8px);
+  }
+}

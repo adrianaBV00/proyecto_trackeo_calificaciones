@@ -1,0 +1,91 @@
+/* BimestreSelector - Selector de bimestre 1-5 con tabs de botones */
+
+.container {
+  display: flex;
+  gap: var(--spacing-xs);
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: var(--min-touch-target);
+  padding: 6px 16px;
+  border: 2px solid var(--color-borde);
+  border-radius: var(--border-radius);
+  background: #fff;
+  color: var(--color-texto-secundario);
+  font-family: var(--font-family);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  min-width: 72px;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--color-primario);
+  color: var(--color-primario);
+  background: rgba(27, 58, 92, 0.04);
+}
+
+.btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(27, 58, 92, 0.2);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Estado activo */
+.btnActivo {
+  background: var(--color-primario);
+  border-color: var(--color-primario);
+  color: #fff;
+  box-shadow: var(--shadow);
+}
+
+.btnActivo:hover:not(:disabled) {
+  background: var(--color-primario);
+  color: #fff;
+  opacity: 0.9;
+}
+
+/* Número grande */
+.bimestreNumero {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Etiqueta pequeña */
+.bimestreLabel {
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.8;
+}
+
+@media (max-width: 768px) {
+  .container {
+    gap: 4px;
+  }
+
+  .btn {
+    min-width: 60px;
+    padding: 6px 10px;
+    flex: 1;
+  }
+
+  .bimestreNumero {
+    font-size: 16px;
+  }
+
+  .bimestreLabel {
+    font-size: 9px;
+  }
+}

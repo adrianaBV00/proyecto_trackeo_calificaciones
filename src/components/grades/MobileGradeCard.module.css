@@ -1,0 +1,166 @@
+/* MobileGradeCard - CSS Module */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  background: var(--color-fondo-card);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.listNumber {
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--color-primario);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.studentName {
+  font-family: var(--font-family);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-texto);
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gradeSection {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.gradeInput {
+  font-family: var(--font-family);
+  font-size: 18px;
+  font-weight: 700;
+  width: 64px;
+  height: var(--min-touch-target);
+  text-align: center;
+  border: 2px solid var(--color-borde, #E2E8F0);
+  border-radius: var(--border-radius-sm);
+  background: var(--color-fondo-card);
+  color: var(--color-texto);
+  transition: border-color var(--transition-fast);
+}
+
+.gradeInput:focus {
+  outline: none;
+  border-color: var(--color-primario);
+}
+
+.gradeInput::-webkit-inner-spin-button,
+.gradeInput::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.gradeInput[type='number'] {
+  -moz-appearance: textfield;
+}
+
+.gradeLabel {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-texto-secundario);
+}
+
+.semaforoDot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast);
+}
+
+.semaforoVerde {
+  background: var(--color-exito);
+}
+
+.semaforoAmarillo {
+  background: var(--color-alerta);
+}
+
+.semaforoRojo {
+  background: var(--color-peligro);
+}
+
+.semaforoNeutral {
+  background: var(--color-borde, #E2E8F0);
+}
+
+.feedbackSection {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.feedbackLabel {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-texto);
+}
+
+.feedbackTextarea {
+  font-family: var(--font-family);
+  font-size: 14px;
+  color: var(--color-texto);
+  background: var(--color-fondo-card);
+  border: 2px solid var(--color-borde, #E2E8F0);
+  border-radius: var(--border-radius-sm);
+  padding: var(--spacing-sm);
+  resize: vertical;
+  min-height: 80px;
+  transition: border-color var(--transition-fast);
+}
+
+.feedbackTextarea:focus {
+  outline: none;
+  border-color: var(--color-primario);
+}
+
+.charCounter {
+  font-family: var(--font-family);
+  font-size: 11px;
+  color: var(--color-texto-secundario);
+  text-align: right;
+}
+
+.charCounterLimit {
+  color: var(--color-peligro);
+}
+
+.evidenceSection {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.evidenceLabel {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-texto);
+}

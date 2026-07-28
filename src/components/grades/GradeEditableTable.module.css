@@ -1,0 +1,356 @@
+/* GradeEditableTable Component - CSS Module */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.title {
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: var(--font-weight-titulo);
+  color: var(--color-primario);
+  margin: 0;
+}
+
+.subtitle {
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: var(--color-texto);
+  opacity: 0.7;
+  margin: 0;
+}
+
+/* Table */
+.tableWrapper {
+  overflow-x: auto;
+  border-radius: var(--border-radius);
+  border: 1px solid rgba(30, 58, 95, 0.1);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+}
+
+.th {
+  padding: var(--spacing-sm) var(--spacing-md);
+  text-align: left;
+  font-weight: var(--font-weight-titulo);
+  font-size: 13px;
+  color: var(--color-primario);
+  background-color: var(--color-fondo);
+  border-bottom: 2px solid rgba(30, 58, 95, 0.1);
+}
+
+.thActions {
+  padding: var(--spacing-sm) var(--spacing-md);
+  text-align: center;
+  font-weight: var(--font-weight-titulo);
+  font-size: 13px;
+  color: var(--color-primario);
+  background-color: var(--color-fondo);
+  border-bottom: 2px solid rgba(30, 58, 95, 0.1);
+  width: 60px;
+}
+
+.tr {
+  transition: background-color var(--transition-fast);
+}
+
+.tr:hover {
+  background-color: rgba(255, 251, 240, 0.5);
+}
+
+.invalidRow {
+  background-color: rgba(245, 158, 11, 0.05);
+}
+
+.unmatchedRow {
+  background-color: rgba(245, 158, 11, 0.03);
+}
+
+.td {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-bottom: 1px solid rgba(30, 58, 95, 0.05);
+  vertical-align: middle;
+}
+
+.tdActions {
+  padding: var(--spacing-sm);
+  border-bottom: 1px solid rgba(30, 58, 95, 0.05);
+  text-align: center;
+  vertical-align: middle;
+}
+
+/* Student name cells */
+.matchedName {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto);
+}
+
+.unmatchedCell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.extractedName {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-alerta-texto);
+  font-style: italic;
+}
+
+.dropdownContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dropdownLabel {
+  font-family: var(--font-family);
+  font-size: 11px;
+  color: var(--color-texto);
+  opacity: 0.6;
+}
+
+.dropdown {
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border: 1px solid rgba(30, 58, 95, 0.2);
+  border-radius: var(--border-radius);
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: var(--color-texto);
+  background-color: #ffffff;
+  cursor: pointer;
+  appearance: auto;
+}
+
+.dropdown:focus-visible {
+  outline: 3px solid var(--color-acento);
+  outline-offset: 2px;
+}
+
+.nameInput {
+  width: 100%;
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border: 1px dashed var(--color-alerta);
+  border-radius: var(--border-radius);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto);
+  background-color: rgba(245, 158, 11, 0.03);
+}
+
+.nameInput::placeholder {
+  color: var(--color-alerta-texto);
+  opacity: 0.7;
+  font-style: italic;
+}
+
+.nameInput:focus-visible {
+  outline: 3px solid var(--color-acento);
+  outline-offset: 2px;
+  border-color: var(--color-primario);
+}
+
+/* Grade cells */
+.gradeCell {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.gradeInput {
+  width: 70px;
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border: 1px solid rgba(30, 58, 95, 0.2);
+  border-radius: var(--border-radius);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto);
+  text-align: center;
+  background-color: #ffffff;
+}
+
+.gradeInput::placeholder {
+  color: var(--color-alerta-texto);
+  opacity: 0.7;
+  font-style: italic;
+  font-size: 12px;
+}
+
+.gradeInput:focus-visible {
+  outline: 3px solid var(--color-acento);
+  outline-offset: 2px;
+  border-color: var(--color-primario);
+}
+
+.invalidInput {
+  border-color: var(--color-alerta-texto);
+  background-color: rgba(245, 158, 11, 0.05);
+}
+
+.invalidCell {
+  position: relative;
+}
+
+.warningIcon {
+  color: var(--color-alerta-texto);
+  flex-shrink: 0;
+}
+
+/* Actions */
+.removeButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--min-touch-target);
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-xs);
+  background: none;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--color-peligro);
+  transition: background-color var(--transition-fast);
+}
+
+.removeButton:hover {
+  background-color: rgba(239, 68, 68, 0.1);
+}
+
+.removeButton:focus-visible {
+  outline: 3px solid var(--color-acento);
+  outline-offset: 2px;
+}
+
+/* Warning message */
+.warningMessage {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background-color: rgba(245, 158, 11, 0.08);
+  border-radius: var(--border-radius);
+  border: 1px solid var(--color-alerta);
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: var(--color-alerta-texto);
+  margin: 0;
+}
+
+/* Button group */
+.buttonGroup {
+  display: flex;
+  gap: var(--spacing-md);
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.cancelButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--min-touch-target);
+  min-width: var(--min-touch-target);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background-color: transparent;
+  color: var(--color-primario);
+  border: 2px solid var(--color-primario);
+  border-radius: var(--border-radius);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.cancelButton:hover {
+  background-color: var(--color-primario);
+  color: #ffffff;
+}
+
+.cancelButton:focus-visible {
+  outline: 3px solid var(--color-acento);
+  outline-offset: 2px;
+}
+
+.confirmButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  min-height: var(--min-touch-target);
+  min-width: var(--min-touch-target);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background-color: var(--color-exito-fondo);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--border-radius);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.confirmButton:hover:not(:disabled) {
+  background-color: #166534;
+}
+
+.confirmButton:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.confirmButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.confirmButton:focus-visible {
+  outline: 3px solid var(--color-acento);
+  outline-offset: 2px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .tableWrapper {
+    margin: 0 calc(var(--spacing-sm) * -1);
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+
+  .th,
+  .td {
+    padding: var(--spacing-xs) var(--spacing-sm);
+  }
+
+  .gradeInput {
+    width: 60px;
+  }
+
+  .buttonGroup {
+    flex-direction: column;
+  }
+
+  .cancelButton,
+  .confirmButton {
+    width: 100%;
+  }
+}

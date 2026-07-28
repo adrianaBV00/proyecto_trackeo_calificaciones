@@ -1,0 +1,103 @@
+/* LogrosWidget - Indicador discreto de logros y rachas */
+
+.widget {
+  background: var(--color-fondo, #F8F9FC);
+  border: 1px solid var(--color-borde, #E2E8F0);
+  border-radius: var(--border-radius, 12px);
+  padding: var(--spacing-md, 16px);
+  box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.04));
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs, 8px);
+  margin-bottom: var(--spacing-sm, 12px);
+}
+
+.icon {
+  color: var(--color-acento, #F5A623);
+}
+
+.title {
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: var(--font-size-cuerpo, 15px);
+  font-weight: 600;
+  color: var(--color-texto, #1A2332);
+  margin: 0;
+  flex: 1;
+}
+
+.rachaBadge {
+  font-size: 13px;
+  font-weight: 600;
+  background: linear-gradient(135deg, #FFF3E0, #FFE0B2);
+  color: #E65100;
+  padding: 4px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.logrosGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs, 8px);
+}
+
+.logroItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  transition: opacity var(--transition-fast, 0.15s ease), transform var(--transition-fast, 0.15s ease);
+}
+
+.completado {
+  background: #E8F5E9;
+  color: #2E7D32;
+  font-weight: 500;
+}
+
+.pendiente {
+  background: var(--color-fondo, #F8F9FC);
+  border: 1px dashed var(--color-borde, #E2E8F0);
+  color: var(--color-texto-secundario, #5A6A7E);
+  opacity: 0.6;
+}
+
+.logroIcono {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.logroNombre {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 120px;
+}
+
+.resumen {
+  margin: var(--spacing-sm, 12px) 0 0;
+  font-size: 12px;
+  color: var(--color-texto-secundario, #5A6A7E);
+  text-align: right;
+}
+
+@media (max-width: 768px) {
+  .logrosGrid {
+    gap: 6px;
+  }
+
+  .logroItem {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  .logroNombre {
+    max-width: 90px;
+  }
+}

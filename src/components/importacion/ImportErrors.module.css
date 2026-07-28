@@ -1,0 +1,133 @@
+/* ImportErrors - Resumen de errores de importación */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg);
+  background: var(--color-peligro-light);
+  border-radius: var(--border-radius);
+  border: 1px solid var(--color-peligro);
+  border-left: 4px solid var(--color-peligro);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.headerIcon {
+  color: var(--color-peligro);
+  flex-shrink: 0;
+}
+
+.title {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 600;
+  color: var(--color-peligro-texto);
+  margin: 0;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.sectionTitle {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-peligro-texto);
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.sectionTitleDup {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-alerta-texto);
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.errorList,
+.duplicateList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.errorItem {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  background: rgba(220, 38, 38, 0.06);
+  border-radius: var(--border-radius-sm);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+}
+
+.duplicateItem {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  background: rgba(233, 154, 30, 0.1);
+  border-radius: var(--border-radius-sm);
+  border-left: 3px solid var(--color-alerta);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+}
+
+.errorFila {
+  font-weight: 600;
+  color: var(--color-peligro-texto);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.duplicateItem .errorFila {
+  color: var(--color-alerta-texto);
+}
+
+.errorCausa {
+  color: var(--color-texto);
+}
+
+.duplicateInfo {
+  color: var(--color-texto);
+}
+
+.helpText {
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: var(--color-texto-secundario);
+  margin: 0;
+  padding-top: var(--spacing-xs);
+  border-top: 1px solid rgba(220, 38, 38, 0.15);
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: var(--spacing-md);
+  }
+
+  .errorItem,
+  .duplicateItem {
+    flex-direction: column;
+    gap: 2px;
+  }
+}

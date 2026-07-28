@@ -1,0 +1,224 @@
+/* ReporteBatchList - CSS Module */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg);
+  background-color: var(--color-fondo-card);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+}
+
+.emptyMessage {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto-secundario);
+  text-align: center;
+  padding: var(--spacing-xl);
+  margin: 0;
+}
+
+/* Header */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: var(--spacing-sm);
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.headerInfo {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  color: var(--color-primario);
+}
+
+.headerTitle {
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: 600;
+  color: var(--color-primario);
+  margin: 0;
+}
+
+.selectionCount {
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: var(--color-texto-secundario);
+}
+
+/* Actions */
+.actions {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.actionBtn {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-primario);
+  background: none;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--border-radius-sm);
+  padding: var(--spacing-xs) var(--spacing-md);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+  min-height: var(--min-touch-target);
+  display: flex;
+  align-items: center;
+}
+
+.actionBtn:hover:not(:disabled) {
+  background-color: var(--color-superficie-hover);
+  border-color: var(--color-borde-hover);
+}
+
+.actionBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* List */
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.listItem {
+  border-radius: var(--border-radius-sm);
+  transition: background-color var(--transition-fast);
+}
+
+.listItem:hover {
+  background-color: var(--color-superficie-hover);
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  cursor: pointer;
+  min-height: var(--min-touch-target);
+}
+
+.checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primario);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.studentIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-texto-secundario);
+  flex-shrink: 0;
+}
+
+.studentName {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto);
+}
+
+/* Progress */
+.progressSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-md);
+  background-color: rgba(27, 58, 92, 0.04);
+  border-radius: var(--border-radius-sm);
+}
+
+.progressLabel {
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: var(--color-texto-secundario);
+  margin: 0;
+}
+
+.progressBar {
+  width: 100%;
+  height: 6px;
+  background-color: var(--color-borde);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background-color: var(--color-primario);
+  border-radius: 3px;
+  transition: width var(--transition-base);
+}
+
+.progressPercent {
+  font-family: var(--font-family);
+  font-size: 12px;
+  color: var(--color-primario);
+  font-weight: 600;
+  text-align: right;
+}
+
+/* Generate button */
+.generateBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 600;
+  color: #ffffff;
+  background-color: var(--color-primario);
+  border: none;
+  border-radius: var(--border-radius);
+  padding: var(--spacing-md) var(--spacing-lg);
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+  min-height: var(--min-touch-target);
+  width: 100%;
+}
+
+.generateBtn:hover:not(:disabled) {
+  background-color: var(--color-primario-hover);
+}
+
+.generateBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .container {
+    padding: var(--spacing-md);
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-xs);
+  }
+
+  .actions {
+    flex-wrap: wrap;
+  }
+
+  .list {
+    max-height: 280px;
+  }
+}

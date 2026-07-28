@@ -1,0 +1,19 @@
+/* ConfirmDialog Component - CSS Module */
+
+.body {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto);
+  line-height: var(--line-height-base);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+}
+
+.dangerTitle {
+  color: var(--color-peligro-texto);
+}

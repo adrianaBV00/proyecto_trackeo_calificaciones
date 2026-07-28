@@ -1,0 +1,183 @@
+/* AttendanceGrid - Cuadrícula de pase de lista express */
+/* Sin scroll, hasta 60 alumnos en una sola pantalla */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--spacing-sm);
+  width: 100%;
+  max-height: calc(100vh - 200px);
+  padding: var(--spacing-sm);
+}
+
+/* Grupos grandes (>40): celdas más compactas */
+.gridGrande {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 4px;
+}
+
+.celda {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: var(--spacing-sm);
+  border-radius: var(--border-radius-sm);
+  border: 2px solid var(--color-borde);
+  background-color: var(--color-fondo-card);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+/* Estados de la celda - fondo sutil según estado */
+.celda.presente {
+  border-color: #16A34A;
+  background-color: rgba(22, 163, 74, 0.06);
+}
+
+.celda.ausente {
+  border-color: #DC2626;
+  background-color: rgba(220, 38, 38, 0.06);
+}
+
+.celda.retardo {
+  border-color: #E99A1E;
+  background-color: rgba(233, 154, 30, 0.06);
+}
+
+.nombre {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-texto);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  line-height: 1.3;
+}
+
+.gridGrande .nombre {
+  font-size: 11px;
+}
+
+.botones {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.botonEstado {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  border: 2px solid var(--color-borde);
+  border-radius: var(--border-radius-sm);
+  background-color: transparent;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  outline: none;
+  padding: 0;
+}
+
+/* Grupos grandes: mantener target mínimo de 44px */
+.gridGrande .botonEstado {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.botonEstado:focus-visible {
+  box-shadow: 0 0 0 3px rgba(27, 58, 92, 0.2);
+}
+
+/* Botón Presente */
+.botonPresente {
+  color: #16A34A;
+}
+
+.botonPresente:hover:not(.activo) {
+  border-color: #16A34A;
+  background-color: rgba(22, 163, 74, 0.1);
+}
+
+.botonPresente.activo {
+  background-color: #16A34A;
+  border-color: #16A34A;
+  color: #FFFFFF;
+}
+
+/* Botón Ausente */
+.botonAusente {
+  color: #DC2626;
+}
+
+.botonAusente:hover:not(.activo) {
+  border-color: #DC2626;
+  background-color: rgba(220, 38, 38, 0.1);
+}
+
+.botonAusente.activo {
+  background-color: #DC2626;
+  border-color: #DC2626;
+  color: #FFFFFF;
+}
+
+/* Botón Retardo */
+.botonRetardo {
+  color: #E99A1E;
+}
+
+.botonRetardo:hover:not(.activo) {
+  border-color: #E99A1E;
+  background-color: rgba(233, 154, 30, 0.1);
+}
+
+.botonRetardo.activo {
+  background-color: #E99A1E;
+  border-color: #E99A1E;
+  color: #FFFFFF;
+}
+
+/* Responsive: viewport pequeño usa menos columnas */
+@media (max-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 4px;
+    padding: var(--spacing-xs);
+  }
+
+  .gridGrande {
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  }
+
+  .celda {
+    padding: 4px;
+  }
+
+  .nombre {
+    font-size: 11px;
+  }
+
+  .botonEstado {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* Pantallas muy pequeñas: mantener usabilidad */
+@media (max-width: 390px) {
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  }
+
+  .botonEstado {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .botones {
+    gap: 2px;
+  }
+}

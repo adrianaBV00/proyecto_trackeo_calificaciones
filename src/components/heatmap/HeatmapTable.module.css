@@ -1,0 +1,197 @@
+/* HeatmapTable - Tabla matricial del mapa de calor con scroll horizontal */
+
+.wrapper {
+  width: 100%;
+  background: #fff;
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--color-borde);
+  overflow: hidden;
+}
+
+.scrollContainer {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 500px;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Barra de scroll personalizada */
+.scrollContainer::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+.scrollContainer::-webkit-scrollbar-track {
+  background: var(--color-fondo);
+}
+
+.scrollContainer::-webkit-scrollbar-thumb {
+  background: var(--color-borde);
+  border-radius: 3px;
+}
+
+.scrollContainer::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+.table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  min-width: max-content;
+}
+
+/* Encabezado sticky */
+.th {
+  position: sticky;
+  top: 0;
+  background: var(--color-primario);
+  color: #fff;
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 600;
+  padding: var(--spacing-sm) var(--spacing-sm);
+  text-align: center;
+  white-space: nowrap;
+  z-index: 2;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.15);
+}
+
+/* Celda de esquina (sticky en top y left) */
+.cornerCell {
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  text-align: left;
+  min-width: 140px;
+  background: var(--color-primario);
+}
+
+.cornerLabel {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.conceptoLabel {
+  display: block;
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Celdas de datos */
+.td {
+  padding: 4px;
+  text-align: center;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+/* Primera columna (alumno) sticky */
+.alumnoCell {
+  position: sticky;
+  left: 0;
+  background: #fff;
+  z-index: 1;
+  text-align: left;
+  padding: var(--spacing-sm) var(--spacing-md);
+  min-width: 140px;
+  max-width: 180px;
+  border-right: 2px solid var(--color-borde);
+}
+
+.alumnoNombre {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-texto);
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 160px;
+}
+
+/* Fila */
+.row {
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.row:hover {
+  background-color: rgba(27, 58, 92, 0.04);
+}
+
+.row:hover .alumnoCell {
+  background-color: rgba(27, 58, 92, 0.04);
+}
+
+/* Fila seleccionada */
+.rowSelected {
+  background-color: rgba(27, 58, 92, 0.08);
+}
+
+.rowSelected .alumnoCell {
+  background-color: rgba(27, 58, 92, 0.08);
+  border-left: 3px solid var(--color-primario);
+}
+
+.rowSelected .alumnoNombre {
+  color: var(--color-primario);
+  font-weight: 600;
+}
+
+/* Estado vacío */
+.emptyState {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-lg);
+  background: #fff;
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--color-borde);
+  min-height: 120px;
+}
+
+.emptyText {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto-secundario);
+  text-align: center;
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .scrollContainer {
+    max-height: 400px;
+  }
+
+  .cornerCell {
+    min-width: 110px;
+  }
+
+  .alumnoCell {
+    min-width: 110px;
+    max-width: 130px;
+    padding: var(--spacing-xs) var(--spacing-sm);
+  }
+
+  .alumnoNombre {
+    font-size: 12px;
+    max-width: 110px;
+  }
+
+  .th {
+    font-size: 11px;
+    padding: var(--spacing-xs) var(--spacing-sm);
+  }
+
+  .td {
+    padding: 3px;
+  }
+}

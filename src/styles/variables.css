@@ -1,0 +1,81 @@
+/* ==============================================
+   Design Tokens - Variables CSS
+   Trackeo de Calificaciones PWA
+   
+   Paleta refinada: azul profundo académico como base,
+   acentos cálidos dorados, superficies limpias.
+   Inspiración: confianza + calidez educativa.
+   ============================================== */
+
+:root {
+  /* ===== Colores Base ===== */
+  --color-fondo: #F8F9FC;
+  --color-fondo-card: #FFFFFF;
+  --color-fondo-elevado: #FFFFFF;
+  --color-primario: #1B3A5C;
+  --color-primario-light: #2B5080;
+  --color-primario-hover: #143049;
+  --color-acento: #F5A623;
+  --color-acento-light: #FFF1D6;
+  --color-acento-hover: #E09000;
+  --color-texto: #1A2332;
+  --color-texto-secundario: #5A6A7E;
+  --color-borde: #E2E8F0;
+  --color-borde-hover: #CBD5E1;
+
+  /* ===== Estados semánticos ===== */
+  --color-exito: #16A34A;
+  --color-exito-light: #ECFDF5;
+  --color-exito-texto: #166534;
+  --color-exito-fondo: #16A34A;
+
+  --color-alerta: #E99A1E;
+  --color-alerta-light: #FFFBEB;
+  --color-alerta-texto: #854D0E;
+  --color-alerta-fondo: #E99A1E;
+
+  --color-peligro: #DC2626;
+  --color-peligro-light: #FEF2F2;
+  --color-peligro-texto: #991B1B;
+
+  /* Variante interactiva para iconos/etiquetas que necesitan contraste sobre fondo claro */
+  --color-acento-interactivo: #B45309;
+
+  /* ===== Superficies ===== */
+  --color-superficie-hover: rgba(27, 58, 92, 0.04);
+  --color-superficie-activa: rgba(27, 58, 92, 0.08);
+  --color-superficie-seleccionada: rgba(27, 58, 92, 0.1);
+
+  /* ===== Tipografía ===== */
+  --font-family: 'Poppins', sans-serif;
+  --font-size-titulo: clamp(16px, 1.5vw + 12px, 22px);
+  --font-weight-titulo: 700;
+  --font-size-cuerpo: clamp(14px, 0.5vw + 13px, 16px);
+  --font-weight-cuerpo: 400;
+  --line-height-base: 1.5;
+  --line-height-titulo: 1.3;
+
+  /* ===== Espaciado ===== */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+
+  /* ===== UI ===== */
+  --border-radius: 12px;
+  --border-radius-sm: 8px;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.07);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.09);
+  --min-touch-target: 44px;
+
+  /* ===== Breakpoints (referencia) ===== */
+  --bp-mobile: 390px;
+  --bp-tablet: 768px;
+  --bp-desktop: 1280px;
+
+  /* ===== Transiciones ===== */
+  --transition-fast: 150ms ease;
+  --transition-base: 250ms ease;
+}

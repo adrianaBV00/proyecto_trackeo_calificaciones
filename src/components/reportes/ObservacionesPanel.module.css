@@ -1,0 +1,86 @@
+/* ObservacionesPanel - CSS Module */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-lg);
+  background-color: var(--color-fondo-card);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+}
+
+.titulo {
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: 600;
+  color: var(--color-primario);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.tituloIcon {
+  display: flex;
+  align-items: center;
+  color: var(--color-acento);
+}
+
+.textarea {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto);
+  padding: var(--spacing-md);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--border-radius-sm);
+  resize: vertical;
+  min-height: 100px;
+  max-height: 200px;
+  outline: none;
+  transition: border-color var(--transition-fast, 0.2s ease);
+}
+
+.textarea:focus {
+  border-color: var(--color-primario);
+}
+
+.textarea::placeholder {
+  color: var(--color-texto-secundario);
+  opacity: 0.7;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.charCount {
+  font-family: var(--font-family);
+  font-size: 12px;
+  color: var(--color-texto-secundario);
+}
+
+.charCountWarning {
+  color: var(--color-peligro);
+}
+
+.savedIndicator {
+  font-family: var(--font-family);
+  font-size: 12px;
+  color: var(--color-exito);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+@media (max-width: 768px) {
+  .panel {
+    padding: var(--spacing-md);
+  }
+
+  .textarea {
+    min-height: 80px;
+  }
+}

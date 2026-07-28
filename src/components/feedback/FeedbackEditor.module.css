@@ -1,0 +1,58 @@
+/* FeedbackEditor - CSS Module */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 600;
+  color: var(--color-texto);
+}
+
+.textarea {
+  width: 100%;
+  min-height: 150px;
+  padding: var(--spacing-md);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto);
+  background: var(--color-fondo-card);
+  border: 2px solid rgba(30, 58, 95, 0.15);
+  border-radius: var(--border-radius);
+  resize: vertical;
+  transition: border-color var(--transition-fast);
+  line-height: var(--line-height-base);
+  box-sizing: border-box;
+}
+
+.textarea:focus {
+  outline: none;
+  border-color: var(--color-primario);
+  box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.1);
+}
+
+.textarea::placeholder {
+  color: var(--color-texto);
+  opacity: 0.4;
+}
+
+.charCount {
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: var(--color-texto);
+  opacity: 0.6;
+  text-align: right;
+}
+
+.charCountWarning {
+  color: var(--color-alerta-texto);
+  opacity: 1;
+  font-weight: 600;
+}

@@ -1,0 +1,137 @@
+/* FileUploader - Carga de archivos CSV/PDF con drag & drop */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-xl) var(--spacing-lg);
+  border: 2px dashed var(--color-borde);
+  border-radius: var(--border-radius);
+  background: var(--color-fondo);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+  min-height: 160px;
+  text-align: center;
+}
+
+.dropzone:hover {
+  border-color: var(--color-primario);
+  background: var(--color-superficie-hover);
+}
+
+.dropzone:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+.dropzoneDragOver {
+  border-color: var(--color-primario);
+  background: var(--color-superficie-activa);
+  border-style: solid;
+}
+
+.dropzoneError {
+  border-color: var(--color-peligro);
+}
+
+.dropzoneDisabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.dropzoneHasFile {
+  border-color: var(--color-exito);
+  background: var(--color-exito-light);
+  border-style: solid;
+}
+
+.dropzoneHasFile:hover {
+  border-color: var(--color-exito);
+  background: var(--color-exito-light);
+}
+
+.hiddenInput {
+  display: none;
+}
+
+.iconWrapper {
+  color: var(--color-primario);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dropzoneHasFile .iconWrapper {
+  color: var(--color-exito);
+}
+
+.instructions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.instructionsPrimary {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 500;
+  color: var(--color-texto);
+  margin: 0;
+}
+
+.instructionsSecondary {
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: var(--color-texto-secundario);
+  margin: 0;
+}
+
+.fileInfo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  align-items: center;
+}
+
+.fileName {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 600;
+  color: var(--color-texto);
+  word-break: break-all;
+}
+
+.fileSize {
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: var(--color-texto-secundario);
+}
+
+.errorMessage {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-peligro-light);
+  border-radius: var(--border-radius-sm);
+  color: var(--color-peligro-texto);
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .dropzone {
+    padding: var(--spacing-lg) var(--spacing-md);
+    min-height: 140px;
+  }
+}

@@ -1,0 +1,295 @@
+/* ─── ReportesScreen ─────────────────────────────────────────────────────────── */
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px;
+  background-color: #F8F9FC;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+
+/* ─── Cabecera ──────────────────────────────────────────────────────────────── */
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.title {
+  font-family: 'Poppins', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #1B3A5C;
+  margin: 0;
+}
+
+.subtitle {
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  color: #5A6A7E;
+  margin: 0;
+}
+
+/* ─── Selectores ────────────────────────────────────────────────────────────── */
+
+.selectors {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.selectorRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-end;
+}
+
+.selectorGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.selectorLabel {
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1A2332;
+}
+
+.select {
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  color: #1A2332;
+  background: #F8F9FC;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  min-width: 200px;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+  outline: none;
+}
+
+.select:focus {
+  border-color: #1B3A5C;
+}
+
+.select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ─── Acciones (botón PDF + deep-link) ──────────────────────────────────────── */
+
+.toggleSection {
+  display: flex;
+  align-items: center;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 16px;
+}
+
+.deepLink {
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #1B3A5C;
+  text-decoration: none;
+  border: 1.5px solid #1B3A5C;
+  border-radius: 10px;
+  padding: 8px 16px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.deepLink:hover {
+  background-color: #1B3A5C;
+  color: #ffffff;
+}
+
+.deepLink:focus-visible {
+  outline: 2px solid #F5A623;
+  outline-offset: 2px;
+}
+
+/* ─── Contenedor del reporte (para captura PDF) ─────────────────────────────── */
+
+.reportContainer {
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+}
+
+.reportContent {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px;
+}
+
+/* ─── Grilla de gráficas ────────────────────────────────────────────────────── */
+
+.chartsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+.chartCard {
+  background: #F8F9FC;
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border: 1px solid #E2E8F0;
+}
+
+.chartTitle {
+  font-family: 'Poppins', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: #1B3A5C;
+  margin: 0;
+}
+
+/* ─── Mensaje sin datos para gráficas (req 6.7) ────────────────────────────── */
+
+.noDataMessage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 32px 16px;
+  text-align: center;
+}
+
+.noDataIcon {
+  font-size: 32px;
+  line-height: 1;
+}
+
+.noDataText {
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  color: #5A6A7E;
+  margin: 0;
+  line-height: 1.5;
+  max-width: 280px;
+}
+
+/* ─── Estado vacío ──────────────────────────────────────────────────────────── */
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px 32px;
+  text-align: center;
+  flex: 1;
+}
+
+.emptyIcon {
+  font-size: 48px;
+  line-height: 1;
+}
+
+.emptyTitle {
+  font-family: 'Poppins', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1A2332;
+  margin: 0;
+}
+
+.emptyText {
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  color: #5A6A7E;
+  margin: 0;
+  max-width: 380px;
+  line-height: 1.5;
+}
+
+/* ─── Estado de carga ───────────────────────────────────────────────────────── */
+
+.loadingState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 64px 32px;
+  flex: 1;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid #E2E8F0;
+  border-top-color: #1B3A5C;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loadingText {
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  color: #5A6A7E;
+  margin: 0;
+}
+
+/* ─── Responsive: mobile ────────────────────────────────────────────────────── */
+
+@media (max-width: 768px) {
+  .screen {
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .title {
+    font-size: 18px;
+  }
+
+  .selectorRow {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .select {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .selectorGroup {
+    width: 100%;
+  }
+
+  .chartsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .reportContent {
+    padding: 16px;
+    gap: 16px;
+  }
+}

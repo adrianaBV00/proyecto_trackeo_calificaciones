@@ -1,0 +1,50 @@
+/* LoadingSpinner Component - CSS Module */
+
+.container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-md);
+}
+
+.spinner {
+  border: 3px solid #e5e7eb;
+  border-top-color: var(--color-primario);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.small {
+  width: 20px;
+  height: 20px;
+  border-width: 2px;
+}
+
+.medium {
+  width: 32px;
+  height: 32px;
+  border-width: 3px;
+}
+
+.large {
+  width: 48px;
+  height: 48px;
+  border-width: 4px;
+}
+
+.label {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: #6b7280;
+  margin-top: var(--spacing-sm);
+}
+
+.vertical {
+  flex-direction: column;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

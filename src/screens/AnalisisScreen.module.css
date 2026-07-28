@@ -1,0 +1,133 @@
+/* AnalisisScreen.module.css — Teacher-friendly design */
+
+.screen {
+  padding: var(--spacing-lg);
+  max-width: 1100px;
+  margin: 0 auto;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+/* Header */
+.header { display: flex; flex-direction: column; gap: 2px; }
+.title { font-family: var(--font-family); font-size: var(--font-size-titulo); font-weight: 700; color: var(--color-texto); margin: 0; }
+.subtitle { font-family: var(--font-family); font-size: 14px; color: var(--color-texto-secundario); margin: 0; }
+
+/* Periodo pills */
+.periodoPills {
+  display: flex; flex-wrap: wrap; gap: 8px;
+}
+
+.periodoPill {
+  font-family: var(--font-family); font-size: 14px; font-weight: 500;
+  padding: 9px 18px; min-height: 40px;
+  border: 1.5px solid var(--color-borde); border-radius: 20px;
+  background: #fff; color: var(--color-texto-secundario);
+  cursor: pointer; transition: all 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.periodoPill:hover { border-color: var(--color-primario); color: var(--color-primario); }
+.periodoPillActive {
+  background: var(--color-primario); border-color: var(--color-primario);
+  color: #fff; font-weight: 600;
+}
+.periodoPillActive:hover { background: var(--color-primario-hover); border-color: var(--color-primario-hover); color: #fff; }
+.periodoPill:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* CTA button */
+.ctaBtn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-family); font-size: 15px; font-weight: 600;
+  padding: 12px 20px; min-height: 44px;
+  background: var(--color-primario); color: #fff;
+  border: none; border-radius: 12px; cursor: pointer;
+  transition: background 150ms ease;
+}
+.ctaBtn:hover { background: var(--color-primario-hover); }
+
+.content { display: flex; flex-direction: column; gap: var(--spacing-lg); }
+
+/* Top row — promedio + asistencia side by side on desktop */
+.topRow { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-lg); align-items: stretch; }
+
+/* Promedio Card */
+.promedioCard {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; padding: 28px 20px; border-radius: 16px; text-align: center;
+}
+.promedioCard[data-color="verde"] { background: var(--color-exito-light); border: 2px solid var(--color-exito); }
+.promedioCard[data-color="amarillo"] { background: var(--color-alerta-light); border: 2px solid var(--color-alerta); }
+.promedioCard[data-color="rojo"] { background: var(--color-peligro-light); border: 2px solid var(--color-peligro); }
+.promedioCard[data-color="neutro"] { background: var(--color-fondo); border: 2px solid var(--color-borde); }
+.promedioIcon { opacity: 0.8; }
+.promedioValue { font-family: var(--font-family); font-size: 48px; font-weight: 700; color: var(--color-texto); line-height: 1; }
+.promedioLabel { font-family: var(--font-family); font-size: 13px; font-weight: 600; color: var(--color-texto-secundario); text-transform: uppercase; letter-spacing: 0.5px; }
+.promedioMsg { font-family: var(--font-family); font-size: 13px; color: var(--color-texto-secundario); margin-top: 4px; }
+
+/* Attendance section */
+.attendanceSection {
+  background: var(--color-fondo-card); border-radius: 16px; padding: 20px;
+  box-shadow: var(--shadow); display: flex; flex-direction: column; gap: var(--spacing-md);
+}
+.attendanceHeader { display: flex; align-items: center; gap: 8px; color: var(--color-primario); }
+.attendanceTitle { font-family: var(--font-family); font-size: 15px; font-weight: 700; color: var(--color-texto); margin: 0; }
+.attendanceGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 10px; }
+.attendanceCard { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 8px; background: var(--color-fondo); border-radius: 12px; }
+.attendanceCardMain { background: rgba(27, 58, 92, 0.06); }
+.attendanceValue { font-family: var(--font-family); font-size: 24px; font-weight: 700; color: var(--color-primario); }
+.attendanceLabel { font-family: var(--font-family); font-size: 11px; font-weight: 500; color: var(--color-texto-secundario); text-transform: uppercase; }
+.attendanceEmpty { font-family: var(--font-family); font-size: 14px; color: var(--color-texto-secundario); font-style: italic; margin: 0; }
+
+/* Sections */
+.section { background: var(--color-fondo-card); border-radius: 16px; padding: var(--spacing-lg); box-shadow: var(--shadow); }
+.sectionTitle { font-family: var(--font-family); font-size: 16px; font-weight: 700; color: var(--color-texto); margin: 0; }
+.sectionHint { font-family: var(--font-family); font-size: 13px; color: var(--color-texto-secundario); margin: 4px 0 var(--spacing-md); }
+.chartContainer { width: 100%; }
+
+/* Heatmap */
+.heatmapWrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -8px; padding: 0 8px; }
+.heatmapTable { width: 100%; border-collapse: separate; border-spacing: 3px; font-family: var(--font-family); font-size: 13px; }
+.heatmapCorner { text-align: left; padding: 8px 10px; font-weight: 600; color: var(--color-texto-secundario); font-size: 12px; }
+.heatmapColHeader { text-align: center; padding: 8px 6px; font-weight: 600; color: var(--color-texto); font-size: 12px; white-space: nowrap; }
+.heatmapRowHeader { text-align: left; padding: 10px 10px; font-weight: 500; color: var(--color-texto); background: var(--color-fondo); border-radius: 8px; }
+.heatmapCell { text-align: center; padding: 10px 6px; font-weight: 700; border-radius: 8px; font-size: 14px; }
+.heatmapCellBold { font-weight: 800; }
+
+/* Heatmap cell colors */
+.cellVerde { background: rgba(22, 163, 74, 0.15); color: #166534; }
+.cellAmarillo { background: rgba(233, 154, 30, 0.15); color: #854D0E; }
+.cellRojo { background: rgba(220, 38, 38, 0.15); color: #991B1B; }
+.cellNeutro { background: var(--color-fondo); color: var(--color-texto-secundario); }
+
+/* Observations */
+.obsSectionHeader { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-sm); margin-bottom: var(--spacing-sm); }
+.obsAddBtn { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-family); font-size: 14px; font-weight: 600; color: var(--color-primario); background: none; border: none; cursor: pointer; padding: 8px 12px; border-radius: 8px; min-height: 44px; transition: background 150ms ease; }
+.obsAddBtn:hover { background: rgba(27,58,92,0.06); }
+.obsText { font-family: var(--font-family); font-size: 15px; color: var(--color-texto); line-height: 1.6; white-space: pre-wrap; margin: 0; padding: 12px 0; }
+.obsEmpty { font-family: var(--font-family); font-size: 14px; color: var(--color-texto-secundario); margin: 0; }
+
+.obsEditor { display: flex; flex-direction: column; gap: var(--spacing-sm); }
+.obsTextarea { font-family: var(--font-family); font-size: 15px; padding: 14px; border: 1.5px solid var(--color-borde); border-radius: 12px; resize: vertical; min-height: 100px; color: var(--color-texto); transition: border-color 150ms ease; }
+.obsTextarea:focus { outline: none; border-color: var(--color-primario); box-shadow: 0 0 0 3px rgba(27,58,92,0.1); }
+.obsActions { display: flex; justify-content: flex-end; gap: var(--spacing-sm); }
+.obsCancelBtn { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-family); font-size: 14px; font-weight: 500; color: var(--color-texto-secundario); background: none; border: 1.5px solid var(--color-borde); border-radius: 12px; padding: 10px 16px; cursor: pointer; min-height: 44px; }
+.obsSaveBtn { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-family); font-size: 14px; font-weight: 600; color: #fff; background: var(--color-primario); border: none; border-radius: 12px; padding: 10px 16px; cursor: pointer; min-height: 44px; transition: background 150ms ease; }
+.obsSaveBtn:hover { background: var(--color-primario-hover); }
+.obsSaveBtn:disabled, .obsCancelBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .screen { padding: var(--spacing-md); gap: var(--spacing-md); }
+  .topRow { grid-template-columns: 1fr; }
+  .promedioValue { font-size: 36px; }
+  .attendanceGrid { grid-template-columns: 1fr 1fr; }
+  .periodoPills { gap: 6px; }
+  .periodoPill { padding: 8px 14px; font-size: 13px; }
+}
+
+@media (max-width: 390px) {
+  .attendanceGrid { grid-template-columns: 1fr; }
+  .periodoPill { flex: 1; text-align: center; }
+}

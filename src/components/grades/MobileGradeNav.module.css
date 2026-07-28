@@ -1,0 +1,98 @@
+/* MobileGradeNav - CSS Module */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) 0;
+}
+
+.navButton {
+  min-width: var(--min-touch-target);
+  min-height: var(--min-touch-target);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--color-primario);
+  background: transparent;
+  border-radius: var(--border-radius-sm);
+  color: var(--color-primario);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast);
+}
+
+.navButton:hover:not(:disabled) {
+  background: var(--color-primario);
+  color: #fff;
+}
+
+.navButton:focus-visible {
+  outline: 3px solid var(--color-acento);
+  outline-offset: 2px;
+}
+
+.navButton:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  border-color: var(--color-borde, #E2E8F0);
+  color: var(--color-texto-secundario);
+}
+
+.indicator {
+  font-family: var(--font-family);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-texto);
+  text-align: center;
+}
+
+.swipeArea {
+  position: relative;
+  overflow: hidden;
+}
+
+.saveConfirmation {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--color-exito);
+  padding: 6px 16px;
+  border-radius: var(--border-radius-sm);
+  box-shadow: var(--shadow);
+  z-index: 100;
+  animation: fadeInOut 1.5s ease-in-out forwards;
+  pointer-events: none;
+}
+
+@keyframes fadeInOut {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px);
+  }
+  15% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  75% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-4px);
+  }
+}

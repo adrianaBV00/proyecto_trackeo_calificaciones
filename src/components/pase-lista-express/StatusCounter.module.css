@@ -1,0 +1,76 @@
+/* StatusCounter - Totales de presentes/ausentes/retardos */
+
+.container {
+  display: flex;
+  gap: var(--spacing-md);
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: var(--spacing-sm) var(--spacing-md);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--border-radius);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 600;
+  transition: transform var(--transition-fast);
+}
+
+.badge:hover {
+  transform: scale(1.02);
+}
+
+/* Presente - Éxito */
+.presente {
+  background-color: rgba(22, 163, 74, 0.12);
+  color: #166534;
+  border: 1px solid rgba(22, 163, 74, 0.3);
+}
+
+/* Ausente - Peligro */
+.ausente {
+  background-color: rgba(220, 38, 38, 0.12);
+  color: #991B1B;
+  border: 1px solid rgba(220, 38, 38, 0.3);
+}
+
+/* Retardo - Alerta */
+.retardo {
+  background-color: rgba(233, 154, 30, 0.12);
+  color: #854D0E;
+  border: 1px solid rgba(233, 154, 30, 0.3);
+}
+
+.label {
+  font-weight: 500;
+}
+
+.count {
+  font-weight: 700;
+  font-size: var(--font-size-titulo);
+}
+
+@media (max-width: 768px) {
+  .container {
+    gap: var(--spacing-sm);
+    padding: var(--spacing-xs) var(--spacing-sm);
+  }
+
+  .badge {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font-size: 13px;
+  }
+
+  .label {
+    display: none;
+  }
+
+  .count {
+    font-size: var(--font-size-cuerpo);
+  }
+}

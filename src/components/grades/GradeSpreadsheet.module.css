@@ -1,0 +1,583 @@
+/* GradeSpreadsheet - Vista tipo hoja de cálculo */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  width: 100%;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  background: var(--color-fondo-card);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+}
+
+.filterItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.filterLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-texto);
+  opacity: 0.6;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.select {
+  min-height: var(--min-touch-target);
+  padding: 8px 12px;
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto);
+  background: var(--color-fondo);
+  border: 1.5px solid var(--color-borde);
+  border-radius: var(--border-radius);
+  cursor: pointer;
+}
+
+.select:focus {
+  border-color: var(--color-primario);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(27, 58, 92, 0.1);
+}
+
+.saveButton {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  min-height: var(--min-touch-target);
+  padding: 10px 20px;
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 600;
+  color: #fff;
+  background: var(--color-exito);
+  border: none;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+  margin-left: auto;
+}
+
+.saveButton:hover:not(:disabled) {
+  background: #15803d;
+}
+
+.saveButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Tabla */
+.tableWrapper {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 70vh;
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  background: var(--color-fondo-card);
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-family);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.table thead {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--color-primario);
+  color: #fff;
+}
+
+.table th {
+  padding: 10px 8px;
+  font-weight: 600;
+  text-align: center;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.table td {
+  padding: 4px;
+  border-bottom: 1px solid var(--color-borde);
+  text-align: center;
+}
+
+.stickyCol {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: inherit;
+  min-width: 36px;
+  font-weight: 600;
+  color: var(--color-texto-secundario);
+}
+
+.stickyColName {
+  position: sticky;
+  left: 36px;
+  z-index: 2;
+  background: inherit;
+  min-width: 140px;
+  max-width: 180px;
+  text-align: left;
+  padding-left: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 2px 0 4px rgba(0, 0, 0, 0.05);
+}
+
+thead .stickyCol,
+thead .stickyColName {
+  background: var(--color-primario);
+  z-index: 4;
+}
+
+thead .stickyColName {
+  box-shadow: 2px 0 4px rgba(0, 0, 0, 0.15);
+}
+
+tbody tr:nth-child(even) {
+  background: rgba(0, 0, 0, 0.02);
+}
+
+tbody tr:hover {
+  background: rgba(27, 58, 92, 0.04);
+}
+
+tbody .stickyCol,
+tbody .stickyColName {
+  background: var(--color-fondo-card);
+}
+
+tbody tr:nth-child(even) .stickyCol,
+tbody tr:nth-child(even) .stickyColName {
+  background: #f9fafb;
+}
+
+tbody tr:hover .stickyCol,
+tbody tr:hover .stickyColName {
+  background: #f0f4f8;
+}
+
+.evalHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 70px;
+}
+
+.evalTopic {
+  font-size: 10px;
+  opacity: 0.7;
+  font-weight: 400;
+}
+
+.evalName {
+  font-size: 12px;
+}
+
+.avgHeader {
+  min-width: 60px;
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.avgCell {
+  font-weight: 700;
+  color: var(--color-primario);
+  background: rgba(27, 58, 92, 0.04);
+}
+
+/* Celdas y fila de promedio (promedios por fila y columna) */
+.promedioCell {
+  font-weight: 600;
+  color: var(--color-primario);
+  background: rgba(27, 58, 92, 0.04);
+  position: relative;
+}
+
+.promedioRow {
+  border-top: 2px solid var(--color-borde);
+}
+
+.promedioRow .stickyCol,
+.promedioRow .stickyColName {
+  background: rgba(27, 58, 92, 0.04);
+  font-weight: 600;
+}
+
+/* Celdas de calificación */
+.gradeCell {
+  padding: 2px;
+  position: relative;
+}
+
+.cellInput {
+  width: 56px;
+  height: 32px;
+  text-align: center;
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 500;
+  color: var(--color-texto);
+  background: transparent;
+  border: 1.5px solid transparent;
+  border-radius: 6px;
+  outline: none;
+  transition: all var(--transition-fast);
+  -moz-appearance: textfield;
+}
+
+.cellInput::-webkit-inner-spin-button,
+.cellInput::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.cellInput:focus {
+  border-color: var(--color-primario);
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 0 2px rgba(27, 58, 92, 0.15);
+}
+
+.editedCell .cellInput {
+  background: #fef3c7;
+  border-color: var(--color-acento);
+}
+
+.invalidCell .cellInput {
+  background: #fef2f2;
+  border-color: var(--color-peligro);
+  color: var(--color-peligro);
+}
+
+/* Estado vacío */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-xl) var(--spacing-lg);
+  color: var(--color-texto-secundario);
+  text-align: center;
+}
+
+.empty p {
+  font-size: var(--font-size-cuerpo);
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .saveButton {
+    margin-left: 0;
+    justify-content: center;
+  }
+
+  .tableWrapper {
+    max-height: 60vh;
+  }
+
+  .cellInput {
+    width: 48px;
+    height: 28px;
+    font-size: 13px;
+  }
+
+  .stickyColName {
+    min-width: 100px;
+    max-width: 120px;
+  }
+}
+
+/* Tablet (768px - 1280px): optimizar para spreadsheet visible y usable */
+@media (min-width: 768px) and (max-width: 1280px) {
+  .tableWrapper {
+    max-height: 65vh;
+  }
+
+  .table {
+    font-size: 14px;
+  }
+
+  .cellInput {
+    width: 52px;
+    height: 34px;
+    font-size: 14px;
+  }
+
+  .stickyColName {
+    min-width: 120px;
+    max-width: 160px;
+  }
+
+  .evalHeader {
+    min-width: 80px;
+  }
+
+  .filters {
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+  }
+}
+
+/* Menú contextual de evaluación */
+.contextMenu {
+  position: fixed;
+  z-index: 1000;
+  background: var(--color-fondo-card);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  padding: var(--spacing-xs);
+  min-width: 180px;
+  animation: fadeIn 0.15s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.contextMenuItem {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 500;
+  color: var(--color-texto);
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.contextMenuItem:hover {
+  background: rgba(27, 58, 92, 0.06);
+}
+
+.contextMenuItem:active {
+  background: rgba(27, 58, 92, 0.1);
+}
+
+
+/* Panel de RubricaApplicator */
+.rubricaPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg);
+  background: var(--color-fondo-card);
+  border-radius: var(--border-radius);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  border: 1.5px solid var(--color-borde);
+  animation: slideIn 0.2s ease;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rubricaPanelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
+}
+
+.rubricaPanelTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: var(--font-weight-titulo);
+  color: var(--color-primario);
+}
+
+.rubricaCloseBtn {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  min-height: 44px;
+  padding: 8px 16px;
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 500;
+  color: var(--color-texto-secundario);
+  background: transparent;
+  border: 1.5px solid var(--color-borde);
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.rubricaCloseBtn:hover {
+  background: rgba(0, 0, 0, 0.04);
+  border-color: var(--color-peligro);
+  color: var(--color-peligro);
+}
+
+.rubricaCloseBtn:focus-visible {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 2px;
+}
+
+.rubricaSelectorContainer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.rubricaSelectorLabel {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto-secundario);
+  margin: 0;
+}
+
+.rubricaSelectorSelect {
+  min-height: 44px;
+  padding: 10px 14px;
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto);
+  background: var(--color-fondo);
+  border: 1.5px solid var(--color-borde);
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  max-width: 400px;
+}
+
+.rubricaSelectorSelect:focus {
+  border-color: var(--color-primario);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(27, 58, 92, 0.1);
+}
+
+.rubricaEmpty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-lg);
+}
+
+.rubricaEmpty p {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto-secundario);
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .rubricaPanel {
+    padding: var(--spacing-md);
+  }
+
+  .rubricaPanelHeader {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .rubricaCloseBtn {
+    align-self: flex-end;
+  }
+
+  .rubricaSelectorSelect {
+    max-width: 100%;
+  }
+}
+
+/* ===========================================
+   Semáforo de Calificaciones - Tintes de fondo
+   =========================================== */
+
+/* Tintes de fondo — 15% opacidad */
+.semaforo_verde {
+  background-color: rgba(22, 163, 74, 0.15); /* #16A34A */
+}
+
+.semaforo_amarillo {
+  background-color: rgba(233, 154, 30, 0.15); /* #E99A1E */
+}
+
+.semaforo_rojo {
+  background-color: rgba(220, 38, 38, 0.15); /* #DC2626 */
+}
+
+.semaforo_neutro {
+  /* Sin background adicional */
+}
+
+/* Indicador de accesibilidad */
+.semaforoIndicator {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  font-size: 10px;
+  line-height: 1;
+  opacity: 0.7;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Focus semi-transparente dentro de celda con tinte */
+.gradeCell .cellInput:focus {
+  background: rgba(255, 255, 255, 0.6);
+}
+
+@media (max-width: 768px) {
+  .semaforoIndicator {
+    font-size: 10px; /* mínimo 10px */
+    top: 1px;
+    right: 1px;
+  }
+
+  .semaforo_verde,
+  .semaforo_amarillo,
+  .semaforo_rojo {
+    /* Mantener opacidad ≥ 12% en mobile */
+    /* Los valores base (15%) ya cumplen, no se reducen */
+  }
+}

@@ -1,0 +1,184 @@
+/* CalendarEventForm - CSS Module */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-md);
+}
+
+/* Tipo de día — switch compacto */
+.tipoDiaRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
+}
+
+.tipoDiaLabel {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 500;
+  color: var(--color-texto);
+}
+
+.switchGroup {
+  display: flex;
+  gap: 4px;
+  background: var(--color-fondo);
+  border-radius: var(--border-radius);
+  padding: 3px;
+  border: 1px solid var(--color-borde);
+}
+
+.switchBtn {
+  padding: 8px 14px;
+  border: none;
+  border-radius: calc(var(--border-radius) - 2px);
+  background: transparent;
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-texto-secundario);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  min-height: 36px;
+}
+
+.switchActive {
+  background: rgba(22, 163, 74, 0.1);
+  color: var(--color-exito);
+  font-weight: 600;
+}
+
+.switchNoClases {
+  background: rgba(220, 38, 38, 0.1);
+  color: var(--color-peligro);
+  font-weight: 600;
+}
+
+/* Date section */
+.dateSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.dateFieldWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dateReadable {
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-primario);
+  text-transform: capitalize;
+  padding-left: 2px;
+}
+
+.checkboxLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-texto);
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.checkbox {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
+  border-radius: 4px;
+  cursor: pointer;
+  accent-color: var(--color-primario);
+}
+
+/* Textarea */
+.textareaWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.textareaLabel {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 500;
+  color: var(--color-texto);
+}
+
+.textarea {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  padding: 10px var(--spacing-md);
+  border: 1px solid #d1d5db;
+  border-radius: var(--border-radius);
+  background: #fff;
+  color: var(--color-texto);
+  resize: vertical;
+  min-height: 72px;
+  transition: border-color var(--transition-fast);
+}
+
+.textarea:focus {
+  outline: none;
+  border-color: var(--color-primario);
+  box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.15);
+}
+
+/* Actions */
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-md);
+  padding-top: var(--spacing-sm);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+
+  .tipoDiaRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-sm);
+  }
+}
+
+/* Origin badge for linked events */
+.originBadge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: rgba(245, 166, 35, 0.08);
+  border: 1px solid rgba(245, 166, 35, 0.3);
+  border-radius: 10px;
+  font-family: var(--font-family, 'Poppins', sans-serif);
+  font-size: 13px;
+  color: var(--color-texto, #1A2332);
+}
+
+.originIcon {
+  font-size: 14px;
+}
+
+.originText {
+  font-weight: 500;
+  color: var(--color-acento-interactivo, #B45309);
+}

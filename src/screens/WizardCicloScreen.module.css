@@ -1,0 +1,255 @@
+/* WizardCicloScreen — CSS Module */
+
+.screen {
+  padding: var(--spacing-lg);
+  max-width: 800px;
+  margin: 0 auto;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  padding-bottom: 100px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+}
+
+.title {
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: var(--font-weight-titulo);
+  color: var(--color-texto);
+  margin: 0;
+}
+
+/* Stepper */
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-md) 0;
+  overflow-x: auto;
+}
+
+.stepIndicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: var(--color-fondo);
+  border: 1.5px solid var(--color-borde);
+  transition: all var(--transition-fast);
+}
+
+.stepActive {
+  background: var(--color-primario);
+  border-color: var(--color-primario);
+}
+
+.stepActive .stepNumber,
+.stepActive .stepLabel {
+  color: #fff;
+}
+
+.stepCompleted {
+  background: rgba(22, 163, 74, 0.1);
+  border-color: var(--color-exito);
+}
+
+.stepCompleted .stepNumber {
+  color: var(--color-exito);
+}
+
+.stepCompleted .stepLabel {
+  color: var(--color-exito);
+}
+
+.stepNumber {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-texto-secundario);
+}
+
+.stepLabel {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-texto-secundario);
+  white-space: nowrap;
+}
+
+/* Content */
+.content {
+  flex: 1;
+  background: var(--color-fondo-card);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  padding: var(--spacing-xl);
+}
+
+/* Navigation buttons */
+.navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: var(--spacing-md);
+  border-top: 1px solid var(--color-borde);
+}
+
+.btnPrimary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 24px;
+  background: var(--color-primario);
+  color: #fff;
+  border: none;
+  border-radius: var(--border-radius);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 600;
+  cursor: pointer;
+  min-height: var(--min-touch-target);
+  transition: background var(--transition-fast);
+}
+
+.btnPrimary:hover {
+  opacity: 0.9;
+}
+
+.btnPrimary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btnSecondary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 24px;
+  background: transparent;
+  color: var(--color-texto);
+  border: 1.5px solid var(--color-borde);
+  border-radius: var(--border-radius);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 500;
+  cursor: pointer;
+  min-height: var(--min-touch-target);
+  transition: all var(--transition-fast);
+}
+
+.btnSecondary:hover {
+  border-color: var(--color-primario);
+  color: var(--color-primario);
+}
+
+.btnSecondary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btnSuccess {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 24px;
+  background: var(--color-exito);
+  color: #fff;
+  border: none;
+  border-radius: var(--border-radius);
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 600;
+  cursor: pointer;
+  min-height: var(--min-touch-target);
+  transition: background var(--transition-fast);
+}
+
+.btnSuccess:hover {
+  opacity: 0.9;
+}
+
+.btnSuccess:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Success state */
+.successContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--spacing-xl);
+  flex: 1;
+  gap: var(--spacing-md);
+}
+
+.successIcon {
+  color: var(--color-exito);
+}
+
+.successTitle {
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: var(--font-weight-titulo);
+  color: var(--color-texto);
+  margin: 0;
+}
+
+.successDescription {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  color: var(--color-texto-secundario);
+  margin: 0;
+  max-width: 400px;
+  line-height: var(--line-height-base);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .screen {
+    padding: var(--spacing-md);
+  }
+
+  .stepper {
+    gap: 4px;
+  }
+
+  .stepIndicator {
+    padding: 4px 8px;
+  }
+
+  .stepLabel {
+    display: none;
+  }
+
+  .content {
+    padding: var(--spacing-md);
+  }
+
+  .navigation {
+    flex-direction: column-reverse;
+    gap: var(--spacing-sm);
+  }
+
+  .btnPrimary,
+  .btnSecondary,
+  .btnSuccess {
+    width: 100%;
+    justify-content: center;
+  }
+}

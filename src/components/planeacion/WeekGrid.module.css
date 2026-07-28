@@ -1,0 +1,188 @@
+/* WeekGrid - Cuadrícula semanal de planeación */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--color-borde);
+  border-radius: var(--border-radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.headerRow {
+  display: grid;
+  grid-template-columns: 120px repeat(5, 1fr);
+  gap: 1px;
+}
+
+.cornerCell {
+  background: var(--color-primario);
+  padding: var(--spacing-sm);
+  border-radius: 0;
+}
+
+.dayHeader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  background: var(--color-primario);
+  color: #fff;
+  padding: var(--spacing-sm) var(--spacing-xs);
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 120px repeat(5, 1fr);
+  gap: 1px;
+}
+
+.subjectCell {
+  display: flex;
+  align-items: center;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-fondo-card);
+  border-right: 2px solid var(--color-borde);
+}
+
+.subjectName {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-texto);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-sm);
+  background: var(--color-fondo-card);
+  min-height: 64px;
+  transition: background var(--transition-fast);
+}
+
+.cell:hover {
+  background: var(--color-superficie-hover);
+}
+
+.cellCompleted {
+  background: var(--color-exito-light);
+}
+
+.cellCompleted:hover {
+  background: var(--color-exito-light);
+}
+
+.cellButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--min-touch-target);
+  height: 32px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: var(--border-radius-sm);
+  transition: background var(--transition-fast);
+}
+
+.cellButton:hover {
+  background: var(--color-superficie-activa);
+}
+
+.vinculoCount {
+  font-family: var(--font-family);
+  font-size: var(--font-size-cuerpo);
+  font-weight: 700;
+  color: var(--color-primario);
+}
+
+.emptyIndicator {
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: 300;
+  color: var(--color-texto-secundario);
+}
+
+.statusRow {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 100%;
+}
+
+.statusDot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: transform var(--transition-fast);
+}
+
+.statusDot:not(:disabled):hover {
+  transform: scale(1.3);
+}
+
+.statusPending {
+  background: var(--color-borde);
+}
+
+.statusWorked {
+  background: var(--color-exito);
+  color: #fff;
+  cursor: default;
+}
+
+@media (max-width: 768px) {
+  .headerRow {
+    grid-template-columns: 80px repeat(5, 1fr);
+  }
+
+  .row {
+    grid-template-columns: 80px repeat(5, 1fr);
+  }
+
+  .subjectCell {
+    padding: var(--spacing-xs) var(--spacing-sm);
+  }
+
+  .subjectName {
+    font-size: 11px;
+  }
+
+  .dayHeader {
+    font-size: 11px;
+    padding: var(--spacing-xs);
+  }
+
+  .cell {
+    min-height: 52px;
+    padding: var(--spacing-xs);
+  }
+
+  .cellButton {
+    width: 36px;
+    height: 28px;
+  }
+
+  .vinculoCount {
+    font-size: 13px;
+  }
+}

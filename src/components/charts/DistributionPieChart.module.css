@@ -1,0 +1,70 @@
+/* DistributionPieChart - CSS Module */
+
+.container {
+  width: 100%;
+  padding: var(--spacing-md);
+  background-color: var(--color-fondo-card);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+}
+
+.title {
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: var(--font-weight-titulo);
+  color: var(--color-texto);
+  margin: 0 0 var(--spacing-md);
+}
+
+.chartWrapper {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.legend {
+  display: flex;
+  justify-content: center;
+  gap: var(--spacing-lg);
+  margin-top: var(--spacing-md);
+  flex-wrap: wrap;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.legendDot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legendLabel {
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: var(--color-texto);
+}
+
+.legendCount {
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: var(--color-texto);
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: var(--spacing-sm);
+  }
+
+  .legend {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-sm);
+  }
+}

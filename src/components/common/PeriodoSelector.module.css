@@ -1,0 +1,355 @@
+/* PeriodoSelector — Selector dinámico de periodos */
+
+.container {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  position: relative;
+}
+
+/* Modo compacto: 5 periodos, reduce espacio */
+.compact {
+  gap: 4px;
+}
+
+/* Wrapper por periodo (para posicionar tooltip) */
+.chipWrapper {
+  position: relative;
+  display: inline-flex;
+}
+
+/* Chip base */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  min-width: 36px;
+  padding: 6px 12px;
+  border: 1.5px solid var(--color-borde);
+  border-radius: 20px;
+  background-color: #fff;
+  color: var(--color-texto-secundario);
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  line-height: 1;
+  position: relative;
+}
+
+.compact .chip {
+  padding: 6px 10px;
+  font-size: 12px;
+  min-width: 32px;
+  min-height: 32px;
+}
+
+.chip:hover {
+  border-color: var(--color-primario);
+  color: var(--color-primario);
+  background: rgba(27, 58, 92, 0.03);
+}
+
+.chip:focus-visible {
+  outline: 3px solid rgba(27, 58, 92, 0.2);
+  outline-offset: 2px;
+}
+
+.chip:active {
+  transform: scale(0.96);
+}
+
+/* Estado: periodo activo (seleccionado) */
+.active {
+  background-color: var(--color-primario);
+  border-color: var(--color-primario);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(27, 58, 92, 0.2);
+}
+
+.active:hover {
+  border-color: var(--color-primario);
+  color: #fff;
+  opacity: 0.9;
+  background-color: var(--color-primario);
+}
+
+/* Estado temporal: periodo actual (hoy está dentro de sus fechas) */
+.current:not(.active) {
+  border-color: var(--color-acento);
+  color: var(--color-texto);
+  background: rgba(245, 166, 35, 0.06);
+}
+
+/* Estado temporal: periodo pasado */
+.past:not(.active) {
+  opacity: 0.75;
+}
+
+/* Estado temporal: periodo futuro */
+.future:not(.active) {
+  border-style: dashed;
+}
+
+/* Punto indicador de estado */
+.estadoDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dot_actual {
+  background-color: var(--color-exito);
+}
+
+.dot_pasado {
+  background-color: var(--color-texto-secundario);
+  opacity: 0.5;
+}
+
+.dot_futuro {
+  background-color: var(--color-borde);
+  border: 1px solid var(--color-texto-secundario);
+}
+
+.active .estadoDot {
+  background-color: #fff;
+  opacity: 0.8;
+}
+
+.active .dot_pasado,
+.active .dot_futuro {
+  background-color: #fff;
+  opacity: 0.7;
+  border-color: transparent;
+}
+
+/* Label del chip */
+.chipLabel {
+  line-height: 1;
+}
+
+/* Sufijo temporal ("actual") */
+.chipSuffix {
+  font-size: 10px;
+  font-weight: 400;
+  opacity: 0.7;
+  text-transform: lowercase;
+}
+
+.active .chipSuffix {
+  opacity: 0.85;
+}
+
+/* Tooltip con rango de fechas */
+.tooltip {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--color-texto);
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-family: var(--font-family);
+  font-size: 11px;
+  white-space: nowrap;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+  animation: tooltipFadeIn 0.15s ease;
+}
+
+.tooltip::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 8px;
+  background: var(--color-texto);
+  border-radius: 1px;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.tooltipName {
+  font-weight: 600;
+  font-size: 11px;
+}
+
+.tooltipDates {
+  font-weight: 400;
+  opacity: 0.85;
+  font-size: 10px;
+}
+
+@keyframes tooltipFadeIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+/* CTA: "Configura tu ciclo" cuando no hay periodos */
+.configCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1.5px dashed var(--color-acento);
+  border-radius: 20px;
+  background: rgba(245, 166, 35, 0.06);
+  color: var(--color-acento);
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  min-height: 36px;
+}
+
+.configCta:hover {
+  background: rgba(245, 166, 35, 0.12);
+  transform: translateY(-1px);
+}
+
+.configCta:focus-visible {
+  outline: 3px solid rgba(245, 166, 35, 0.3);
+  outline-offset: 2px;
+}
+
+/* Hint de configuración (engranaje sutil) */
+.configHint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-texto-secundario);
+  cursor: pointer;
+  opacity: 0.5;
+  transition: all 0.15s ease;
+}
+
+.configHint:hover {
+  opacity: 1;
+  background: var(--color-borde);
+}
+
+.configHint:focus-visible {
+  outline: 3px solid rgba(27, 58, 92, 0.2);
+  outline-offset: 2px;
+}
+
+/* Skeleton loading */
+.skeleton {
+  width: 72px;
+  height: 32px;
+  border-radius: 20px;
+  background: linear-gradient(90deg, var(--color-borde) 25%, rgba(226, 232, 240, 0.4) 50%, var(--color-borde) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .container {
+    gap: 3px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding: 2px 0;
+    max-width: 100%;
+    flex-wrap: nowrap;
+  }
+
+  .container::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chipWrapper {
+    scroll-snap-align: start;
+  }
+
+  .chip {
+    min-height: 32px;
+    padding: 5px 10px;
+    font-size: 11px;
+    border-radius: 16px;
+  }
+
+  .compact .chip {
+    padding: 5px 8px;
+    font-size: 11px;
+    min-width: 28px;
+  }
+
+  /* Ocultar sufijo en mobile */
+  .chipSuffix {
+    display: none;
+  }
+
+  /* Tooltip arriba en mobile para evitar overflow */
+  .tooltip {
+    top: auto;
+    bottom: calc(100% + 6px);
+  }
+
+  .tooltip::before {
+    top: auto;
+    bottom: -4px;
+  }
+
+  .configCta {
+    font-size: 11px;
+    padding: 5px 10px;
+    min-height: 32px;
+  }
+
+  .skeleton {
+    width: 56px;
+    height: 28px;
+  }
+}
+
+/* Touch targets mínimos para accesibilidad */
+@media (pointer: coarse) {
+  .chip {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .compact .chip {
+    min-height: 40px;
+    min-width: 36px;
+  }
+
+  .configCta {
+    min-height: 44px;
+  }
+}

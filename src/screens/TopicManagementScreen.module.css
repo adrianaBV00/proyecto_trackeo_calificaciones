@@ -1,0 +1,195 @@
+/* TopicManagementScreen — Lista plana de actividades evaluables */
+
+.screen {
+  padding: var(--spacing-lg);
+  max-width: 900px;
+  margin: 0 auto;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
+}
+
+.title {
+  font-family: var(--font-family);
+  font-size: var(--font-size-titulo);
+  font-weight: var(--font-weight-titulo);
+  color: var(--color-texto);
+  margin: 0;
+}
+
+/* ─── Filtro por asignatura (pills) ────────────────────────────────────── */
+.filterBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.filterPill {
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border: 1.5px solid var(--color-borde);
+  border-radius: 20px;
+  background: var(--color-fondo-card);
+  color: var(--color-texto);
+  cursor: pointer;
+  min-height: 36px;
+  transition: all 0.15s ease;
+}
+
+.filterPill:hover {
+  border-color: var(--color-primario);
+  color: var(--color-primario);
+}
+
+.filterPillActive {
+  background: var(--color-primario);
+  border-color: var(--color-primario);
+  color: #fff;
+}
+
+.filterPillActive:hover {
+  background: var(--color-primario);
+  color: #fff;
+}
+
+/* ─── Lista de evaluaciones ────────────────────────────────────────────── */
+.evalsList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.evalItem {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: 14px 16px;
+  background: var(--color-fondo-card);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  border-left: 4px solid var(--color-primario);
+  transition: box-shadow 0.15s ease;
+}
+
+.evalItem:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.evalMainInfo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.evalName {
+  font-family: var(--font-family);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-texto);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.evalTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.evalAsignatura {
+  font-family: var(--font-family);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-primario);
+  background: rgba(27, 58, 92, 0.08);
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.evalConcepto {
+  font-family: var(--font-family);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-acento, #F5A623);
+  background: rgba(245, 166, 35, 0.1);
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(245, 166, 35, 0.3);
+}
+
+.evalDate {
+  font-family: var(--font-family);
+  font-size: 12px;
+  color: var(--color-texto-secundario);
+  white-space: nowrap;
+}
+
+.evalActions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.iconBtnSm {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  color: var(--color-texto-secundario);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.iconBtnSm:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--color-texto);
+}
+
+.iconBtnDanger:hover {
+  background: rgba(220, 38, 38, 0.1);
+  color: var(--color-peligro);
+}
+
+/* ─── Responsive ───────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .screen {
+    padding: var(--spacing-md);
+  }
+
+  .evalItem {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-sm);
+  }
+
+  .evalActions {
+    align-self: flex-end;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
