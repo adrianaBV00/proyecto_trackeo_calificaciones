@@ -95,17 +95,27 @@ export default function PeriodoSelector({ activePeriodoId, onChange }) {
     }, 200);
   }
 
-  // Estado: sin ciclo configurado (mejora #5)
-  if (!loading && esFallback && periodos.length > 0 && periodos[0].nombre?.startsWith('Bimestre')) {
-    // Mostrar selector con fallback pero con indicación
-    // No bloqueamos — el maestro puede seguir usando el fallback
+  // Estado: sin ciclo configurado — no mostrar bimestres de fallback
+  // Solo mostrar periodos reales que el maestro configuró
+  if (!loading && esFallback) {
+    return (
+      <button
+        className={styles.configCta}
+        onClick={() => navigate('/configuracion?seccion=ciclo')}
+        type="button"
+        aria-label="Configurar ciclo escolar"
+      >
+        <GearSix size={16} weight="regular" />
+        <span>Configurar periodos</span>
+      </button>
+    );
   }
 
   if (!loading && periodos.length === 0) {
     return (
       <button
         className={styles.configCta}
-        onClick={() => navigate('/configuracion')}
+        onClick={() => navigate('/configuracion?seccion=ciclo')}
         type="button"
         aria-label="Configurar ciclo escolar"
       >

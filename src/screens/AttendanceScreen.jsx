@@ -110,25 +110,38 @@ export default function AttendanceScreen() {
   useEffect(() => {
     let cancelled = false;
     async function checkBlocked() {
+      // Weekend check
       if (isWeekend(selectedDate)) {
         if (!cancelled) setBlockedReason('Fin de semana');
         return;
       }
+
+      // Check if date is within an active ciclo escolar
+      try {
+        const ciclos = await db.ciclosEscolares.toArray();
+        if (ciclos.length > 0) {
+          const inCiclo = ciclos.some(c => selectedDate >= c.fechaInicio && selectedDate <= c.fechaFin);
+          if (!inCiclo) {
+            if (!cancelled) setBlockedReason('Fuera del ciclo escolar');
+            return;
+          }
+        }
+      } catch { /* skip check if table doesn't exist */ }
+
+      // Check for no_clases events
       if (activeGroupId) {
         try {
-          // Verificar si hay un evento de "no_clases" para este día
           const events = await db.eventosCalendario
             .where('[grupoId+fecha]')
             .equals([activeGroupId, selectedDate])
             .toArray();
-          // También revisar eventos globales (grupoId null)
           const globalEvents = await db.eventosCalendario
             .where('fecha')
             .equals(selectedDate)
             .and(e => e.grupoId === null || e.grupoId === undefined)
             .toArray();
           const allEvents = [...events, ...globalEvents];
-          const noClassEvent = allEvents.find(e => e.tipo === EVENT_TYPES.NO_CLASES);
+          const noClassEvent = allEvents.find(e => e.tipo === EVENT_TYPES.NO_CLASES || e.tipo === 'no_clases');
           if (!cancelled) setBlockedReason(noClassEvent ? `No hay clases: ${noClassEvent.nombre}` : null);
         } catch {
           if (!cancelled) setBlockedReason(null);

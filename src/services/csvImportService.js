@@ -10,8 +10,8 @@ import { getStudentsByGroup } from './studentService.js';
 
 /**
  * Parsea texto CSV en filas estructuradas.
- * Soporta columnas: nombre completo, número de lista.
- * Maneja BOM, diferentes finales de línea (\r\n, \n, \r) y detecta encabezados.
+ * Detecta inteligentemente cuál columna contiene el nombre del estudiante
+ * basándose en los encabezados o en el contenido.
  *
  * @param {string} csvText - Texto CSV a parsear
  * @returns {Array<{ nombreCompleto: string, numeroDeLista: string, rowIndex: number }>}
@@ -21,46 +21,58 @@ export function parseCSV(csvText) {
     return [];
   }
 
-  // Remover BOM (Byte Order Mark) si existe
+  // Remover BOM
   let text = csvText.replace(/^\uFEFF/, '');
-
-  // Normalizar finales de línea a \n
   text = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
 
-  // Dividir en líneas y filtrar líneas vacías
   const lines = text.split('\n').filter(line => line.trim().length > 0);
+  if (lines.length === 0) return [];
 
-  if (lines.length === 0) {
-    return [];
-  }
-
-  // Detectar si la primera fila es un encabezado
+  // Detectar encabezado y determinar qué columna es el nombre
   const firstLine = lines[0].toLowerCase().trim();
   const isHeader = detectHeader(firstLine);
 
+  let nameColIndex = 0; // default: primera columna
+  let numColIndex = -1; // -1 = no hay columna de número
+
+  if (isHeader) {
+    const headerCols = parseLine(lines[0]).map(c => c.toLowerCase().trim());
+
+    // Buscar columna de nombre (tiene prioridad)
+    const nameKeywords = ['nombre', 'alumno', 'estudiante', 'name', 'student', 'nombre completo', 'nombre alumno'];
+    const numKeywords = ['lista', 'numero', 'número', 'num', 'no.', 'no', '#', 'number'];
+
+    for (let i = 0; i < headerCols.length; i++) {
+      if (nameKeywords.some(k => headerCols[i].includes(k))) {
+        nameColIndex = i;
+        break;
+      }
+    }
+
+    for (let i = 0; i < headerCols.length; i++) {
+      if (i !== nameColIndex && numKeywords.some(k => headerCols[i].includes(k))) {
+        numColIndex = i;
+        break;
+      }
+    }
+  }
+
   const startIndex = isHeader ? 1 : 0;
   const dataLines = lines.slice(startIndex);
-
-  // Limitar a MAX_CSV_ROWS filas de datos
   const limitedLines = dataLines.slice(0, LIMITS.MAX_CSV_ROWS);
 
   const rows = [];
   for (let i = 0; i < limitedLines.length; i++) {
-    const line = limitedLines[i];
-    const columns = parseLine(line);
+    const columns = parseLine(limitedLines[i]);
 
-    if (columns.length >= 2) {
+    const nombre = (columns[nameColIndex] || '').trim();
+    const numero = numColIndex >= 0 ? (columns[numColIndex] || '').trim() : '';
+
+    if (nombre.length > 0) {
       rows.push({
-        nombreCompleto: columns[0].trim(),
-        numeroDeLista: columns[1].trim(),
-        rowIndex: startIndex + i + 1 // 1-based, contando desde el inicio del archivo
-      });
-    } else if (columns.length === 1 && columns[0].trim().length > 0) {
-      // Fila con solo una columna - se agrega con número vacío
-      rows.push({
-        nombreCompleto: columns[0].trim(),
-        numeroDeLista: '',
-        rowIndex: startIndex + i + 1
+        nombreCompleto: nombre,
+        numeroDeLista: numero,
+        rowIndex: startIndex + i + 1,
       });
     }
   }
@@ -120,10 +132,10 @@ function parseLine(line) {
 
 /**
  * Valida cada fila parseada del CSV.
- * Verifica nombre (no vacío, max 100 chars) y número de lista (entero 1-50, único).
+ * Solo requiere nombre — numeroDeLista es opcional (se auto-asigna si está vacío).
  *
- * @param {Array<{ nombreCompleto: string, numeroDeLista: string, rowIndex: number }>} rows - Filas parseadas
- * @param {number[]} existingListNumbers - Números de lista ya existentes en el grupo
+ * @param {Array<{ nombreCompleto: string, numeroDeLista: string, rowIndex: number }>} rows
+ * @param {number[]} existingListNumbers - Números de lista ya existentes
  * @returns {{ validRows: Array, errors: Array<{ row: number, field: string, message: string }> }}
  */
 export function validateCSVRows(rows, existingListNumbers = []) {
@@ -134,35 +146,31 @@ export function validateCSVRows(rows, existingListNumbers = []) {
   for (const row of rows) {
     let rowIsValid = true;
 
-    // Validar nombre
+    // Validar nombre (requerido)
     const nameResult = validateStudentName(row.nombreCompleto);
     if (!nameResult.valid) {
-      errors.push({
-        row: row.rowIndex,
-        field: 'nombreCompleto',
-        message: nameResult.error
-      });
+      errors.push({ row: row.rowIndex, field: 'nombreCompleto', message: nameResult.error });
       rowIsValid = false;
     }
 
-    // Validar número de lista
-    const listNumResult = validateListNumber(row.numeroDeLista, seenListNumbers);
-    if (!listNumResult.valid) {
-      errors.push({
-        row: row.rowIndex,
-        field: 'numeroDeLista',
-        message: listNumResult.error
-      });
-      rowIsValid = false;
+    // Validar número de lista (opcional — si se proporcionó, debe ser válido y único)
+    let numLista = null;
+    if (row.numeroDeLista && row.numeroDeLista.trim() !== '') {
+      const listNumResult = validateListNumber(row.numeroDeLista, seenListNumbers);
+      if (!listNumResult.valid) {
+        errors.push({ row: row.rowIndex, field: 'numeroDeLista', message: listNumResult.error });
+        rowIsValid = false;
+      } else {
+        numLista = Number(row.numeroDeLista);
+      }
     }
 
     if (rowIsValid) {
-      const numLista = Number(row.numeroDeLista);
-      seenListNumbers.push(numLista);
+      if (numLista !== null) seenListNumbers.push(numLista);
       validRows.push({
         nombreCompleto: row.nombreCompleto.trim(),
         numeroDeLista: numLista,
-        rowIndex: row.rowIndex
+        rowIndex: row.rowIndex,
       });
     }
   }
@@ -204,7 +212,8 @@ export async function importStudentsFromCSV(csvText, grupoId) {
       await createStudent({
         grupoId,
         nombreCompleto: row.nombreCompleto,
-        numeroDeLista: row.numeroDeLista
+        // numeroDeLista is optional — service auto-assigns alphabetically if not provided
+        ...(row.numeroDeLista ? { numeroDeLista: row.numeroDeLista } : {}),
       });
       imported++;
     } catch (error) {

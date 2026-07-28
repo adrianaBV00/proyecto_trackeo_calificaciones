@@ -280,51 +280,19 @@ export async function runSync(idToken = null) {
     return { pushed: 0, pulled: 0, conflicts: 0, error: 'Sin conexión' };
   }
 
-  // If no API URL configured, just mark everything as synced (local-only mode)
+  // If no API URL configured, leave data as PENDING (will sync when backend is available)
   if (!AWS_CONFIG.api.baseUrl) {
-    const count = await getPendingCount();
-    if (count > 0) {
-      for (const tableName of SYNC_TABLES) {
-        try {
-          const table = db[tableName];
-          if (!table) continue;
-          await table.where('syncStatus').equals(SYNC_STATUS.PENDING).modify({ syncStatus: SYNC_STATUS.SYNCED });
-        } catch {
-          // Some tables may not have syncStatus indexed, use toArray
-          try {
-            const table = db[tableName];
-            const all = await table.toArray();
-            const pending = all.filter(r => r.syncStatus === SYNC_STATUS.PENDING);
-            for (const r of pending) {
-              await table.update(r.id, { syncStatus: SYNC_STATUS.SYNCED });
-            }
-          } catch { /* skip */ }
-        }
-      }
-    }
-    return { pushed: count, pulled: 0, conflicts: 0, error: null };
+    return { pushed: 0, pulled: 0, conflicts: 0, error: null };
   }
 
-  // If no token and API requires auth, mark local as synced (best-effort local mode)
+  // If no token and API requires auth, leave as PENDING (will sync after login)
   if (!idToken) {
     _syncInProgress = true;
     emit('sync_start', {});
+    // Just report the pending count without changing anything
     const count = await getPendingCount();
-    if (count > 0) {
-      for (const tableName of SYNC_TABLES) {
-        try {
-          const table = db[tableName];
-          if (!table) continue;
-          const all = await table.toArray();
-          const pending = all.filter(r => r.syncStatus === SYNC_STATUS.PENDING);
-          for (const r of pending) {
-            await table.update(r.id, { syncStatus: SYNC_STATUS.SYNCED });
-          }
-        } catch { /* skip */ }
-      }
-    }
     _syncInProgress = false;
-    const result = { pushed: count, pulled: 0, conflicts: 0, error: null };
+    const result = { pushed: 0, pulled: 0, conflicts: 0, error: count > 0 ? 'Inicia sesión para sincronizar con la nube' : null };
     emit('sync_complete', result);
     return result;
   }

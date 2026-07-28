@@ -1,22 +1,17 @@
 import PropTypes from 'prop-types';
-import { CheckCircle, UsersThree, Student, BookOpen, CalendarBlank } from '@phosphor-icons/react';
+import { CheckCircle, UsersThree, Student, CalendarBlank } from '@phosphor-icons/react';
 import styles from './WizardSteps.module.css';
 
 /**
- * Step 5: Resumen de todo lo configurado con botón "Crear ciclo".
+ * Step final: Resumen del ciclo escolar antes de crearlo.
+ * Muestra: periodos, grupos y alumnos (sin temas — se crean al agregar actividades).
  */
-export default function ConfirmStep({ periodos, grupos, alumnos, temas }) {
-  const totalAlumnos = Object.values(alumnos || {}).reduce((sum, a) => {
-    if (a.clonarDe) return sum + 1; // indica clonación
-    return sum + (a.lista?.length || 0);
-  }, 0);
-
-  const totalTemas = Object.values(temas || {}).reduce((sum, t) => {
-    if (t.clonarDe) return sum + 1;
-    return sum + (t.lista?.length || 0);
-  }, 0);
-
-  const periodosCompletos = (periodos || []).filter(p => p.fechaInicio && p.fechaFin).length;
+export default function ConfirmStep({ periodos, grupos, alumnos }) {
+  // periodos puede ser un objeto { cicloInicio, cicloFin, periodos: [...] } o un array legacy
+  const periodosArray = Array.isArray(periodos) ? periodos : (periodos?.periodos || []);
+  const cicloInicio = periodos?.cicloInicio || '';
+  const cicloFin = periodos?.cicloFin || '';
+  const periodosCompletos = periodosArray.filter(p => p.fechaInicio && p.fechaFin).length;
 
   return (
     <div className={styles.step}>
@@ -25,23 +20,26 @@ export default function ConfirmStep({ periodos, grupos, alumnos, temas }) {
         <div>
           <h2 className={styles.stepTitle}>Confirmar ciclo escolar</h2>
           <p className={styles.stepDescription}>
-            Revisa el resumen antes de crear el nuevo ciclo. Los datos anteriores no se eliminarán.
+            Revisa el resumen antes de crear el nuevo ciclo.
           </p>
         </div>
       </div>
 
       <div className={styles.confirmGrid}>
-        {/* Periodos */}
+        {/* Ciclo Escolar */}
         <div className={styles.confirmCard}>
           <div className={styles.confirmIcon}>
             <CalendarBlank size={20} weight="regular" />
           </div>
           <div className={styles.confirmInfo}>
-            <h4 className={styles.confirmLabel}>Trimestres</h4>
+            <h4 className={styles.confirmLabel}>Ciclo Escolar</h4>
             <span className={styles.confirmValue}>
-              {periodosCompletos} de 3 configurados
+              {periodosCompletos} de {periodosArray.length} periodos configurados
             </span>
-            {periodos && periodos.filter(p => p.fechaInicio && p.fechaFin).map(p => (
+            {cicloInicio && cicloFin && (
+              <span className={styles.confirmDetail}>{cicloInicio} → {cicloFin}</span>
+            )}
+            {periodosArray.filter(p => p.fechaInicio && p.fechaFin).map(p => (
               <span key={p.nombre} className={styles.confirmDetail}>
                 {p.nombre}: {p.fechaInicio} → {p.fechaFin}
               </span>
@@ -61,7 +59,7 @@ export default function ConfirmStep({ periodos, grupos, alumnos, temas }) {
             </span>
             {(grupos || []).map(g => (
               <span key={g.id || g.nombre} className={styles.confirmDetail}>
-                {g.nombre || 'Sin nombre'} {g.grado ? `(${g.grado})` : ''}
+                {g.grado ? `${g.grado} ` : ''}{g.nombre || 'Sin nombre'}
                 {g.clonarDe ? ' — copiado' : ''}
               </span>
             ))}
@@ -80,25 +78,7 @@ export default function ConfirmStep({ periodos, grupos, alumnos, temas }) {
             </span>
             {Object.entries(alumnos || {}).map(([key, val]) => (
               <span key={key} className={styles.confirmDetail}>
-                {val.clonarDe ? 'Copiados de grupo anterior' : `${val.lista?.length || 0} alumnos importados`}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* Temas */}
-        <div className={styles.confirmCard}>
-          <div className={styles.confirmIcon}>
-            <BookOpen size={20} weight="regular" />
-          </div>
-          <div className={styles.confirmInfo}>
-            <h4 className={styles.confirmLabel}>Temas</h4>
-            <span className={styles.confirmValue}>
-              {Object.keys(temas || {}).length} grupo{Object.keys(temas || {}).length !== 1 ? 's' : ''} con temas
-            </span>
-            {Object.entries(temas || {}).map(([key, val]) => (
-              <span key={key} className={styles.confirmDetail}>
-                {val.clonarDe ? 'Copiados de grupo anterior' : `${val.lista?.length || 0} temas nuevos`}
+                {val.clonarDe ? 'Copiados de grupo anterior' : `${val.lista?.length || 0} alumnos`}
               </span>
             ))}
           </div>
@@ -106,15 +86,14 @@ export default function ConfirmStep({ periodos, grupos, alumnos, temas }) {
       </div>
 
       <div className={styles.confirmNote}>
-        <p>⚠️ Los datos del ciclo anterior se preservarán intactos. Esta acción creará nuevos registros.</p>
+        <p>Al finalizar podrás configurar tus Campos Formativos y Evaluaciones desde Configuración.</p>
       </div>
     </div>
   );
 }
 
 ConfirmStep.propTypes = {
-  periodos: PropTypes.array,
+  periodos: PropTypes.oneOfType([PropTypes.array, PropTypes.object]),
   grupos: PropTypes.array,
   alumnos: PropTypes.object,
-  temas: PropTypes.object,
 };

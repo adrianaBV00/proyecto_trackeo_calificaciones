@@ -16,6 +16,18 @@ export default function GruposStep({ data, onUpdate }) {
     getGruposExistentes().then(setGruposExistentes);
   }, []);
 
+  function handleModoNuevo() {
+    setModo('nuevo');
+    // Si no hay grupos nuevos, agregar uno vacío para que el maestro vea los inputs
+    const gruposNuevos = grupos.filter(g => !g.clonarDe);
+    if (gruposNuevos.length === 0) {
+      const nuevo = { id: crypto.randomUUID(), nombre: '', grado: '', clonarDe: null };
+      const updated = [...grupos, nuevo];
+      setGrupos(updated);
+      onUpdate(updated);
+    }
+  }
+
   function agregarGrupoNuevo() {
     const nuevo = { id: crypto.randomUUID(), nombre: '', grado: '', clonarDe: null };
     const updated = [...grupos, nuevo];
@@ -65,7 +77,7 @@ export default function GruposStep({ data, onUpdate }) {
         <button
           type="button"
           className={`${styles.modoBtn} ${modo === 'nuevo' ? styles.modoBtnActive : ''}`}
-          onClick={() => setModo('nuevo')}
+          onClick={handleModoNuevo}
         >
           <Plus size={16} weight="bold" />
           Crear nuevos
@@ -85,22 +97,25 @@ export default function GruposStep({ data, onUpdate }) {
       {/* Crear nuevos */}
       {modo === 'nuevo' && (
         <div className={styles.gruposList}>
-          {grupos.filter(g => !g.clonarDe).map((grupo, index) => (
+          {grupos.filter(g => !g.clonarDe).map((grupo) => (
             <div key={grupo.id} className={styles.grupoItem}>
               <div className={styles.grupoInputs}>
-                <input
-                  type="text"
+                <select
                   className={styles.inputField}
-                  placeholder="Nombre del grupo (ej. 3°A)"
-                  value={grupo.nombre}
-                  onChange={(e) => handleChange(grupos.indexOf(grupo), 'nombre', e.target.value)}
-                />
-                <input
-                  type="text"
-                  className={styles.inputField}
-                  placeholder="Grado"
                   value={grupo.grado}
                   onChange={(e) => handleChange(grupos.indexOf(grupo), 'grado', e.target.value)}
+                >
+                  <option value="">Grado</option>
+                  {[1, 2, 3, 4, 5, 6].map(g => (
+                    <option key={g} value={`${g}°`}>{g}°</option>
+                  ))}
+                </select>
+                <input
+                  type="text"
+                  className={styles.inputField}
+                  placeholder="Nombre (ej. A, B, Matutino)"
+                  value={grupo.nombre}
+                  onChange={(e) => handleChange(grupos.indexOf(grupo), 'nombre', e.target.value)}
                 />
               </div>
               <button
