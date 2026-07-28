@@ -3,15 +3,15 @@ import { DynamoDBDocumentClient, BatchWriteCommand } from '@aws-sdk/lib-dynamodb
 
 const client = new DynamoDBClient({});
 const ddb = DynamoDBDocumentClient.from(client);
-const TABLE_NAME = `${process.env.TABLE_PREFIX}-data-${process.env.AWS_LAMBDA_FUNCTION_NAME?.split('-').pop() || 'prod'}`;
+const TABLE_NAME = process.env.TABLE_NAME || 'tracky360-data-prod';
+
+const MAX_RETRIES = 3;
+const RETRY_DELAY_MS = 200;
 
 /**
  * POST /sync/push/{tableName}
  * Recibe un lote de registros del cliente y los almacena en DynamoDB.
- * Usa diseño single-table con PK = USER#{userId}, SK = {tableName}#{id}
- *
- * Body: { records: [...] }
- * Response: { synced: [ids], conflicts: [ids] }
+ * Maneja UnprocessedItems con retry exponential backoff.
  */
 export const handler = async (event) => {
   try {
@@ -33,7 +33,7 @@ export const handler = async (event) => {
     }
 
     const synced = [];
-    const conflicts = [];
+    const failed = [];
 
     // Process in batches of 25 (DynamoDB BatchWrite limit)
     const batches = [];
@@ -42,36 +42,57 @@ export const handler = async (event) => {
     }
 
     for (const batch of batches) {
-      const writeRequests = [];
+      const writeRequests = batch.map(record => ({
+        PutRequest: {
+          Item: {
+            PK: `USER#${userId}`,
+            SK: `${tableName}#${record.id}`,
+            GSI1PK: `USER#${userId}#TABLE#${tableName}`,
+            GSI1SK: record.updatedAt || new Date().toISOString(),
+            tableName,
+            recordId: record.id,
+            data: record,
+            updatedAt: record.updatedAt || new Date().toISOString(),
+          },
+        },
+      }));
 
-      for (const record of batch) {
-        // Check for conflicts (optional: compare updatedAt with existing)
-        const item = {
-          PK: `USER#${userId}`,
-          SK: `${tableName}#${record.id}`,
-          GSI1PK: `USER#${userId}#TABLE#${tableName}`,
-          GSI1SK: record.updatedAt || new Date().toISOString(),
-          tableName,
-          recordId: record.id,
-          data: record,
-          updatedAt: record.updatedAt || new Date().toISOString(),
-        };
+      // Retry loop for UnprocessedItems
+      let unprocessed = { [TABLE_NAME]: writeRequests };
+      let attempt = 0;
 
-        writeRequests.push({ PutRequest: { Item: item } });
-        synced.push(record.id);
+      while (unprocessed[TABLE_NAME]?.length > 0 && attempt < MAX_RETRIES) {
+        const result = await ddb.send(new BatchWriteCommand({
+          RequestItems: unprocessed,
+        }));
+
+        unprocessed = result.UnprocessedItems || {};
+
+        if (unprocessed[TABLE_NAME]?.length > 0) {
+          attempt++;
+          // Exponential backoff
+          await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS * Math.pow(2, attempt)));
+        }
       }
 
-      if (writeRequests.length > 0) {
-        await ddb.send(new BatchWriteCommand({
-          RequestItems: { [TABLE_NAME]: writeRequests },
-        }));
+      // Track results
+      const unprocessedIds = (unprocessed[TABLE_NAME] || [])
+        .map(req => req.PutRequest?.Item?.recordId)
+        .filter(Boolean);
+
+      for (const record of batch) {
+        if (unprocessedIds.includes(record.id)) {
+          failed.push(record.id);
+        } else {
+          synced.push(record.id);
+        }
       }
     }
 
     return {
       statusCode: 200,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ synced, conflicts }),
+      body: JSON.stringify({ synced, conflicts: [], failed }),
     };
   } catch (error) {
     console.error('SyncPush error:', error);

@@ -11,6 +11,8 @@ Globals:
       Variables:
         TABLE_PREFIX:
           Ref: TablePrefix
+        TABLE_NAME:
+          Fn::Sub: ${TablePrefix}-data-${Stage}
         COGNITO_USER_POOL_ID:
           Ref: CognitoUserPool
 Parameters:
@@ -58,6 +60,7 @@ Resources:
         Ref: CognitoUserPool
       ExplicitAuthFlows:
       - ALLOW_USER_SRP_AUTH
+      - ALLOW_USER_PASSWORD_AUTH
       - ALLOW_REFRESH_TOKEN_AUTH
       GenerateSecret: false
       PreventUserExistenceErrors: ENABLED
@@ -75,7 +78,9 @@ Resources:
         Ref: Stage
       CorsConfiguration:
         AllowOrigins:
-        - '*'
+        - http://localhost:5173
+        - http://localhost:4173
+        - https://tracky360.com
         AllowHeaders:
         - Authorization
         - Content-Type
@@ -87,8 +92,6 @@ Resources:
         DefaultAuthorizer: CognitoAuthorizer
         Authorizers:
           CognitoAuthorizer:
-            AuthorizationScopes:
-            - openid
             IdentitySource: $request.header.Authorization
             JwtConfiguration:
               issuer:

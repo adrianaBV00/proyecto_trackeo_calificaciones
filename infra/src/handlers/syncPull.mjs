@@ -3,19 +3,19 @@ import { DynamoDBDocumentClient, QueryCommand } from '@aws-sdk/lib-dynamodb';
 
 const client = new DynamoDBClient({});
 const ddb = DynamoDBDocumentClient.from(client);
-const TABLE_NAME = `${process.env.TABLE_PREFIX}-data-${process.env.AWS_LAMBDA_FUNCTION_NAME?.split('-').pop() || 'prod'}`;
+const TABLE_NAME = process.env.TABLE_NAME || 'tracky360-data-prod';
 
 const SYNC_TABLES = [
   'grupos', 'estudiantes', 'temas', 'evaluaciones',
   'calificaciones', 'asistencias', 'eventosCalendario',
 ];
 
+const MAX_ITEMS_PER_TABLE = 2000;
+
 /**
  * GET /sync/pull?since=ISO_DATE
  * Devuelve todos los registros del usuario modificados después de `since`.
- * Agrupa por tabla para que el cliente pueda hacer merge eficiente.
- *
- * Response: { grupos: [...], estudiantes: [...], ... }
+ * Maneja paginación con LastEvaluatedKey.
  */
 export const handler = async (event) => {
   try {
@@ -28,18 +28,28 @@ export const handler = async (event) => {
     const result = {};
 
     for (const tableName of SYNC_TABLES) {
-      const queryResult = await ddb.send(new QueryCommand({
-        TableName: TABLE_NAME,
-        IndexName: 'GSI1',
-        KeyConditionExpression: 'GSI1PK = :pk AND GSI1SK > :since',
-        ExpressionAttributeValues: {
-          ':pk': `USER#${userId}#TABLE#${tableName}`,
-          ':since': since,
-        },
-        Limit: 500,
-      }));
+      const records = [];
+      let lastKey = undefined;
 
-      const records = (queryResult.Items || []).map(item => item.data);
+      // Paginate until all records are fetched or limit reached
+      do {
+        const queryResult = await ddb.send(new QueryCommand({
+          TableName: TABLE_NAME,
+          IndexName: 'GSI1',
+          KeyConditionExpression: 'GSI1PK = :pk AND GSI1SK > :since',
+          ExpressionAttributeValues: {
+            ':pk': `USER#${userId}#TABLE#${tableName}`,
+            ':since': since,
+          },
+          Limit: 500,
+          ExclusiveStartKey: lastKey,
+        }));
+
+        const items = (queryResult.Items || []).map(item => item.data);
+        records.push(...items);
+        lastKey = queryResult.LastEvaluatedKey;
+      } while (lastKey && records.length < MAX_ITEMS_PER_TABLE);
+
       if (records.length > 0) {
         result[tableName] = records;
       }
