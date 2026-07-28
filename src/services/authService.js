@@ -1,5 +1,6 @@
 import { db } from '../data/db.js';
 import { validatePassword, validateName, validateEmail } from './validationService.js';
+import { cognitoSignUp, cognitoSignIn, cognitoSignOut, cognitoRefreshTokens, isCognitoConfigured } from './cognitoService.js';
 
 /**
  * Genera un hash SHA-256 de un string y lo retorna como hexadecimal.
@@ -70,7 +71,19 @@ export async function register({ nombre, email, password }) {
   // Hash de la contraseña
   const passwordHash = await hashPassword(password);
 
-  // Crear usuario
+  // Si Cognito está configurado, registrar también en la nube
+  let cognitoSub = null;
+  if (isCognitoConfigured()) {
+    try {
+      const cognitoResult = await cognitoSignUp({ email: normalizedEmail, password, nombre: nombre.trim() });
+      cognitoSub = cognitoResult.userSub;
+    } catch (cognitoErr) {
+      // Si Cognito falla, permitir registro local
+      console.warn('Cognito signup failed:', cognitoErr.message);
+    }
+  }
+
+  // Crear usuario local
   const id = crypto.randomUUID();
   await db.sesionUsuario.add({
     id,
@@ -79,6 +92,8 @@ export async function register({ nombre, email, password }) {
     passwordHash,
     token: null,
     activa: 0,
+    cognitoSub: cognitoSub || null,
+    cognitoTokens: null,
     createdAt: new Date().toISOString()
   });
 
@@ -119,13 +134,73 @@ export async function login({ email, password }) {
 
   // Generar token y activar sesión
   const token = crypto.randomUUID();
+  let cognitoTokens = null;
+
+  // Desactivar cualquier otra sesión activa (solo una sesión a la vez)
+  const activeSessions = await db.sesionUsuario.where('activa').equals(1).toArray();
+  for (const sess of activeSessions) {
+    if (sess.id !== user.id) {
+      await db.sesionUsuario.update(sess.id, { activa: 0, token: null });
+    }
+  }
+
+  // Si el último usuario activo era OTRO, limpiar todas las tablas de datos
+  // para que el nuevo usuario no vea información ajena
+  const lastUserId = activeSessions.length > 0 ? activeSessions[0].id : null;
+  if (lastUserId && lastUserId !== user.id) {
+    const tablesToClear = [
+      'grupos', 'estudiantes', 'temas', 'evaluaciones', 'calificaciones',
+      'asistencias', 'eventosCalendario', 'conductaRegistros', 'planeacionCeldas',
+      'planeacionVinculos', 'avisos', 'bapRegistros', 'bapObservaciones',
+      'notasAlumno', 'observacionesReporte', 'observacionesMapaCalor',
+      'ciclosEscolares', 'periodosGlobales', 'asignaturas', 'areasEvaluacion',
+      'ponderaciones', 'configuracion',
+    ];
+    for (const tableName of tablesToClear) {
+      try { if (db[tableName]) await db[tableName].clear(); } catch { /* skip */ }
+    }
+  }
+
+  // Si Cognito está configurado, autenticar también en la nube para obtener JWT
+  if (isCognitoConfigured()) {
+    try {
+      const cognitoResult = await cognitoSignIn({ email: normalizedEmail, password });
+      cognitoTokens = {
+        idToken: cognitoResult.idToken,
+        accessToken: cognitoResult.accessToken,
+        refreshToken: cognitoResult.refreshToken,
+        expiresAt: Date.now() + (cognitoResult.expiresIn * 1000),
+      };
+    } catch (cognitoErr) {
+      // Si el usuario no existe en Cognito, registrarlo automáticamente
+      if (cognitoErr.message.includes('incorrectos') || cognitoErr.message.includes('No authorized')) {
+        try {
+          await cognitoSignUp({ email: normalizedEmail, password, nombre: user.nombre || '' });
+          // Intentar login nuevamente (auto-confirmed pools login immediately)
+          try {
+            const retryResult = await cognitoSignIn({ email: normalizedEmail, password });
+            cognitoTokens = {
+              idToken: retryResult.idToken,
+              accessToken: retryResult.accessToken,
+              refreshToken: retryResult.refreshToken,
+              expiresAt: Date.now() + (retryResult.expiresIn * 1000),
+            };
+          } catch { /* user might need email confirmation first */ }
+        } catch { /* signup failed — continue in offline mode */ }
+      }
+      // Continue without Cognito tokens (offline mode)
+    }
+  }
+
   await db.sesionUsuario.update(user.id, {
     token,
-    activa: 1
+    activa: 1,
+    cognitoTokens: cognitoTokens || null,
   });
 
   return {
     token,
+    cognitoIdToken: cognitoTokens?.idToken || null,
     user: {
       id: user.id,
       nombre: user.nombre,
@@ -155,7 +230,7 @@ export async function logout() {
 
 /**
  * Obtiene la sesión activa almacenada localmente.
- * @returns {Promise<{ token: string, user: { id: string, nombre: string, email: string } }|null>}
+ * @returns {Promise<{ token: string, cognitoIdToken: string|null, user: { id: string, nombre: string, email: string } }|null>}
  */
 export async function getActiveSession() {
   const activeSession = await db.sesionUsuario
@@ -167,8 +242,36 @@ export async function getActiveSession() {
     return null;
   }
 
+  // Check if Cognito tokens need refresh
+  let cognitoIdToken = null;
+  if (activeSession.cognitoTokens) {
+    const { idToken, refreshToken, expiresAt } = activeSession.cognitoTokens;
+    if (expiresAt && Date.now() < expiresAt - 60000) {
+      // Token still valid (with 1 min margin)
+      cognitoIdToken = idToken;
+    } else if (refreshToken) {
+      // Token expired — try refresh
+      try {
+        const refreshed = await cognitoRefreshTokens(refreshToken);
+        cognitoIdToken = refreshed.idToken;
+        await db.sesionUsuario.update(activeSession.id, {
+          cognitoTokens: {
+            ...activeSession.cognitoTokens,
+            idToken: refreshed.idToken,
+            accessToken: refreshed.accessToken,
+            expiresAt: Date.now() + (refreshed.expiresIn * 1000),
+          }
+        });
+      } catch {
+        // Refresh failed — session expired
+        cognitoIdToken = null;
+      }
+    }
+  }
+
   return {
     token: activeSession.token,
+    cognitoIdToken,
     user: {
       id: activeSession.id,
       nombre: activeSession.nombre,
@@ -292,4 +395,78 @@ export async function changePassword({ passwordActual, passwordNueva, confirmaci
   await db.sesionUsuario.update(activeSession.id, {
     passwordHash: newHash
   });
+}
+
+/**
+ * Limpia datos locales de IndexedDB que pueden pertenecer a otro usuario.
+ * Se llama al hacer login para evitar que el maestro vea datos ajenos.
+ * 
+ * Estrategia: si el usuario NO tiene un grupoId propio, limpia todas las tablas
+ * de datos. Los datos se re-descargan del cloud vía sync pull.
+ * Si el usuario SÍ tiene datos propios (ya usó la app), no limpia.
+ *
+ * @param {string} userId — ID del usuario que acaba de hacer login
+ * @returns {Promise<boolean>} true si se limpiaron datos
+ */
+export async function clearStaleDataOnLogin(userId) {
+  // Check if this user has created any grupo (they "own" the data)
+  const sesiones = await db.sesionUsuario.toArray();
+  const otherSessions = sesiones.filter(s => s.id !== userId && s.activa === 0);
+
+  // If there are other (inactive) user sessions, their data might be here
+  if (otherSessions.length === 0) return false;
+
+  // Check if the current user has their own grupos
+  // (if they do, data belongs to them — don't clear)
+  const grupos = await db.grupos.toArray();
+  if (grupos.length === 0) return false;
+
+  // Heuristic: if the last session was a DIFFERENT user, clear data tables
+  const lastActive = otherSessions.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))[0];
+  if (!lastActive) return false;
+
+  // Clear data tables (not sesionUsuario — that holds accounts)
+  const tablesToClear = [
+    'grupos', 'estudiantes', 'temas', 'evaluaciones', 'calificaciones',
+    'asistencias', 'eventosCalendario', 'conductaRegistros', 'planeacionCeldas',
+    'planeacionVinculos', 'avisos', 'bapRegistros', 'bapObservaciones',
+    'notasAlumno', 'observacionesReporte', 'observacionesMapaCalor',
+  ];
+
+  for (const tableName of tablesToClear) {
+    try {
+      if (db[tableName]) await db[tableName].clear();
+    } catch { /* skip if table doesn't exist */ }
+  }
+
+  return true;
+}
+
+/**
+ * Marca TODOS los datos locales como PENDING para que se suban al cloud
+ * en la próxima sincronización. Se llama después del login cuando el usuario
+ * tiene datos locales que aún no se han subido.
+ *
+ * @returns {Promise<number>} cantidad de registros marcados
+ */
+export async function markAllLocalDataForSync() {
+  const SYNC_TABLES = [
+    'grupos', 'estudiantes', 'temas', 'evaluaciones', 'calificaciones',
+    'asistencias', 'eventosCalendario',
+  ];
+
+  let marked = 0;
+  for (const tableName of SYNC_TABLES) {
+    try {
+      const table = db[tableName];
+      if (!table) continue;
+      const synced = await table.toArray();
+      const toMark = synced.filter(r => r.syncStatus === 1); // SYNCED → PENDING
+      for (const record of toMark) {
+        await table.update(record.id, { syncStatus: 0 }); // PENDING
+        marked++;
+      }
+    } catch { /* skip */ }
+  }
+  return marked;
 }

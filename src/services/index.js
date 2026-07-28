@@ -100,11 +100,14 @@ export {
 } from './ocrService.js';
 
 export {
-  syncPending,
-  getPendingSyncCount,
+  runSync,
+  getPendingCount,
+  getPendingSyncDetails,
   getSyncStatus,
-  getConflicts,
-  resolveConflict
+  isOnline,
+  enableAutoSync,
+  disableAutoSync,
+  onSyncEvent,
 } from './syncService.js';
 
 export {

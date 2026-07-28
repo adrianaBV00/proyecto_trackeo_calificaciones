@@ -1,26 +1,46 @@
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useMemo } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import PropTypes from 'prop-types';
 import { useSync } from '../hooks/useSync.js';
 import { useOfflineStatus } from '../hooks/useOfflineStatus.js';
+import { db } from '../data/db.js';
 
 const SyncContext = createContext(null);
 
 /**
  * Provider de estado de sincronización global.
- * Combina useSync y useOfflineStatus para exponer
- * un estado unificado de conectividad y sincronización.
+ * Lee el token de Cognito directamente de la sesión activa en DB.
  */
 export function SyncProvider({ children }) {
-  const { isSyncing, syncError, triggerSync } = useSync();
-  const { isOnline, pendingSyncCount } = useOfflineStatus();
+  // Get Cognito token from active session reactively
+  const sessionToken = useLiveQuery(async () => {
+    try {
+      const session = await db.sesionUsuario.where('activa').equals(1).first();
+      if (!session?.cognitoTokens?.idToken) return null;
+      // Check if token is still valid
+      if (session.cognitoTokens.expiresAt && Date.now() < session.cognitoTokens.expiresAt - 60000) {
+        return session.cognitoTokens.idToken;
+      }
+      return null; // Expired — useAuth will refresh on next getActiveSession call
+    } catch { return null; }
+  }, [], null);
 
-  const value = {
+  const { isSyncing, lastSyncResult, syncError, triggerSync } = useSync(sessionToken);
+  const { isOnline, pendingSyncCount, lastSyncDate, storageUsagePercent } = useOfflineStatus();
+
+  const value = useMemo(() => ({
+    // Connectivity
     isOnline,
+    // Sync state
     isSyncing,
     pendingSyncCount,
+    lastSyncDate,
+    lastSyncResult,
+    syncError,
+    storageUsagePercent,
+    // Actions
     triggerSync,
-    syncError
-  };
+  }), [isOnline, isSyncing, pendingSyncCount, lastSyncDate, lastSyncResult, syncError, storageUsagePercent, triggerSync]);
 
   return (
     <SyncContext.Provider value={value}>
@@ -30,12 +50,21 @@ export function SyncProvider({ children }) {
 }
 
 SyncProvider.propTypes = {
-  children: PropTypes.node.isRequired
+  children: PropTypes.node.isRequired,
 };
 
 /**
  * Hook para acceder al contexto de sincronización.
- * @returns {{ isOnline: boolean, isSyncing: boolean, pendingSyncCount: number, triggerSync: Function, syncError: string|null }}
+ * @returns {{
+ *   isOnline: boolean,
+ *   isSyncing: boolean,
+ *   pendingSyncCount: number,
+ *   lastSyncDate: string|null,
+ *   lastSyncResult: { pushed: number, pulled: number, conflicts: number, error: string|null }|null,
+ *   syncError: string|null,
+ *   storageUsagePercent: number,
+ *   triggerSync: () => Promise<object>
+ * }}
  */
 export function useSyncContext() {
   const context = useContext(SyncContext);

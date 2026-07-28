@@ -15,6 +15,7 @@ import {
 } from '@phosphor-icons/react';
 import { useAppContext } from '../context/AppContext.jsx';
 import { useGroupContext } from '../context/GroupContext.jsx';
+import useConfigStatus from '../hooks/useConfigStatus.js';
 import { db } from '../data/db.js';
 import styles from './HomeScreen.module.css';
 
@@ -27,8 +28,16 @@ export default function HomeScreen() {
   const { activeGroupId, setActiveGroupId } = useAppContext();
   const { group, students, topics } = useGroupContext();
   const navigate = useNavigate();
+  const configStatus = useConfigStatus();
 
   const today = useMemo(() => new Date().toISOString().split('T')[0], []);
+
+  // ─── Onboarding: si no hay ciclo ni grupos, redirigir al wizard ────────────
+  useEffect(() => {
+    if (!configStatus.loading && !configStatus.ciclo && !configStatus.grupos) {
+      navigate('/nuevo-ciclo', { replace: true });
+    }
+  }, [configStatus.loading, configStatus.ciclo, configStatus.grupos, navigate]);
 
   // Obtener todos los grupos para auto-selección
   const allGroups = useLiveQuery(async () => {
@@ -63,7 +72,7 @@ export default function HomeScreen() {
   // User name from session
   const userName = useLiveQuery(async () => {
     try {
-      const session = await db.sesionUsuario.toCollection().first();
+      const session = await db.sesionUsuario.where('activa').equals(1).first();
       return session?.nombre || null;
     } catch { return null; }
   }, []);

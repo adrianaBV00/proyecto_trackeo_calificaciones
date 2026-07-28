@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   Plus,
@@ -87,6 +88,7 @@ function formatShortDate(dateStr) {
 export default function CalendarScreen() {
   const { activeGroupId } = useAppContext();
   const { topics } = useGroupContext();
+  const navigate = useNavigate();
 
   const today = useMemo(() => new Date(), []);
   const todayKey = useMemo(() => formatDateKey(today), [today]);
@@ -276,10 +278,14 @@ export default function CalendarScreen() {
   }
 
   function handleEditEvent(event) {
-    // Linked events (from Mis Actividades or Planeación) are read-only here
+    // Linked events (from Mis Actividades or Planeación) → navigate to source
     if (event.evaluacionId || event.asignatura) {
-      const origin = event.evaluacionId ? 'Mis Actividades' : 'Planeación Semanal';
-      setToast({ message: `Este evento se edita desde ${origin}`, variant: 'warning' });
+      if (event.evaluacionId) {
+        // Navigate to Calificaciones (the evaluation exists there)
+        navigate('/calificaciones');
+      } else {
+        navigate('/planeacion');
+      }
       return;
     }
     setEditingEvent(event);
@@ -288,10 +294,10 @@ export default function CalendarScreen() {
   }
 
   function handleDeleteRequest(event) {
-    // Block delete for linked events too
+    // Linked events — redirect to source for deletion
     if (event.evaluacionId || event.asignatura) {
-      const origin = event.evaluacionId ? 'Mis Actividades' : 'Planeación Semanal';
-      setToast({ message: `Para eliminar este evento, hazlo desde ${origin}`, variant: 'warning' });
+      const dest = event.evaluacionId ? '/mis-actividades' : '/planeacion';
+      navigate(dest);
       return;
     }
     setDeleteTarget(event);

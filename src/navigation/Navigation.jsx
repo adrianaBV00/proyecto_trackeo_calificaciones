@@ -137,10 +137,15 @@ export default function Navigation() {
   const { alertCount } = useStudentAlerts(activeGroupId);
   const { logout } = useAuth();
 
-  // User data reactiva
+  const handleLogout = useCallback(async () => {
+    await logout();
+    window.location.href = '/login';
+  }, [logout]);
+
+  // User data reactiva — solo sesión activa
   const userData = useLiveQuery(async () => {
     try {
-      const session = await db.sesionUsuario.toCollection().first();
+      const session = await db.sesionUsuario.where('activa').equals(1).first();
       return session || null;
     } catch {
       return null;
@@ -209,7 +214,7 @@ export default function Navigation() {
           </NavLink>
           <button
             className={styles.logoutButton}
-            onClick={logout}
+            onClick={handleLogout}
             aria-label="Cerrar sesión"
           >
             <SignOut size={20} weight="regular" />

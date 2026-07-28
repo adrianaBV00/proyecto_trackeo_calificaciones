@@ -1,0 +1,226 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Tracky360 Backend — API Gateway + Lambda + DynamoDB + Cognito
+  Offline-first sync para la PWA de seguimiento escolar.
+
+Globals:
+  Function:
+    Runtime: nodejs20.x
+    Timeout: 30
+    MemorySize: 256
+    Environment:
+      Variables:
+        TABLE_PREFIX: !Ref TablePrefix
+        COGNITO_USER_POOL_ID: !Ref CognitoUserPool
+
+Parameters:
+  TablePrefix:
+    Type: String
+    Default: tracky360
+    Description: Prefijo para los nombres de tablas DynamoDB
+  Stage:
+    Type: String
+    Default: prod
+    AllowedValues: [dev, staging, prod]
+
+Resources:
+  # ═══════════════════════════════════════════════════════════════════════════════
+  # COGNITO — Autenticación de maestros
+  # ═══════════════════════════════════════════════════════════════════════════════
+
+  CognitoUserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub ${TablePrefix}-users-${Stage}
+      AutoVerifiedAttributes:
+        - email
+      UsernameAttributes:
+        - email
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireSymbols: false
+          RequireUppercase: false
+      Schema:
+        - Name: email
+          Required: true
+          Mutable: true
+        - Name: name
+          Required: false
+          Mutable: true
+
+  CognitoUserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: !Sub ${TablePrefix}-web-${Stage}
+      UserPoolId: !Ref CognitoUserPool
+      ExplicitAuthFlows:
+        - ALLOW_USER_SRP_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+      GenerateSecret: false
+      PreventUserExistenceErrors: ENABLED
+      AccessTokenValidity: 1
+      IdTokenValidity: 1
+      RefreshTokenValidity: 30
+      TokenValidityUnits:
+        AccessToken: hours
+        IdToken: hours
+        RefreshToken: days
+
+  # ═══════════════════════════════════════════════════════════════════════════════
+  # API GATEWAY — HTTP API con autorización JWT de Cognito
+  # ═══════════════════════════════════════════════════════════════════════════════
+
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: !Ref Stage
+      CorsConfiguration:
+        AllowOrigins:
+          - "*"
+        AllowHeaders:
+          - Authorization
+          - Content-Type
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+      Auth:
+        DefaultAuthorizer: CognitoAuthorizer
+        Authorizers:
+          CognitoAuthorizer:
+            AuthorizationScopes:
+              - openid
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer: !Sub https://cognito-idp.${AWS::Region}.amazonaws.com/${CognitoUserPool}
+              audience:
+                - !Ref CognitoUserPoolClient
+
+  # ═══════════════════════════════════════════════════════════════════════════════
+  # LAMBDA — Funciones de sincronización
+  # ═══════════════════════════════════════════════════════════════════════════════
+
+  SyncPushFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub ${TablePrefix}-sync-push-${Stage}
+      Handler: handlers/syncPush.handler
+      CodeUri: ./src
+      Description: Recibe registros del cliente y los almacena en DynamoDB
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref DataTable
+      Events:
+        PushApi:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /sync/push/{tableName}
+            Method: POST
+
+  SyncPullFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub ${TablePrefix}-sync-pull-${Stage}
+      Handler: handlers/syncPull.handler
+      CodeUri: ./src
+      Description: Devuelve registros modificados desde una fecha dada
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref DataTable
+      Events:
+        PullApi:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /sync/pull
+            Method: GET
+
+  # ═══════════════════════════════════════════════════════════════════════════════
+  # DYNAMODB — Tabla única con diseño single-table
+  # ═══════════════════════════════════════════════════════════════════════════════
+  #
+  # Diseño single-table:
+  # PK = "USER#{userId}"
+  # SK = "{tableName}#{recordId}"
+  # GSI1: PK = "USER#{userId}#TABLE#{tableName}", SK = updatedAt
+  #       → permite pull por tabla y fecha eficiente
+
+  DataTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub ${TablePrefix}-data-${Stage}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+        - AttributeName: GSI1PK
+          AttributeType: S
+        - AttributeName: GSI1SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: GSI1
+          KeySchema:
+            - AttributeName: GSI1PK
+              KeyType: HASH
+            - AttributeName: GSI1SK
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: false
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+
+  # ═══════════════════════════════════════════════════════════════════════════════
+  # S3 — Bucket para evidencias fotográficas y exports PDF
+  # ═══════════════════════════════════════════════════════════════════════════════
+
+  UploadsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub ${TablePrefix}-uploads-${Stage}-${AWS::AccountId}
+      CorsConfiguration:
+        CorsRules:
+          - AllowedHeaders: ["*"]
+            AllowedMethods: [GET, PUT]
+            AllowedOrigins: ["*"]
+            MaxAge: 3600
+      LifecycleConfiguration:
+        Rules:
+          - Id: DeleteOldUploads
+            Status: Enabled
+            ExpirationInDays: 365
+
+Outputs:
+  ApiUrl:
+    Description: URL de la API (usar en VITE_API_GATEWAY_URL)
+    Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/${Stage}
+
+  CognitoUserPoolId:
+    Description: User Pool ID (usar en VITE_COGNITO_USER_POOL_ID)
+    Value: !Ref CognitoUserPool
+
+  CognitoClientId:
+    Description: Client ID (usar en VITE_COGNITO_CLIENT_ID)
+    Value: !Ref CognitoUserPoolClient
+
+  S3Bucket:
+    Description: Bucket de uploads (usar en VITE_S3_BUCKET)
+    Value: !Ref UploadsBucket
+
+  DynamoDBTable:
+    Description: Tabla principal de datos
+    Value: !Ref DataTable

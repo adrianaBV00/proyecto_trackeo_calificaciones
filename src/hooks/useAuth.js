@@ -20,6 +20,7 @@ export function useAuth() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [cognitoToken, setCognitoToken] = useState(null);
 
   // Restaurar sesión activa al montar
   useEffect(() => {
@@ -32,6 +33,7 @@ export function useAuth() {
           if (session) {
             setUser(session.user);
             setIsAuthenticated(true);
+            setCognitoToken(session.cognitoIdToken || null);
           }
         }
       } catch {
@@ -63,6 +65,13 @@ export function useAuth() {
       const result = await authLogin({ email, password });
       setUser(result.user);
       setIsAuthenticated(true);
+      setCognitoToken(result.cognitoIdToken || null);
+
+      // Post-login: mark all local data as pending so it syncs to AWS
+      try {
+        const { markAllLocalDataForSync } = await import('../services/authService.js');
+        await markAllLocalDataForSync();
+      } catch { /* non-blocking */ }
     } catch (err) {
       setError(err.message || 'Ocurrió un error al iniciar sesión');
     } finally {
@@ -100,6 +109,7 @@ export function useAuth() {
     } finally {
       setUser(null);
       setIsAuthenticated(false);
+      setCognitoToken(null);
     }
   }, []);
 
@@ -110,7 +120,8 @@ export function useAuth() {
     login,
     register,
     logout,
-    error
+    error,
+    cognitoToken,
   };
 }
 
